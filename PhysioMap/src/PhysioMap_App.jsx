@@ -734,7 +734,7 @@ const SidebarLeft = ({ state, actions }) => {
       } else if (state.toolFilter === 'antecedente') {
           return tool.type === 'antecedente';
       } else {
-          return true;
+          return false;
       }
   });
 
