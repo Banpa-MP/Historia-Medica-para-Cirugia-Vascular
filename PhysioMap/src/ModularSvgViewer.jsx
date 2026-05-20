@@ -246,7 +246,7 @@ const ModularSvgViewerCore = ({ viewKey, state, actions, THEME, DynamicPointLaye
         });
         return density;
     }, [pathsData, state.examStates]);
-
+    const RECALC_VERSION = 2; // Incrementar esto fuerza el recalculo de hitboxes en hot-reload
     // 4. Calcular el centro matemático PERFECTO de cada path (Resuelve el problema de los íconos desplazados)
     useEffect(() => {
 
@@ -537,7 +537,7 @@ const ModularSvgViewerCore = ({ viewKey, state, actions, THEME, DynamicPointLaye
         }, 50); // Mínimo delay para que computeBoundingBox funcione
 
         return () => clearTimeout(timer);
-    }, [pathsData, flipX, exactViewKey]);
+    }, [pathsData, flipX, exactViewKey, RECALC_VERSION]);
 
     // 5. Lógica de clics semánticos ultra-rápida (Data-driven)
     const handlePointerDown = (e, p) => {
