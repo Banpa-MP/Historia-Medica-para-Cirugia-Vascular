@@ -1458,7 +1458,7 @@ const MapCanvas = ({ state, actions }) => {
       `}</style>
 
       {/* Header Left: Logo */}
-      <div className="absolute top-4 left-4 z-50 flex flex-col pointer-events-none">
+      <div className="absolute top-4 left-[18px] z-50 flex flex-col pointer-events-none">
           <h1 className="text-[18px] md:text-[22px] font-light leading-none tracking-wide text-white pointer-events-auto flex items-center gap-2 drop-shadow-md">
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="w-5 h-5 md:w-6 md:h-6 text-yellow-500">
                   <circle cx="12" cy="12" r="10" />
