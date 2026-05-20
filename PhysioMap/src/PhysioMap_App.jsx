@@ -701,9 +701,6 @@ const SidebarLeft = ({ state, actions }) => {
   const [showSettings, setShowSettings] = useState(false); 
   const fileInputRef = useRef(null);
 
-  const [categoryPage, setCategoryPage] = useState(0);
-  const [findingsPage, setFindingsPage] = useState(0);
-
   // Auto-cambiar el filtro de herramientas basado en la anatomía seleccionada
   useEffect(() => {
       if (activeElement && activeElement.id) {
@@ -741,42 +738,9 @@ const SidebarLeft = ({ state, actions }) => {
       }
   });
 
-  // Paginación de herramientas:
-  // Disponemos de 8 slots para herramientas (índices 2 al 9).
-  // Si hay más de 8, la última se reserva para "Siguiente", dejando 7 herramientas por página.
-  const toolsPerPage = currentCategoryToolsFiltered.length > 8 ? 7 : 8;
-  const totalPages = Math.ceil(currentCategoryToolsFiltered.length / toolsPerPage);
-  const safePage = categoryPage >= totalPages ? Math.max(0, totalPages - 1) : categoryPage;
-  const currentCategoryTools = currentCategoryToolsFiltered.slice(safePage * toolsPerPage, safePage * toolsPerPage + toolsPerPage);
-
   const gridSlots = Array(10).fill(null);
   
-  if (state.leftPanelMode === 'tools') {
-      // Slot 0 y 1 son exclusivos para las utilidades de sistema
-      gridSlots[0] = { 
-          type: 'UTILITY', id: 'camera', name: 'Cámara', icon: Camera, hex: THEME.cyan, 
-          action: () => fileInputRef.current && fileInputRef.current.click(), active: false 
-      };
-      gridSlots[1] = { 
-          type: 'UTILITY', id: 'right_panel', name: 'Hallazgos', icon: ClipboardList, hex: THEME.yellow, 
-          action: () => actions.setIsRightSidebarOpen(!state.isRightSidebarOpen), active: state.isRightSidebarOpen 
-      };
-
-      // Slots 2 al 9 para herramientas
-      for (let i = 0; i < toolsPerPage; i++) {
-          if (currentCategoryTools[i]) {
-              gridSlots[2 + i] = { type: 'TOOL', id: currentCategoryTools[i] };
-          }
-      }
-
-      // Slot 9 para botón de siguiente si hay más de una página
-      if (totalPages > 1) {
-          gridSlots[9] = {
-              type: 'UTILITY', id: 'next_page', name: 'Más', icon: ChevronRight, hex: '#FFFFFF',
-              action: () => setCategoryPage((prev) => (prev + 1) % totalPages), active: false
-          };
-      }
-  } else {
+  if (state.leftPanelMode !== 'tools') {
       gridSlots[0] = { type: 'VIEW_CAT', id: 'VIEW_LEG_L', name: 'Pierna Izq', icon: IconHandLeft, hex: '#FFFFFF', action: () => setLeg('IZQUIERDA'), active: state.leg === 'IZQUIERDA' };
       gridSlots[1] = { type: 'VIEW_CAT', id: 'VIEW_LEG_R', name: 'Pierna Der', icon: IconHandRight, hex: '#FFFFFF', action: () => setLeg('DERECHA'), active: state.leg === 'DERECHA' };
       gridSlots[2] = { type: 'VIEW_TOOL', id: 'anterior', name: 'Comp. Anterior', icon: IconLegFront, action: () => { setViewSegment('PIERNA'); setMobileSubView('anterior'); }, active: state.viewSegment === 'PIERNA' && state.mobileSubView === 'anterior' };
@@ -888,6 +852,7 @@ const SidebarLeft = ({ state, actions }) => {
   const doctorName = typeof window !== 'undefined' && window.frappe?.session?.user_fullname ? window.frappe.session.user_fullname : 'Dr. Usuario Activo';
 
   return (
+    <>
     <aside className={`w-[210px] flex flex-col z-[100] shrink-0 h-full transition-transform duration-300 md:-translate-y-[30px] max-md:fixed max-md:top-0 max-md:bottom-[30px] max-md:pb-[30px] pointer-events-none ${isLeftHanded ? 'max-md:right-0' : 'max-md:left-0'} ${!state.isMobilePanelOpen ? (isLeftHanded ? 'max-md:translate-x-full' : 'max-md:-translate-x-full') : 'max-md:translate-x-0'}`} style={{ backgroundColor: 'transparent' }}>
       
       <input type="file" ref={fileInputRef} hidden onChange={handlePhotoUpload} accept="image/*" id="global-camera-input" />
@@ -1192,6 +1157,26 @@ const SidebarLeft = ({ state, actions }) => {
           </div>
         </div>
     </aside>
+
+    {/* PANELES LATERALES FLOTANTES DE HERRAMIENTAS (AMBOS LADOS) */}
+    {state.leftPanelMode === 'tools' && (
+        <>
+            {/* Lado Izquierdo */}
+            <div className="fixed left-2 md:left-4 top-1/2 -translate-y-1/2 flex flex-col gap-2 z-[140] pointer-events-none">
+                <div className="flex flex-col gap-2 pointer-events-auto max-h-[70vh] overflow-y-auto w-[65px] md:w-[75px] hide-scrollbar rounded-xl">
+                    {leftTools.map(toolId => renderToolButton(toolId))}
+                </div>
+            </div>
+
+            {/* Lado Derecho */}
+            <div className="fixed right-2 md:right-4 top-1/2 -translate-y-1/2 flex flex-col gap-2 z-[140] pointer-events-none">
+                <div className="flex flex-col gap-2 pointer-events-auto max-h-[70vh] overflow-y-auto w-[65px] md:w-[75px] hide-scrollbar rounded-xl">
+                    {rightTools.map(toolId => renderToolButton(toolId))}
+                </div>
+            </div>
+        </>
+    )}
+    </>
   );
 };
 
@@ -3059,25 +3044,6 @@ const HistoricalStudiesModal = ({ isOpen, onClose, onLoadStudy }) => {
               <span className="text-[8px] md:text-[9px] font-bold uppercase">Clínico</span>
           </button>
       </div>
-      
-      {/* PANELES LATERALES FLOTANTES DE HERRAMIENTAS (AMBOS LADOS) */}
-      {state.leftPanelMode === 'tools' && (
-          <>
-              {/* Lado Izquierdo */}
-              <div className="fixed left-2 md:left-4 top-1/2 -translate-y-1/2 flex flex-col gap-2 z-[140] pointer-events-none">
-                  <div className="flex flex-col gap-2 pointer-events-auto max-h-[70vh] overflow-y-auto w-[65px] md:w-[75px] hide-scrollbar rounded-xl">
-                      {leftTools.map(toolId => renderToolButton(toolId))}
-                  </div>
-              </div>
-
-              {/* Lado Derecho */}
-              <div className="fixed right-2 md:right-4 top-1/2 -translate-y-1/2 flex flex-col gap-2 z-[140] pointer-events-none">
-                  <div className="flex flex-col gap-2 pointer-events-auto max-h-[70vh] overflow-y-auto w-[65px] md:w-[75px] hide-scrollbar rounded-xl">
-                      {rightTools.map(toolId => renderToolButton(toolId))}
-                  </div>
-              </div>
-          </>
-      )}
 
       <HistoricalStudiesModal 
           isOpen={isHistoryModalOpen} 
