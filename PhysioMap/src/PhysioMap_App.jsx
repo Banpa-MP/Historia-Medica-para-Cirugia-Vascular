@@ -1460,7 +1460,13 @@ const MapCanvas = ({ state, actions }) => {
       {/* Header Left: Logo */}
       <div className="absolute top-4 left-4 z-50 flex flex-col pointer-events-none">
           <h1 className="text-[18px] md:text-[22px] font-light leading-none tracking-wide text-white pointer-events-auto flex items-center gap-2 drop-shadow-md">
-              <ActivitySquare className="w-5 h-5 md:w-6 md:h-6 text-yellow-500" />
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="w-5 h-5 md:w-6 md:h-6 text-yellow-500">
+                  <circle cx="12" cy="12" r="10" />
+                  <line x1="7.5" y1="6" x2="7.5" y2="14" />
+                  <line x1="10.5" y1="9" x2="10.5" y2="16" />
+                  <line x1="13.5" y1="12" x2="13.5" y2="18" />
+                  <line x1="16.5" y1="7.5" x2="16.5" y2="15" />
+              </svg>
               PhysioMap <span className="font-extralight text-yellow-500">Pro</span>
           </h1>
           <span className="text-[8px] md:text-[9px] uppercase tracking-[0.2em] font-bold text-yellow-500 ml-7 md:ml-8 drop-shadow-md">SIGNOS Y SÍNTOMAS</span>
