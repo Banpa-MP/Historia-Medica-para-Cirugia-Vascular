@@ -2447,7 +2447,7 @@ export default function App() {
   const [toolPage, setToolPage] = useState(0); 
   const [activeTab, setActiveTab] = useState('global');
   const [hoveredElement, setHoveredElement] = useState(null);
-  const [toolFilter, setToolFilter] = useState('signo');
+  const [toolFilter, setToolFilter] = useState(null);
   const [currentDetailedView, setCurrentDetailedView] = useState(null);
   const [isMultiSelectMode, setIsMultiSelectMode] = useState(false);
   const [isDxMode, setIsDxMode] = useState(false);

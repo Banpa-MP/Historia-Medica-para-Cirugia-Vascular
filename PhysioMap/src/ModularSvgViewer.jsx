@@ -22,6 +22,48 @@ function getBaseViewFromId(id, exactViewKey) {
     return '';
 }
 
+const getDashboardFaceTransform = (exactViewKey, renderId, pLabel, originalTransform) => {
+    if (exactViewKey !== 'dashboard-der' && exactViewKey !== 'dashboard-izq') return originalTransform;
+    
+    let face = null;
+    if (renderId.includes('-ANT-') || (pLabel || '').includes('ANTERIOR')) face = 'ANT';
+    else if (renderId.includes('-CP-') || (pLabel || '').includes('POSTERIOR')) face = 'POS';
+    else if (renderId.includes('-MED-') || (pLabel || '').includes('MEDIAL')) face = 'MED';
+    else if (renderId.includes('-LAT-') || (pLabel || '').includes('LATERAL')) face = 'LAT';
+    
+    if (!face) return originalTransform;
+
+    let offsetX = 0;
+    let flipFace = false;
+    let oldCenter = 0;
+    let newCenter = 0;
+
+    if (exactViewKey === 'dashboard-der') {
+        if (face === 'ANT') { oldCenter = 103.38; newCenter = 78.95; }
+        else if (face === 'POS') { oldCenter = 78.95; newCenter = 22.87; flipFace = true; }
+        else if (face === 'MED') { oldCenter = 48.25; newCenter = 48.25; }
+        else if (face === 'LAT') { oldCenter = 22.87; newCenter = 103.38; flipFace = true; }
+    } else {
+        if (face === 'ANT') { oldCenter = 15.64; newCenter = 40.07; }
+        else if (face === 'POS') { oldCenter = 40.07; newCenter = 96.16; flipFace = true; }
+        else if (face === 'MED') { oldCenter = 70.77; newCenter = 70.77; }
+        else if (face === 'LAT') { oldCenter = 96.16; newCenter = 15.64; flipFace = true; }
+    }
+
+    let addTransform = '';
+    if (flipFace) {
+        addTransform = `translate(${newCenter + oldCenter}, 0) scale(-1, 1)`;
+    } else {
+        offsetX = newCenter - oldCenter;
+        if (Math.abs(offsetX) > 0.01) {
+            addTransform = `translate(${offsetX}, 0)`;
+        }
+    }
+
+    if (!addTransform) return originalTransform;
+    return originalTransform ? `${addTransform} ${originalTransform}` : addTransform;
+};
+
 const ModularSvgViewerCore = ({ viewKey, state, actions, THEME, DynamicPointLayer, MASTER_TOOLS, isMobile, onRegionClick, forcedLeg, dashboardLayer, flipX: propFlipX }) => {
     const svgRef = useRef(null);
     const pressTimerRef = useRef(null);
@@ -916,12 +958,14 @@ const ModularSvgViewerCore = ({ viewKey, state, actions, THEME, DynamicPointLaye
                         className += ' active-anatomical-region';
                     }
 
+                    const finalTransform = getDashboardFaceTransform(exactViewKey, renderId, p.label, p.transform);
+
                     return (
                         <path 
                             key={`${p.id}-${index}`}
                             id={`${p.id}-${index}`}
                             d={p.d}
-                            transform={p.transform}
+                            transform={finalTransform}
                             fill={fill}
                             fillOpacity={fillOpacity}
                             style={{ cursor: 'pointer', stroke: 'none' }}
