@@ -795,6 +795,79 @@ const SidebarLeft = ({ state, actions }) => {
       displaySlots.push(...rData);
   }
 
+  const leftTools = [];
+  const rightTools = [];
+  if (state.leftPanelMode === 'tools') {
+      const half = Math.ceil(currentCategoryToolsFiltered.length / 2);
+      leftTools.push(...currentCategoryToolsFiltered.slice(0, half));
+      rightTools.push(...currentCategoryToolsFiltered.slice(half));
+  }
+
+  const renderToolButton = (toolId) => {
+      const tool = TOOLS_MAP[toolId];
+      if(!tool) return null;
+
+      let isActive = false;
+      const isDrawingTool = ['draw_varice', 'draw_telangiectasia', 'draw_green', 'draw_yellow'].includes(toolId);
+      
+      if (isDrawingTool) {
+          isActive = state.activeDrawingTool === toolId;
+      } else if (activeElement) {
+          const targetElementIds = activeElement.targetIds || (activeElement.targetId ? [activeElement.targetId] : [activeElement.id]);
+          const cat = tool.category;
+          if (targetElementIds.length > 0) {
+              isActive = targetElementIds.every(tid => {
+                  const sState = examStates[tid] || {};
+                  const currentArr = Array.isArray(sState[cat]) ? sState[cat] : (sState[cat] && sState[cat] !== 'unmapped' ? [sState[cat]] : []);
+                  return currentArr.includes(toolId);
+              });
+          }
+      }
+
+      const colorRender = tool.hex;
+      let btnStyle = { backgroundColor: isActive ? THEME.bgHover : THEME.bgSurface, borderColor: isActive ? colorRender : THEME.border };
+      
+      let isToolDisabled = !activeElement || !isExamStarted;
+      if (!isToolDisabled) {
+          if (state.toolFilter === 'sintoma') {
+              isToolDisabled = tool.type !== 'sintoma' && toolId !== 'photo' && !toolId.startsWith('draw_');
+          } else if (state.toolFilter === 'vascular') {
+              const isVascular = tool.type === 'signo' && tool.system !== 'linfatico' && (tool.category !== 'piel' || toolId === 'varices' || toolId === 'telangiectasia' || toolId === 'edema');
+              isToolDisabled = !isVascular && toolId !== 'photo' && !toolId.startsWith('draw_');
+          } else if (state.toolFilter === 'dermatologico') {
+              const isDerma = tool.type === 'signo' && (tool.system === 'linfatico' || tool.category === 'piel');
+              isToolDisabled = !isDerma && toolId !== 'photo' && !toolId.startsWith('draw_');
+          } else if (state.toolFilter === 'antecedente') {
+              isToolDisabled = tool.type !== 'antecedente' && toolId !== 'photo' && !toolId.startsWith('draw_');
+          } else {
+              isToolDisabled = (tool.type === 'sintoma' || tool.category === 'pulso') && toolId !== 'photo' && !toolId.startsWith('draw_');
+          }
+      }
+      
+      if (tool.type === 'dibujo') isToolDisabled = false;
+      const ToolIcon = tool.icon;
+
+      return (
+          <button 
+              key={`tool-${toolId}`} onClick={(e) => {
+                  e.stopPropagation();
+                  if (activeElement && isExamStarted) {
+                      if (isDrawingTool) actions.setActiveDrawingTool(state.activeDrawingTool === toolId ? null : toolId);
+                      else if (toolId === 'photo') fileInputRef.current.click();
+                      else actions.handleToolClick(toolId);
+                  }
+              }} 
+              onPointerDown={() => setPressedTool(toolId)} onPointerUp={() => setPressedTool(null)} onPointerLeave={() => setPressedTool(null)}
+              onContextMenu={(e) => e.preventDefault()}
+              className={`flex flex-col items-center justify-center h-[55px] md:h-[60px] w-full rounded-xl border transition-all touch-none ${isToolDisabled ? 'opacity-30 grayscale cursor-not-allowed' : 'active:scale-95 shadow-[0_4px_10px_rgba(0,0,0,0.3)] hover:bg-white/5 cursor-pointer'}`} 
+              style={btnStyle} disabled={isToolDisabled}
+          >
+              <ToolIcon className="w-6 h-6 md:w-7 md:h-7 pointer-events-none transition-opacity" style={{ color: isActive ? colorRender : THEME.textMuted, opacity: (!isActive) ? 0.5 : 1 }} />
+              <span className="text-[7px] md:text-[8px] uppercase tracking-widest font-bold mt-1 text-center px-0.5 leading-none" style={{ color: isActive ? THEME.textMain : THEME.textMuted }}>{tool.name}</span>
+          </button>
+      );
+  };
+
   const handlePhotoUpload = (e) => {
       const file = e.target.files[0];
       if (file && activeElement) {
@@ -1109,80 +1182,8 @@ const SidebarLeft = ({ state, actions }) => {
                       }
 
                       // It's a TOOL
-                      const toolId = slot.id;
-                      const tool = TOOLS_MAP[toolId];
-                      if(!tool) return null;
-
-                      let isActive = false;
-                      const isDrawingTool = ['draw_varice', 'draw_telangiectasia', 'draw_green', 'draw_yellow'].includes(toolId);
-                      
-                      if (isDrawingTool) {
-                          isActive = state.activeDrawingTool === toolId;
-                      } else if (activeElement) {
-                          const targetElementIds = activeElement.targetIds || (activeElement.targetId ? [activeElement.targetId] : [activeElement.id]);
-                          const cat = tool.category;
-                          if (targetElementIds.length > 0) {
-                              isActive = targetElementIds.every(tid => {
-                                  const sState = examStates[tid] || {};
-                                  const currentArr = Array.isArray(sState[cat]) ? sState[cat] : (sState[cat] && sState[cat] !== 'unmapped' ? [sState[cat]] : []);
-                                  return currentArr.includes(toolId);
-                              });
-                          }
-                      }
-
-                      const colorRender = tool.hex;
-                      let btnStyle = { backgroundColor: isActive ? THEME.bgHover : THEME.bgSurface, borderColor: isActive ? colorRender : THEME.border };
-                      
-                      let isToolDisabled = !activeElement || !isExamStarted;
-                      if (!isToolDisabled) {
-                          if (state.toolFilter === 'sintoma') {
-                              isToolDisabled = tool.type !== 'sintoma' && toolId !== 'photo' && !toolId.startsWith('draw_');
-                          } else if (state.toolFilter === 'vascular') {
-                              const isVascular = tool.type === 'signo' && tool.system !== 'linfatico' && (tool.category !== 'piel' || toolId === 'varices' || toolId === 'telangiectasia' || toolId === 'edema');
-                              isToolDisabled = !isVascular && toolId !== 'photo' && !toolId.startsWith('draw_');
-                          } else if (state.toolFilter === 'dermatologico') {
-                              const isDerma = tool.type === 'signo' && (tool.system === 'linfatico' || tool.category === 'piel');
-                              isToolDisabled = !isDerma && toolId !== 'photo' && !toolId.startsWith('draw_');
-                          } else if (state.toolFilter === 'antecedente') {
-                              isToolDisabled = tool.type !== 'antecedente' && toolId !== 'photo' && !toolId.startsWith('draw_');
-                          } else {
-                              // Fallback
-                              isToolDisabled = (tool.type === 'sintoma' || tool.category === 'pulso') && toolId !== 'photo' && !toolId.startsWith('draw_');
-                          }
-                      }
-                      
-                      // Los pinceles de dibujo siempre deben estar iluminados para usarse libremente
-                      if (tool.type === 'dibujo') {
-                          isToolDisabled = false;
-                      }
-                      const ToolIcon = tool.icon;
-
-                      return (
-                          <button 
-                              key={`tool-${toolId}`} onClick={() => {
-                                  if (activeElement && isExamStarted) {
-                                      if (isDrawingTool) {
-                                          actions.setActiveDrawingTool(state.activeDrawingTool === toolId ? null : toolId);
-                                      } else if (toolId === 'photo') {
-                                          fileInputRef.current.click();
-                                      } else {
-                                          handleToolClick(toolId);
-                                      }
-                                  }
-                              }} 
-                              onPointerDown={() => setPressedTool(toolId)} onPointerUp={() => setPressedTool(null)} onPointerLeave={() => setPressedTool(null)}
-                              onContextMenu={(e) => e.preventDefault()}
-                              className={`flex flex-col items-center justify-center h-[60px] rounded-xl border transition-all touch-none ${isToolDisabled ? 'opacity-30 cursor-not-allowed' : 'active:scale-95 shadow-[0_4px_10px_rgba(0,0,0,0.3)]'}`} 
-                              style={btnStyle}
-                              disabled={isToolDisabled}
-                          >
-                              <ToolIcon 
-                                  className="w-7 h-7 pointer-events-none transition-opacity" 
-                                  style={{ color: isActive ? colorRender : THEME.textMuted, opacity: (!isActive) ? 0.5 : 1 }} 
-                              />
-                              <span className="text-[8px] uppercase tracking-widest font-bold mt-1 text-center px-0.5 leading-none" style={{ color: isActive ? THEME.textMain : THEME.textMuted }}>{tool.name}</span>
-                          </button>
-                      );
+                      if (state.leftPanelMode === 'tools') return null; // Renderizado movido a los paneles flotantes laterales
+                      return renderToolButton(slot.id);
                   })}
                   </div>
 
@@ -3059,6 +3060,25 @@ const HistoricalStudiesModal = ({ isOpen, onClose, onLoadStudy }) => {
           </button>
       </div>
       
+      {/* PANELES LATERALES FLOTANTES DE HERRAMIENTAS (AMBOS LADOS) */}
+      {state.leftPanelMode === 'tools' && (
+          <>
+              {/* Lado Izquierdo */}
+              <div className="fixed left-2 md:left-4 top-1/2 -translate-y-1/2 flex flex-col gap-2 z-[140] pointer-events-none">
+                  <div className="flex flex-col gap-2 pointer-events-auto max-h-[70vh] overflow-y-auto w-[65px] md:w-[75px] hide-scrollbar rounded-xl">
+                      {leftTools.map(toolId => renderToolButton(toolId))}
+                  </div>
+              </div>
+
+              {/* Lado Derecho */}
+              <div className="fixed right-2 md:right-4 top-1/2 -translate-y-1/2 flex flex-col gap-2 z-[140] pointer-events-none">
+                  <div className="flex flex-col gap-2 pointer-events-auto max-h-[70vh] overflow-y-auto w-[65px] md:w-[75px] hide-scrollbar rounded-xl">
+                      {rightTools.map(toolId => renderToolButton(toolId))}
+                  </div>
+              </div>
+          </>
+      )}
+
       <HistoricalStudiesModal 
           isOpen={isHistoryModalOpen} 
           onClose={() => setIsHistoryModalOpen(false)} 
