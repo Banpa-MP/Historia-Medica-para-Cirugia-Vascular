@@ -41,12 +41,12 @@ const getDashboardFaceTransform = (exactViewKey, renderId, pLabel, originalTrans
 
     if (exactViewKey === 'dashboard-der') {
         if (face === 'ANT') { oldCenter = 103.38; newCenter = 75.95; offsetY = 24; }
-        else if (face === 'POS') { oldCenter = 78.95; newCenter = 27.87; flipFace = true; offsetY = -30; }
+        else if (face === 'POS') { oldCenter = 78.95; newCenter = 32.87; flipFace = true; offsetY = -30; }
         else if (face === 'MED') { oldCenter = 48.25; newCenter = 48.25; offsetY = -6; }
         else if (face === 'LAT') { oldCenter = 22.87; newCenter = 103.38; flipFace = true; offsetY = -6; }
     } else {
         if (face === 'ANT') { oldCenter = 15.64; newCenter = 43.07; offsetY = 24; }
-        else if (face === 'POS') { oldCenter = 40.07; newCenter = 91.16; flipFace = true; offsetY = -30; }
+        else if (face === 'POS') { oldCenter = 40.07; newCenter = 86.16; flipFace = true; offsetY = -30; }
         else if (face === 'MED') { oldCenter = 70.77; newCenter = 70.77; offsetY = -6; }
         else if (face === 'LAT') { oldCenter = 96.16; newCenter = 15.64; flipFace = true; offsetY = -6; }
     }
