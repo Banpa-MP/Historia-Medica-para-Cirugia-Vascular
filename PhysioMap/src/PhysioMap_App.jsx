@@ -2989,8 +2989,8 @@ const HistoricalStudiesModal = ({ isOpen, onClose, onLoadStudy }) => {
 
 
       
-      {/* MENÚ CAPSULA PREMIUM (Flotante Inferior) */}
-      <div className="fixed bottom-6 left-1/2 -translate-x-1/2 flex items-center gap-2 p-2 rounded-[2rem] backdrop-blur-3xl bg-[#111111]/70 border border-white/5 shadow-[0_20px_50px_rgba(0,0,0,0.9)] z-[150] pointer-events-auto">
+      {/* MENÚ INFERIOR EDGE-TO-EDGE (Full Width) */}
+      <div className="fixed bottom-0 left-0 w-full flex items-center justify-center gap-2 sm:gap-4 md:gap-8 px-2 py-3 md:py-4 pb-safe rounded-t-[24px] backdrop-blur-3xl bg-[#0a0a0a]/85 border-t border-white/10 shadow-[0_-15px_40px_rgba(0,0,0,0.8)] z-[150] pointer-events-auto">
           {/* Botón SSR */}
           <button onClick={() => { if(state.toolFilter === 'ssr' && state.leftPanelMode === 'tools') actions.setLeftPanelMode('views'); else { actions.setLeftPanelMode('tools'); setToolFilter('ssr'); } }} className={`flex flex-col items-center justify-center w-12 h-12 md:w-14 md:h-14 rounded-full transition-all duration-300 ${state.toolFilter === 'ssr' && state.leftPanelMode === 'tools' ? 'bg-white/10 text-yellow-400 scale-110 shadow-[inset_0_1px_4px_rgba(255,255,255,0.2),0_4px_12px_rgba(234,179,8,0.2)]' : 'text-gray-400 hover:text-white hover:bg-white/5'}`} title="Top 10 Síntomas y Signos Relevantes">
               <Activity className="w-5 h-5 mb-0.5" style={{ filter: state.toolFilter === 'ssr' && state.leftPanelMode === 'tools' ? 'drop-shadow(0 0 8px rgba(234,179,8,0.8))' : 'none' }} />
