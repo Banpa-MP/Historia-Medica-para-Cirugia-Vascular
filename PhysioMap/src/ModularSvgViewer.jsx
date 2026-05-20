@@ -45,10 +45,10 @@ const getDashboardFaceTransform = (exactViewKey, renderId, pLabel, originalTrans
         else if (face === 'MED') { oldCenter = 48.25; newCenter = 43.25; offsetY = -9; }
         else if (face === 'LAT') { oldCenter = 22.87; newCenter = 98.38; flipFace = true; offsetY = -9; }
     } else {
-        if (face === 'ANT') { oldCenter = 15.64; newCenter = 38.07; offsetY = 21; }
-        else if (face === 'POS') { oldCenter = 40.07; newCenter = 87.16; flipFace = true; offsetY = -33; }
-        else if (face === 'MED') { oldCenter = 70.77; newCenter = 65.77; offsetY = -9; }
-        else if (face === 'LAT') { oldCenter = 96.16; newCenter = 10.64; flipFace = true; offsetY = -9; }
+        if (face === 'ANT') { oldCenter = 15.64; newCenter = 48.07; offsetY = 21; }
+        else if (face === 'POS') { oldCenter = 40.07; newCenter = 97.16; flipFace = true; offsetY = -33; }
+        else if (face === 'MED') { oldCenter = 70.77; newCenter = 75.77; offsetY = -9; }
+        else if (face === 'LAT') { oldCenter = 96.16; newCenter = 20.64; flipFace = true; offsetY = -9; }
     }
 
     let addTransform = '';
