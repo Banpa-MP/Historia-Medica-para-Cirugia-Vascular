@@ -1450,27 +1450,27 @@ const MapCanvas = ({ state, actions }) => {
 
       {/* Legend Modal */}
       <div className="absolute right-4 top-4 z-50 flex items-center gap-2">
-             {showLegend && (
-                <div className="absolute top-12 right-0 w-64 bg-[#1C1C1C]/95 backdrop-blur-md border border-[#404040] rounded-xl shadow-2xl p-4 flex flex-col gap-3 max-h-[70vh] overflow-y-auto custom-scrollbar animate-in slide-in-from-top-4 fade-in">
-                   <div className="flex justify-between items-center mb-1 border-b border-white/10 pb-2 sticky top-0 bg-[#1C1C1C]/95 z-10">
-                     <span className="text-[10px] font-bold uppercase tracking-widest text-yellow-500">Leyenda Clínica</span>
-                     <button onClick={() => setShowLegend(false)} className="hover:bg-white/10 p-1 rounded-md transition-colors"><X size={14} className="text-gray-400 hover:text-white"/></button>
+              {showLegend && (
+                <div className="absolute top-12 right-0 w-64 bg-[#111111]/80 backdrop-blur-3xl border border-white/5 rounded-[20px] shadow-[0_20px_50px_rgba(0,0,0,0.8)] p-4 flex flex-col gap-3 max-h-[70vh] overflow-y-auto hide-scrollbar animate-in slide-in-from-top-4 fade-in">
+                   <div className="flex justify-between items-center mb-1 border-b border-white/10 pb-2 sticky top-0 bg-[#111111]/90 backdrop-blur-xl z-10 -mx-4 px-4 pt-2 -mt-4">
+                     <span className="text-[10px] font-bold uppercase tracking-widest text-yellow-400 drop-shadow-md">Leyenda Clínica</span>
+                     <button onClick={() => setShowLegend(false)} className="hover:bg-white/10 hover:scale-110 p-1 rounded-full transition-all"><X size={14} className="text-gray-400 hover:text-white"/></button>
                    </div>
                    {['sintoma', 'signo'].map(tipo => {
                        const typeTools = MASTER_TOOLS.filter(t => t.type === tipo && t.id !== 'photo');
                        if (typeTools.length === 0) return null;
                        return (
                           <div key={tipo} className="mb-4">
-                             <span className="text-[11px] font-black uppercase tracking-widest text-white border-b border-white/20 pb-1 mb-2 block w-full">
+                             <span className="text-[11px] font-black uppercase tracking-widest text-white/90 border-b border-white/10 pb-1 mb-2 block w-full">
                                  {tipo === 'sintoma' ? 'Síntomas' : 'Signos Clínicos'}
                              </span>
-                             {['venoso', 'arterial', 'linfatico'].map(sistema => {
+                             {['venoso', 'arterial', 'linfatico', 'otro'].map(sistema => {
                                  const tools = typeTools.filter(t => t.system === sistema);
                                  if (tools.length === 0) return null;
                                  return (
                                      <div key={sistema} className="flex flex-col gap-1.5 mb-3 ml-1">
-                                         <span className="text-[9px] uppercase tracking-widest text-yellow-600/80 font-bold mb-0.5">
-                                             Patología {sistema.charAt(0).toUpperCase() + sistema.slice(1)}
+                                         <span className="text-[9px] uppercase tracking-widest text-white/40 font-bold mb-0.5">
+                                             {sistema === 'otro' ? 'Otras Lesiones / Especiales' : `Patología ${sistema.charAt(0).toUpperCase() + sistema.slice(1)}`}
                                          </span>
                                          <div className="grid grid-cols-1 gap-1">
                                              {tools.map(tool => {
