@@ -720,17 +720,21 @@ const SidebarLeft = ({ state, actions }) => {
       // Ocultar herramientas de grado de pulso de la botonera (se manejan en nodos externos)
       if (['pulse_normal', 'pulse_dim', 'pulse_absent'].includes(toolId)) return false;
       
+      const ULCERA_TOOLS = ['ulcer_venous', 'ulcer_arterial', 'ulcer_neuro', 'necrosis', 'infection', 'amputation'];
+      
       // Filtros semánticos de la aplicación
       if (state.toolFilter === 'ssr') {
           return SSR_TOOLS.includes(toolId);
       } else if (state.toolFilter === 'sintoma') {
           return tool.type === 'sintoma';
+      } else if (state.toolFilter === 'ulcera') {
+          return ULCERA_TOOLS.includes(toolId);
       } else if (state.toolFilter === 'vascular') {
-          return tool.type === 'signo' && (tool.system === 'arterial' || tool.system === 'venoso') && (tool.category !== 'piel' || toolId === 'varices' || toolId === 'telangiectasia' || toolId === 'edema');
+          return tool.type === 'signo' && (tool.system === 'arterial' || tool.system === 'venoso') && (tool.category !== 'piel' || toolId === 'varices' || toolId === 'telangiectasia' || toolId === 'edema') && !ULCERA_TOOLS.includes(toolId);
       } else if (state.toolFilter === 'dermatologico') {
-          return tool.type === 'signo' && (tool.system === 'linfatico' || tool.category === 'piel') && toolId !== 'varices' && toolId !== 'telangiectasia' && toolId !== 'edema';
+          return tool.type === 'signo' && (tool.system === 'linfatico' || tool.category === 'piel') && toolId !== 'varices' && toolId !== 'telangiectasia' && toolId !== 'edema' && !ULCERA_TOOLS.includes(toolId);
       } else if (state.toolFilter === 'otros') {
-          return tool.type === 'signo' && tool.system === 'otro';
+          return tool.type === 'signo' && tool.system === 'otro' && !ULCERA_TOOLS.includes(toolId);
       } else if (state.toolFilter === 'antecedente') {
           return tool.type === 'antecedente';
       } else {
@@ -792,16 +796,21 @@ const SidebarLeft = ({ state, actions }) => {
       
       let isToolDisabled = !activeElement || !isExamStarted;
       if (!isToolDisabled) {
+          const ULCERA_TOOLS = ['ulcer_venous', 'ulcer_arterial', 'ulcer_neuro', 'necrosis', 'infection', 'amputation'];
           if (state.toolFilter === 'sintoma') {
               isToolDisabled = tool.type !== 'sintoma' && toolId !== 'photo' && !toolId.startsWith('draw_');
+          } else if (state.toolFilter === 'ulcera') {
+              isToolDisabled = !ULCERA_TOOLS.includes(toolId) && toolId !== 'photo' && !toolId.startsWith('draw_');
           } else if (state.toolFilter === 'vascular') {
               const isVascular = tool.type === 'signo' && (tool.system === 'arterial' || tool.system === 'venoso') && (tool.category !== 'piel' || toolId === 'varices' || toolId === 'telangiectasia' || toolId === 'edema');
-              isToolDisabled = !isVascular && toolId !== 'photo' && !toolId.startsWith('draw_');
+              isToolDisabled = (!isVascular || ULCERA_TOOLS.includes(toolId)) && toolId !== 'photo' && !toolId.startsWith('draw_');
           } else if (state.toolFilter === 'dermatologico') {
               const isDerma = tool.type === 'signo' && (tool.system === 'linfatico' || tool.category === 'piel');
-              isToolDisabled = !isDerma && toolId !== 'photo' && !toolId.startsWith('draw_');
+              isToolDisabled = (!isDerma || ULCERA_TOOLS.includes(toolId)) && toolId !== 'photo' && !toolId.startsWith('draw_');
           } else if (state.toolFilter === 'antecedente') {
               isToolDisabled = tool.type !== 'antecedente' && toolId !== 'photo' && !toolId.startsWith('draw_');
+          } else if (state.toolFilter === 'otros') {
+              isToolDisabled = ULCERA_TOOLS.includes(toolId) && toolId !== 'photo' && !toolId.startsWith('draw_');
           } else {
               isToolDisabled = (tool.type === 'sintoma' || tool.category === 'pulso') && toolId !== 'photo' && !toolId.startsWith('draw_');
           }
@@ -1448,10 +1457,24 @@ const MapCanvas = ({ state, actions }) => {
         .nodo-interactivo:hover .punto-anclaje, .nodo-interactivo:active .punto-anclaje { fill: currentColor !important; opacity: 1 !important; }
       `}</style>
 
-      {/* Legend Modal */}
-      <div className="absolute right-4 top-4 z-50 flex items-center gap-2">
-              {showLegend && (
-                <div className="absolute top-12 right-0 w-64 bg-[#111111]/80 backdrop-blur-3xl border border-white/5 rounded-[20px] shadow-[0_20px_50px_rgba(0,0,0,0.8)] p-4 flex flex-col gap-3 max-h-[70vh] overflow-y-auto hide-scrollbar animate-in slide-in-from-top-4 fade-in">
+      {/* Header Left: Logo */}
+      <div className="absolute top-4 left-4 z-50 flex flex-col pointer-events-none">
+          <h1 className="text-[18px] md:text-[22px] font-black leading-none tracking-tight text-white pointer-events-auto flex items-center gap-2 drop-shadow-md">
+              <ActivitySquare className="w-5 h-5 md:w-6 md:h-6 text-yellow-500" />
+              PhysioMap <span className="font-light text-yellow-500">Pro</span>
+          </h1>
+          <span className="text-[8px] md:text-[9px] uppercase tracking-[0.2em] font-bold text-yellow-500 ml-7 md:ml-8 drop-shadow-md">Topografía Anatómica</span>
+      </div>
+
+      {/* Header Right: Legend Modal & Button */}
+      <div className="absolute right-4 top-4 z-50 flex flex-col items-end gap-2">
+          <button onClick={() => setShowLegend(!showLegend)} className={`flex items-center gap-2 px-3 py-1.5 md:px-4 md:py-2 rounded-full backdrop-blur-md transition-all border ${showLegend ? 'bg-white/10 text-white border-white/20 shadow-[0_0_15px_rgba(255,255,255,0.1)]' : 'bg-black/40 text-gray-300 border-white/5 hover:bg-black/60 hover:text-white'}`}>
+              <Info size={16} className={showLegend ? 'text-yellow-400' : ''} />
+              <span className="text-[10px] md:text-[11px] font-bold uppercase tracking-wider">Leyenda</span>
+          </button>
+
+          {showLegend && (
+            <div className="relative w-64 bg-[#111111]/80 backdrop-blur-3xl border border-white/5 rounded-[20px] shadow-[0_20px_50px_rgba(0,0,0,0.8)] p-4 flex flex-col gap-3 max-h-[70vh] overflow-y-auto hide-scrollbar animate-in slide-in-from-top-4 fade-in">
                    <div className="flex justify-between items-center mb-1 border-b border-white/10 pb-2 sticky top-0 bg-[#111111]/90 backdrop-blur-xl z-10 -mx-4 px-4 pt-2 -mt-4">
                      <span className="text-[10px] font-bold uppercase tracking-widest text-yellow-400 drop-shadow-md">Leyenda Clínica</span>
                      <button onClick={() => setShowLegend(false)} className="hover:bg-white/10 hover:scale-110 p-1 rounded-full transition-all"><X size={14} className="text-gray-400 hover:text-white"/></button>
@@ -3017,6 +3040,12 @@ const HistoricalStudiesModal = ({ isOpen, onClose, onLoadStudy }) => {
               <span className="text-[8px] md:text-[9px] font-bold uppercase tracking-wider">Piel</span>
           </button>
 
+          {/* Botón Úlcera/Infección */}
+          <button onClick={() => { if(state.toolFilter === 'ulcera' && state.leftPanelMode === 'tools') actions.setLeftPanelMode('views'); else { actions.setLeftPanelMode('tools'); setToolFilter('ulcera'); } }} className={`flex flex-col items-center justify-center w-12 h-12 md:w-14 md:h-14 rounded-full transition-all duration-300 ${state.toolFilter === 'ulcera' && state.leftPanelMode === 'tools' ? 'bg-white/10 text-orange-400 scale-110 shadow-[inset_0_1px_4px_rgba(255,255,255,0.2),0_4px_12px_rgba(249,115,22,0.2)]' : 'text-gray-400 hover:text-white hover:bg-white/5'}`} title="Úlceras e Infecciones">
+              <Target className="w-5 h-5 mb-0.5" style={{ filter: state.toolFilter === 'ulcera' && state.leftPanelMode === 'tools' ? 'drop-shadow(0 0 8px rgba(249,115,22,0.8))' : 'none' }} />
+              <span className="text-[8px] md:text-[9px] font-bold uppercase tracking-wider">Úlceras</span>
+          </button>
+
           {/* Botón Otros */}
           <button onClick={() => { if(state.toolFilter === 'otros' && state.leftPanelMode === 'tools') actions.setLeftPanelMode('views'); else { actions.setLeftPanelMode('tools'); setToolFilter('otros'); } }} className={`flex flex-col items-center justify-center w-12 h-12 md:w-14 md:h-14 rounded-full transition-all duration-300 ${state.toolFilter === 'otros' && state.leftPanelMode === 'tools' ? 'bg-white/10 text-purple-400 scale-110 shadow-[inset_0_1px_4px_rgba(255,255,255,0.2),0_4px_12px_rgba(168,85,247,0.2)]' : 'text-gray-400 hover:text-white hover:bg-white/5'}`} title="Otros Signos">
               <Plus className="w-5 h-5 mb-0.5" style={{ filter: state.toolFilter === 'otros' && state.leftPanelMode === 'tools' ? 'drop-shadow(0 0 8px rgba(168,85,247,0.8))' : 'none' }} />
@@ -3029,12 +3058,6 @@ const HistoricalStudiesModal = ({ isOpen, onClose, onLoadStudy }) => {
           <button onClick={() => fileInputRef.current && fileInputRef.current.click()} className="flex flex-col items-center justify-center w-12 h-12 md:w-14 md:h-14 rounded-full transition-all hover:bg-white/5 hover:scale-110 text-gray-400 hover:text-cyan-400" title="Cámara">
               <Camera className="w-5 h-5 mb-0.5" />
               <span className="text-[8px] md:text-[9px] font-bold uppercase tracking-wider">Cámara</span>
-          </button>
-
-          {/* Botón Leyenda */}
-          <button onClick={() => actions.setShowLegend(!state.showLegend)} className={`flex flex-col items-center justify-center w-12 h-12 md:w-14 md:h-14 rounded-full transition-all duration-300 ${state.showLegend ? 'bg-white/10 text-white scale-110 shadow-[inset_0_1px_4px_rgba(255,255,255,0.2),0_4px_12px_rgba(255,255,255,0.2)]' : 'text-gray-400 hover:text-white hover:bg-white/5'}`} title="Leyenda">
-              <Info className="w-5 h-5 mb-0.5" style={{ filter: state.showLegend ? 'drop-shadow(0 0 8px rgba(255,255,255,0.8))' : 'none' }} />
-              <span className="text-[8px] md:text-[9px] font-bold uppercase tracking-wider">Leyenda</span>
           </button>
 
           {/* Botón Panel Derecho */}
