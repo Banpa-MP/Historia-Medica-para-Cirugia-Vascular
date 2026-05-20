@@ -22,7 +22,7 @@ function getBaseViewFromId(id, exactViewKey) {
     return '';
 }
 
-const ModularSvgViewerCore = ({ viewKey, state, actions, THEME, DynamicPointLayer, MASTER_TOOLS, isMobile, onRegionClick, forcedLeg, dashboardLayer, flipX }) => {
+const ModularSvgViewerCore = ({ viewKey, state, actions, THEME, DynamicPointLayer, MASTER_TOOLS, isMobile, onRegionClick, forcedLeg, dashboardLayer, flipX: propFlipX }) => {
     const svgRef = useRef(null);
     const pressTimerRef = useRef(null);
     const [pathCentersState, setPathCentersState] = useState({ view: null, data: {} });
@@ -75,6 +75,8 @@ const ModularSvgViewerCore = ({ viewKey, state, actions, THEME, DynamicPointLaye
     } else if (viewKey === 'dashboard-dx') {
         exactViewKey = 'dashboard-dx'; // Usar la vista unificada directamente
     }
+
+    const flipX = propFlipX || exactViewKey.includes('-pos-') || exactViewKey.includes('posterior');
 
     const activeCenters = pathCentersState.view === exactViewKey ? pathCentersState.data : {};
     let mapData = MAPAS_MATRIX[exactViewKey];
