@@ -513,10 +513,10 @@ const MASTER_TOOLS = [
   { id: 'thick_nails', name: 'Uñas Engrosadas', icon: IconThickNails, hex: THEME.yellow, category: 'lesion', protocols: ['RECTA'], system: 'arterial', type: 'signo' },
   { id: 'ulcer_venous', name: 'Úlcera Venosa', icon: IconUlcerVenous, hex: THEME.blue, category: 'piel', protocols: ['CEAP', 'WIFI'], system: 'venoso', type: 'signo' },
   { id: 'ulcer_arterial', name: 'Úlcera isquémica', icon: IconUlcerArterial, hex: THEME.red, category: 'lesion', protocols: ['WIFI', 'RECTA'], system: 'arterial', type: 'signo' },
-  { id: 'ulcer_neuro', name: 'Úlc. Neuropática', icon: IconUlcerNeuro, hex: THEME.yellow, category: 'lesion', protocols: ['WIFI', 'RECTA'], system: 'arterial', type: 'signo' },
-  { id: 'necrosis', name: 'Gangrena', icon: IconNecrosis, hex: THEME.black, category: 'lesion', protocols: ['WIFI', 'RECTA'], system: 'arterial', type: 'signo' },
-  { id: 'infection', name: 'Infección', icon: Bug, hex: THEME.orange, category: 'lesion', protocols: ['WIFI', 'RECTA', 'CEAP'], system: 'arterial', type: 'signo' },
-  { id: 'amputation', name: 'Amputado', icon: IconAmputation, hex: THEME.red, category: 'lesion', protocols: ['WIFI', 'RECTA'], system: 'arterial', type: 'signo' },
+  { id: 'ulcer_neuro', name: 'Úlc. Neuropática', icon: IconUlcerNeuro, hex: THEME.yellow, category: 'lesion', protocols: ['WIFI', 'RECTA'], system: 'otro', type: 'signo' },
+  { id: 'necrosis', name: 'Gangrena', icon: IconNecrosis, hex: THEME.black, category: 'lesion', protocols: ['WIFI', 'RECTA'], system: 'otro', type: 'signo' },
+  { id: 'infection', name: 'Infección', icon: Bug, hex: THEME.orange, category: 'lesion', protocols: ['WIFI', 'RECTA', 'CEAP'], system: 'otro', type: 'signo' },
+  { id: 'amputation', name: 'Amputado', icon: IconAmputation, hex: THEME.red, category: 'lesion', protocols: ['WIFI', 'RECTA'], system: 'otro', type: 'signo' },
   { id: 'pigmentation', name: 'Pigmentación / Ocre', icon: IconOchre, hex: THEME.orange, category: 'piel', protocols: ['CEAP'], system: 'venoso', type: 'signo' },
   { id: 'eczema', name: 'Eczema Venoso', icon: IconEczema, hex: THEME.red, category: 'piel', protocols: ['CEAP'], system: 'venoso', type: 'signo' },
   { id: 'lipodermatosclerosis', name: 'Lipo / Atrofia Blanca', icon: IconLipodermato, hex: THEME.textMuted, category: 'piel', protocols: ['CEAP'], system: 'venoso', type: 'signo' },
@@ -553,13 +553,13 @@ const MASTER_TOOLS = [
   { id: 'hyperkeratosis', name: 'Hiperqueratosis', icon: Layers, hex: THEME.textMuted, category: 'piel', protocols: ['CLAVE'], system: 'linfatico', type: 'signo' },
   { id: 'maceration', name: 'Maceración', icon: SplitSquareHorizontal, hex: THEME.cyan, category: 'piel', protocols: ['CLAVE'], system: 'linfatico', type: 'signo' },
   { id: 'hematoma', name: 'Hematoma', icon: Circle, hex: THEME.purple, category: 'lesion', protocols: [], system: 'otro', type: 'signo' },
-  { id: 'deformity', name: 'Pie Charcot', icon: IconBone, hex: THEME.orange, category: 'lesion', protocols: ['WIFI'], system: 'arterial', type: 'signo' },
-  { id: 'callus', name: 'Callo Plantar', icon: Circle, hex: THEME.yellow, category: 'lesion', protocols: ['WIFI'], system: 'arterial', type: 'signo' },
-  { id: 'fissure', name: 'Fisura / Grieta', icon: SplitSquareHorizontal, hex: THEME.textMuted, category: 'lesion', protocols: ['WIFI'], system: 'arterial', type: 'signo' },
-  { id: 'pus', name: 'Pus', icon: Droplets, hex: THEME.yellow, category: 'lesion', protocols: ['WIFI'], system: 'arterial', type: 'signo' },
-  { id: 'foul_smell', name: 'Mal Olor', icon: Wind, hex: THEME.green, category: 'lesion', protocols: ['WIFI'], system: 'arterial', type: 'signo' },
-  { id: 'bone_exposure', name: 'Exp. Ósea', icon: IconBone, hex: THEME.textMain, category: 'lesion', protocols: ['WIFI'], system: 'arterial', type: 'signo' },
-  { id: 'crepitus', name: 'Crepitación', icon: IconCrepitus, hex: THEME.purple, category: 'lesion', protocols: ['WIFI'], system: 'arterial', type: 'signo' },
+  { id: 'deformity', name: 'Pie Charcot', icon: IconBone, hex: THEME.orange, category: 'lesion', protocols: ['WIFI'], system: 'otro', type: 'signo' },
+  { id: 'callus', name: 'Callo Plantar', icon: Circle, hex: THEME.yellow, category: 'lesion', protocols: ['WIFI'], system: 'otro', type: 'signo' },
+  { id: 'fissure', name: 'Fisura / Grieta', icon: SplitSquareHorizontal, hex: THEME.textMuted, category: 'lesion', protocols: ['WIFI'], system: 'otro', type: 'signo' },
+  { id: 'pus', name: 'Pus', icon: Droplets, hex: THEME.yellow, category: 'lesion', protocols: ['WIFI'], system: 'otro', type: 'signo' },
+  { id: 'foul_smell', name: 'Mal Olor', icon: Wind, hex: THEME.green, category: 'lesion', protocols: ['WIFI'], system: 'otro', type: 'signo' },
+  { id: 'bone_exposure', name: 'Exp. Ósea', icon: IconBone, hex: THEME.textMain, category: 'lesion', protocols: ['WIFI'], system: 'otro', type: 'signo' },
+  { id: 'crepitus', name: 'Crepitación', icon: IconCrepitus, hex: THEME.purple, category: 'lesion', protocols: ['WIFI'], system: 'otro', type: 'signo' },
 ];
 
 const PROTOCOLS_DEF = [
@@ -726,7 +726,7 @@ const SidebarLeft = ({ state, actions }) => {
       } else if (state.toolFilter === 'sintoma') {
           return tool.type === 'sintoma';
       } else if (state.toolFilter === 'vascular') {
-          return tool.type === 'signo' && tool.system !== 'linfatico' && (tool.category !== 'piel' || toolId === 'varices' || toolId === 'telangiectasia' || toolId === 'edema');
+          return tool.type === 'signo' && (tool.system === 'arterial' || tool.system === 'venoso') && (tool.category !== 'piel' || toolId === 'varices' || toolId === 'telangiectasia' || toolId === 'edema');
       } else if (state.toolFilter === 'dermatologico') {
           return tool.type === 'signo' && (tool.system === 'linfatico' || tool.category === 'piel') && toolId !== 'varices' && toolId !== 'telangiectasia' && toolId !== 'edema';
       } else if (state.toolFilter === 'otros') {
@@ -795,7 +795,7 @@ const SidebarLeft = ({ state, actions }) => {
           if (state.toolFilter === 'sintoma') {
               isToolDisabled = tool.type !== 'sintoma' && toolId !== 'photo' && !toolId.startsWith('draw_');
           } else if (state.toolFilter === 'vascular') {
-              const isVascular = tool.type === 'signo' && tool.system !== 'linfatico' && (tool.category !== 'piel' || toolId === 'varices' || toolId === 'telangiectasia' || toolId === 'edema');
+              const isVascular = tool.type === 'signo' && (tool.system === 'arterial' || tool.system === 'venoso') && (tool.category !== 'piel' || toolId === 'varices' || toolId === 'telangiectasia' || toolId === 'edema');
               isToolDisabled = !isVascular && toolId !== 'photo' && !toolId.startsWith('draw_');
           } else if (state.toolFilter === 'dermatologico') {
               const isDerma = tool.type === 'signo' && (tool.system === 'linfatico' || tool.category === 'piel');
