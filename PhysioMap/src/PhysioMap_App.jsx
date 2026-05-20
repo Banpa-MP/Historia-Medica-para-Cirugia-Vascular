@@ -1,5 +1,30 @@
 import React, { useState, useEffect, useRef } from 'react';
-import { Activity, MousePointerClick, AlertTriangle, ChevronLeft, ChevronRight, ChevronUp, ChevronDown, Droplet, Sparkles, Copy, X, Plus, CornerUpLeft, Settings2, Save, Flame, Snowflake, ActivitySquare, Trash2, Edit2, Camera, Waves, Info, ShieldAlert, CheckCircle2, Circle, ListChecks, Stethoscope, Power, User, History, Check, Bug, ClipboardList } from 'lucide-react';
+import { Activity, MousePointerClick, AlertTriangle, ChevronLeft, ChevronRight, ChevronUp, ChevronDown, Droplet, Sparkles, Copy, X, Plus, CornerUpLeft, Settings2, Save, Flame, Snowflake, ActivitySquare, Trash2, Edit2, Camera, Waves, Info, ShieldAlert, CheckCircle2, Circle, ListChecks, Stethoscope, Power, User, History, Check, Bug, ClipboardList, Eye, Zap, TrendingDown, Ban, Minimize2, Radio, Target, GitCommit, CircleDot, Droplets, Layers, SplitSquareHorizontal, Wind, Menu, Hand, Search } from 'lucide-react';
+
+/* =========================================================================================
+   GLOSARIO Y TERMINOLOGÍA OFICIAL (NO CAMBIAR)
+   =========================================================================================
+   Para asegurar una comunicación clínica y técnica perfecta, usamos este vocabulario:
+   
+   1. PIERNAS (Las 4 Pestañas de Trabajo / Capas de Información):
+      - COA (Copia A / Signos Vasculares)
+      - COB (Copia B / Síntomas Sensoriales)
+      - COC (Copia C / Dermatológico)
+      - COD (Copia D / Diagnóstico Macro - Antes conocida como SIN)
+      *NOTA: Cada una de estas "PIERNAS" sirve para recoger información distinta.
+
+   2. Vistas Anatómicas (Las 4 Caras Físicas de la pierna):
+      - Anterior
+      - Posterior
+      - Medial
+      - Lateral
+      *NOTA: Cada PIERNA tiene estas 4 Vistas Anatómicas.
+
+   3. Dashboard VMP (Menú Principal):
+      - La pantalla resumen donde se ven 4 piernas (por extremidad) todas juntas 
+        al mismo tiempo para dar un panorama general instantáneo al cirujano.
+   =========================================================================================
+*/
 
 // --- UTILIDADES FRAPPE ---
 const getFrappe = () => typeof window !== 'undefined' && window.frappe ? window.frappe : null;
@@ -13,7 +38,7 @@ const hexToRgba = (hex, alpha) => {
   return `rgba(${r}, ${g}, ${b}, ${alpha})`;
 };
 
-const THEME = {
+export const THEME = {
   bgApp: '#171717',       
   bgSidebar: '#1C1C1C',   
   bgSurface: '#262626',   
@@ -43,10 +68,30 @@ const UI_CLASSES = {
 };
 
 // --- ICONOS DE EXAMEN FÍSICO VASCULAR ---
+const IconSignos = (props) => (
+  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" {...props}>
+    {/* Piernas anatómicas abstractas */}
+    <path d="M 9 3 C 7 10, 9 15, 8 21" strokeWidth="3" />
+    <path d="M 15 3 C 17 10, 15 15, 16 21" strokeWidth="3" />
+    
+    {/* Puntos (Signos) */}
+    <circle cx="5" cy="9" r="2" fill="currentColor" stroke="none" />
+    <circle cx="19" cy="15" r="2" fill="currentColor" stroke="none" />
+    <circle cx="12" cy="12" r="2" fill="currentColor" stroke="none" />
+    <circle cx="10" cy="18" r="2" fill="currentColor" stroke="none" />
+  </svg>
+);
 const IconPulseNormal = (props) => <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" {...props}><path d="M 2 12 L 6 12 L 10 4 L 14 20 L 18 12 L 22 12" /></svg>;
 const IconPulseDim = (props) => <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" {...props}><path d="M 2 12 L 8 12 L 10 9 L 14 15 L 16 12 L 22 12" /></svg>;
 const IconPulseAbsent = (props) => <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" {...props}><line x1="2" y1="12" x2="22" y2="12" /></svg>;
 const IconBruit = (props) => <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" {...props}><path d="M 4 12 C 4 8, 8 4, 12 4 C 16 4, 20 8, 20 12 C 20 16, 16 20, 12 20 C 8 20, 4 16, 4 12 Z" strokeDasharray="3 3"/><circle cx="12" cy="12" r="3" fill="currentColor" /></svg>;
+const IconLeg = (props) => <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.2" strokeLinecap="round" strokeLinejoin="round" {...props}><g transform="scale(0.8) translate(3, 3)"><path d="M11 2v8c0 2 1 3 3 4h3c2 0 3 1 3 3v1a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2v-4c0-2 1-3 2-4V2Z"/></g></svg>;
+const IconHandLeft = (props) => <Hand {...props} />;
+const IconHandRight = (props) => <Hand {...props} style={{ transform: 'scaleX(-1)' }} />;
+const IconFoot = (props) => <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.2" strokeLinecap="round" strokeLinejoin="round" {...props}><g transform="scale(0.7) translate(5.1, 2)"><circle cx="12" cy="15" r="6" /><circle cx="12" cy="27" r="4" /><circle cx="17" cy="6" r="2.5" /><circle cx="13" cy="5" r="2.0" /><circle cx="9" cy="5.5" r="1.6" /><circle cx="5.5" cy="7" r="1.2" /><circle cx="3" cy="9.5" r="0.9" /></g></svg>;
+const IconLegFront = (props) => <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.2" strokeLinecap="round" strokeLinejoin="round" {...props}><g transform="scale(0.8) translate(3, 3)"><path d="M 8 2 L 9 10 C 7 13 7 16 9 19 L 8 22 L 16 22 L 15 19 C 17 16 17 13 15 10 L 16 2 Z"/><circle cx="12" cy="10" r="1.5"/></g></svg>;
+const IconLegBack = (props) => <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.2" strokeLinecap="round" strokeLinejoin="round" {...props}><g transform="scale(0.8) translate(3, 3)"><path d="M 8 2 L 9 10 C 7 13 7 16 9 19 L 8 22 L 16 22 L 15 19 C 17 16 17 13 15 10 L 16 2 Z"/><path d="M 10 10 L 14 10" strokeDasharray="1 1"/></g></svg>;
+const IconLegsL = (props) => <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.2" strokeLinecap="round" strokeLinejoin="round" {...props}><g transform="scale(0.6) translate(8, 8)"><path d="M10 4 V18 H5" /><path d="M14 4 V18 H19" /></g></svg>;
 const IconUlcerVenous = (props) => (
   <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" {...props}>
     <path d="M 12 3 C 15 2, 21 6, 20 12 C 19 18, 14 22, 8 20 C 3 18, 2 11, 6 6 C 8 4, 10 4, 12 3 Z" fill="currentColor" fillOpacity="0.2" strokeDasharray="3 2" />
@@ -445,11 +490,15 @@ const IconDrawGeneric = (props) => (
   </svg>
 );
 
+const IconBone = (props) => <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" {...props}><path d="M17 10c.7-.7 1.6-1 2.5-1a3.5 3.5 0 0 1 0 7c-.9 0-1.8-.3-2.5-1L7 15c-.7.7-1.6 1-2.5 1a3.5 3.5 0 0 1 0-7c.9 0 1.8.3 2.5 1l10-5z"/></svg>;
+const IconCrepitus = (props) => <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" {...props}><circle cx="8" cy="8" r="2"/><circle cx="16" cy="10" r="2"/><circle cx="10" cy="16" r="2"/><circle cx="16" cy="18" r="2"/></svg>;
+const IconSensation = (props) => <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" {...props}><g transform="translate(4.8, 4.8) scale(0.6)"><circle cx="12" cy="7" r="4" /><path d="M5.5 21v-2a4.5 4.5 0 0 1 4.5-4.5h4a4.5 4.5 0 0 1 4.5 4.5v2" /><path d="M3 7 C 1 9, 1 11, 3 13" /><path d="M21 7 C 23 9, 23 11, 21 13" /></g></svg>;
+
 // --- MATRIZ DE HERRAMIENTAS VINCULADA A PROTOCOLOS (SOLO SIGNOS FÍSICOS) ---
 const MASTER_TOOLS = [
-  { id: 'pulse_normal', name: 'Pulso Presente', icon: IconPulseNormal, hex: THEME.cyan, category: 'pulso', protocols: ['RECTA', 'WIFI'], system: 'arterial', type: 'signo' },
-  { id: 'pulse_dim', name: 'Pulso Disminuido', icon: IconPulseDim, hex: THEME.yellow, category: 'pulso', protocols: ['RECTA', 'WIFI'], system: 'arterial', type: 'signo' },
-  { id: 'pulse_absent', name: 'Pulso Ausente', icon: IconPulseAbsent, hex: THEME.red, category: 'pulso', protocols: ['RECTA', 'WIFI'], system: 'arterial', type: 'signo' },
+  { id: 'pulse_normal', name: 'Pulso Presente', icon: IconPulseNormal, hex: '#EF4444', category: 'pulso', protocols: ['RECTA', 'WIFI'], system: 'arterial', type: 'signo' },
+  { id: 'pulse_dim', name: 'Pulso Disminuido', icon: IconPulseDim, hex: '#F472B6', category: 'pulso', protocols: ['RECTA', 'WIFI'], system: 'arterial', type: 'signo' },
+  { id: 'pulse_absent', name: 'Pulso Ausente', icon: IconPulseAbsent, hex: '#FFFFFF', category: 'pulso', protocols: ['RECTA', 'WIFI'], system: 'arterial', type: 'signo' },
   { id: 'bruit', name: 'Soplo / Frémito', icon: IconBruit, hex: THEME.orange, category: 'pulso', protocols: ['RECTA'], system: 'arterial', type: 'signo' },
   { id: 'edema', name: 'Edema', icon: IconEdema, hex: THEME.cyan, category: 'piel', protocols: ['CEAP', 'CLAVE'], system: 'venoso', type: 'signo' },
   { id: 'cyanosis', name: 'Isquemia', icon: IconCyanosis, hex: THEME.purple, category: 'lesion', protocols: ['CEAP', 'WIFI'], system: 'arterial', type: 'signo' },
@@ -491,6 +540,26 @@ const MASTER_TOOLS = [
   { id: 'draw_telangiectasia', name: 'Trazo Arañas', icon: IconDrawTelangiectasia, hex: THEME.blue, category: 'piel', protocols: [], system: 'venoso', type: 'dibujo' },
   { id: 'draw_green', name: 'Trazo Verde', icon: IconDrawGeneric, hex: THEME.green, category: 'pulso', protocols: [], system: 'linfatico', type: 'dibujo' },
   { id: 'draw_yellow', name: 'Trazo Amarillo', icon: IconDrawGeneric, hex: THEME.yellow, category: 'lesion', protocols: [], system: 'otro', type: 'dibujo' },
+  { id: 'paresthesia', name: 'Parestesias', icon: Zap, hex: THEME.purple, category: 'lesion', protocols: ['WIFI', 'RECTA'], system: 'arterial', type: 'sintoma' },
+  { id: 'weakness', name: 'Paresia Motora', icon: TrendingDown, hex: THEME.red, category: 'lesion', protocols: ['WIFI'], system: 'arterial', type: 'sintoma' },
+  { id: 'anesthesia', name: 'Anestesia', icon: Ban, hex: THEME.black, category: 'lesion', protocols: ['WIFI'], system: 'arterial', type: 'sintoma' },
+  { id: 'tightness', name: 'Tensión', icon: Minimize2, hex: THEME.blue, category: 'piel', protocols: ['CEAP'], system: 'venoso', type: 'sintoma' },
+  { id: 'throbbing_pain', name: 'Dolor Pulsátil', icon: Radio, hex: THEME.orange, category: 'lesion', protocols: ['WIFI'], system: 'arterial', type: 'sintoma' },
+  { id: 'shooting_pain', name: 'Dolor Punzante', icon: Target, hex: THEME.yellow, category: 'lesion', protocols: ['WIFI'], system: 'arterial', type: 'sintoma' },
+  { id: 'palpable_cord', name: 'Cordón Palpable', icon: GitCommit, hex: THEME.red, category: 'piel', protocols: ['CEAP'], system: 'venoso', type: 'signo' },
+  { id: 'pulsatile_mass', name: 'Masa Pulsátil', icon: CircleDot, hex: THEME.orange, category: 'pulso', protocols: ['RECTA'], system: 'arterial', type: 'signo' },
+  { id: 'active_bleeding', name: 'Sangrado Activo', icon: Droplets, hex: THEME.red, category: 'lesion', protocols: ['CEAP', 'WIFI'], system: 'venoso', type: 'signo' },
+  { id: 'cellulitis', name: 'Celulitis', icon: Flame, hex: THEME.red, category: 'piel', protocols: ['WIFI', 'CLAVE'], system: 'linfatico', type: 'signo' },
+  { id: 'hyperkeratosis', name: 'Hiperqueratosis', icon: Layers, hex: THEME.textMuted, category: 'piel', protocols: ['CLAVE'], system: 'linfatico', type: 'signo' },
+  { id: 'maceration', name: 'Maceración', icon: SplitSquareHorizontal, hex: THEME.cyan, category: 'piel', protocols: ['CLAVE'], system: 'linfatico', type: 'signo' },
+  { id: 'hematoma', name: 'Hematoma', icon: Circle, hex: THEME.purple, category: 'lesion', protocols: [], system: 'otro', type: 'signo' },
+  { id: 'deformity', name: 'Pie Charcot', icon: IconBone, hex: THEME.orange, category: 'lesion', protocols: ['WIFI'], system: 'arterial', type: 'signo' },
+  { id: 'callus', name: 'Callo Plantar', icon: Circle, hex: THEME.yellow, category: 'lesion', protocols: ['WIFI'], system: 'arterial', type: 'signo' },
+  { id: 'fissure', name: 'Fisura / Grieta', icon: SplitSquareHorizontal, hex: THEME.textMuted, category: 'lesion', protocols: ['WIFI'], system: 'arterial', type: 'signo' },
+  { id: 'pus', name: 'Pus', icon: Droplets, hex: THEME.yellow, category: 'lesion', protocols: ['WIFI'], system: 'arterial', type: 'signo' },
+  { id: 'foul_smell', name: 'Mal Olor', icon: Wind, hex: THEME.green, category: 'lesion', protocols: ['WIFI'], system: 'arterial', type: 'signo' },
+  { id: 'bone_exposure', name: 'Exp. Ósea', icon: IconBone, hex: THEME.textMain, category: 'lesion', protocols: ['WIFI'], system: 'arterial', type: 'signo' },
+  { id: 'crepitus', name: 'Crepitación', icon: IconCrepitus, hex: THEME.purple, category: 'lesion', protocols: ['WIFI'], system: 'arterial', type: 'signo' },
 ];
 
 const PROTOCOLS_DEF = [
@@ -504,128 +573,88 @@ const TOOLS_MAP = MASTER_TOOLS.reduce((acc, t) => ({ ...acc, [t.id]: t }), {});
 const ZONAL_TOOLS = ['edema', 'cyanosis', 'rubor', 'pallor', 'cold', 'hot', 'lymphedema', 'heaviness', 'cramps', 'itching', 'burning'];
 
 const DEFAULT_TOOL_GRIDS = {
-  DEFAULT: [ 'pulse_normal', 'pulse_dim', 'pulse_absent', 'bruit', 'edema', 'cyanosis', 'rubor', 'cold', 'hot', 'telangiectasia', 'varices', 'lymphedema', 'hair_loss', 'thick_nails', 'ulcer_venous', 'ulcer_arterial', 'ulcer_neuro', 'necrosis', 'infection', 'amputation', 'photo' ]
+  DEFAULT: [ 'pulse_normal', 'pulse_dim', 'pulse_absent', 'bruit', 'edema', 'cyanosis', 'rubor', 'cold', 'hot', 'telangiectasia', 'varices', 'lymphedema', 'hair_loss', 'thick_nails', 'ulcer_venous', 'ulcer_arterial', 'ulcer_neuro', 'necrosis', 'infection', 'amputation', 'paresthesia', 'weakness', 'active_bleeding' ]
 };
 
+export const SSR_TOOLS = ['pulse_absent', 'pulse_dim', 'ulcer_venous', 'ulcer_arterial', 'necrosis', 'edema', 'claudication', 'rest_pain', 'varices', 'cyanosis'];
+
 // ==========================================
-// MATRIZ DE DATOS Y PUNTOS CLÍNICOS
+// MATRIZ DE DATOS Y PUNTOS CLÍNICOS (NUEVO MODELO HÍBRIDO)
 // ==========================================
-const ETIQUETAS_VISTAS = [
-  { id: 'v_dor', nombre: 'Vista Dorsal', x: 84, y: 279 },
-  { id: 'v_med', nombre: 'Vista Medial', x: 127, y: 32 },
-  { id: 'v_ant', nombre: 'Vista Anterior', x: 125, y: 95 },
-  { id: 'v_lat', nombre: 'Vista Lateral', x: 125, y: 150 },
-  { id: 'v_pos', nombre: 'Vista Posterior', x: 127, y: 213 },
-  { id: 'v_pla', nombre: 'Vista Plantar', x: 188, y: 279 },
+export const PUNTOS_ANATOMICOS = [];
+const _vistas = [
+  { prefix: 'lateral-izq', name: 'Comp. Lateral Izquierdo', vista: 'Comp. Lateral' },
+  { prefix: 'lateral-der', name: 'Comp. Lateral Derecho', vista: 'Comp. Lateral' },
+  { prefix: 'medial-izq', name: 'Comp. Post. Profundo Izquierdo', vista: 'Comp. Post. Profundo' },
+  { prefix: 'medial-der', name: 'Comp. Post. Profundo Derecho', vista: 'Comp. Post. Profundo' },
+  { prefix: 'anterior-izq', name: 'Comp. Anterior Izquierdo', vista: 'Comp. Anterior' },
+  { prefix: 'anterior-der', name: 'Comp. Anterior Derecho', vista: 'Comp. Anterior' },
+  { prefix: 'posterior-izq', name: 'Comp. Post. Superficial Izquierdo', vista: 'Comp. Post. Sup.' },
+  { prefix: 'posterior-der', name: 'Comp. Post. Superficial Derecho', vista: 'Comp. Post. Sup.' },
+];
+const _tercios = [
+  { id: 'proximal', name: 'Tercio Proximal', yStart: 0, yEnd: 0.35 },
+  { id: 'medio', name: 'Tercio Medio', yStart: 0.35, yEnd: 0.60 },
+  { id: 'distal', name: 'Tercio Distal', yStart: 0.60, yEnd: 0.85 },
+  { id: 'polaina', name: 'Polaina / Pie', yStart: 0.85, yEnd: 1.0 }
 ];
 
-const PUNTOS_ANATOMICOS = [
-  // --- NODOS DEDICADOS A PULSOS ---
-  { id: 'pulso_femoral', vista: 'Anterior', nombre: 'Pulso Femoral', tipo: 'linea', cx: 280, cy: 121, x1: 259, y1: 121, isPulse: true },
-  { id: 'pulso_popliteo', vista: 'Posterior', nombre: 'Pulso Poplíteo', tipo: 'linea', cx: 180, cy: 260, x1: 180, y1: 234, isPulse: true },
-  { id: 'pulso_pedio', vista: 'Dorsal', nombre: 'Pulso Pedio', tipo: 'linea', cx: 93, cy: 332, x1: 93, y1: 302, isPulse: true },
-  { id: 'pulso_tibial', vista: 'Medial', nombre: 'Pulso Tibial Posterior', tipo: 'linea', cx: 87, cy: 90, x1: 87, y1: 66, isPulse: true },
+_vistas.forEach(v => {
+  PUNTOS_ANATOMICOS.push({ id: `${v.prefix}-ALL`, vista: v.vista, nombre: `${v.name} (Completo)`, tipo: 'macro' });
+  _tercios.forEach(t => {
+    PUNTOS_ANATOMICOS.push({ id: `${v.prefix}-${t.id}`, vista: v.vista, fascial: t.id, nombre: `${t.name} (${v.name})`, tipo: 'zona', yStart: t.yStart, yEnd: t.yEnd });
+  });
+});
+PUNTOS_ANATOMICOS.push({ id: 'dorsal-ALL', vista: 'Dorsal', nombre: 'Pie Dorsal', tipo: 'macro' });
+PUNTOS_ANATOMICOS.push({ id: 'plantar-ALL', vista: 'Plantar', nombre: 'Pie Plantar', tipo: 'macro' });
 
-  // --- VISTA DORSAL ---
-  { id: 'dor_o1', vista: 'Dorsal', nombre: '1er ortejo (Dorsal)', tipo: 'polyline', x1: 57, y1: 313, cx: 20, cy: 323, points: "57,313 57,323 20,323" },
-  { id: 'dor_o2', vista: 'Dorsal', nombre: '2do ortejo (Dorsal)', tipo: 'polyline', x1: 57, y1: 306, cx: 20, cy: 310, points: "57,306 46,306 46,310 20,310" }, 
-  { id: 'dor_o3', vista: 'Dorsal', nombre: '3er ortejo (Dorsal)', tipo: 'polyline', x1: 59, y1: 301, cx: 20, cy: 301, points: "59,301 20,301" },
-  { id: 'dor_o4', vista: 'Dorsal', nombre: '4to ortejo (Dorsal)', tipo: 'polyline', x1: 63, y1: 295, cx: 20, cy: 290, points: "63,295 48,295 48,290 20,290" },
-  { id: 'dor_o5', vista: 'Dorsal', nombre: '5to ortejo (Dorsal)', tipo: 'polyline', x1: 69, y1: 291, cx: 40, cy: 281, points: "69,291 69,281 40,281" },
-  { id: 'dor_dorso', vista: 'Dorsal', nombre: 'Dorso del pie', tipo: 'punto', cx: 93, cy: 302 },
+export const normalizeLabelText = (lbl) => {
+    if (!lbl) return '';
+    return lbl.split('-').pop().trim().toUpperCase()
+        .replace(/ORTEJOS/g, 'ORTEJO')
+        .replace(/1RO/g, '1ER')
+        .replace(/DISTRLA/g, 'DISTAL')
+        .replace(/PRPXIMAL/g, 'PROXIMAL')
+        .replace(/\s+/g, ' '); // Mantener espacios para la UI
+};
 
-  // --- VISTA MEDIAL ---
-  { id: 'med_cal', vista: 'Medial', nombre: 'Cara medial del calcáneo', tipo: 'punto', cx: 65, cy: 67 },
-  { id: 'med_nav', vista: 'Medial', nombre: 'Arco longitudinal medial', tipo: 'punto', cx: 65, cy: 53 },
-  { id: 'med_jua', vista: 'Medial', nombre: '1ra art. metatarsofalángica', tipo: 'punto', cx: 63, cy: 40 },
-  { id: 'med_hal', vista: 'Medial', nombre: '1er ortejo (Hallux medial)', tipo: 'punto', cx: 62, cy: 28 },
-  { id: 'med_mal', vista: 'Medial', nombre: 'Maléolo medial', tipo: 'punto', cx: 87, cy: 66 },
-  { id: 'med_tib_d', vista: 'Medial', nombre: 'Tercio distal pierna', tipo: 'punto', cx: 109, cy: 65.1 },
-  { id: 'med_tib_m', vista: 'Medial', nombre: 'Tercio medio pierna', tipo: 'punto', cx: 132, cy: 64.2 },
-  { id: 'med_tib_p', vista: 'Medial', nombre: 'Tercio proximal pierna', tipo: 'punto', cx: 154, cy: 63.3 },
-  { id: 'med_rod', vista: 'Medial', nombre: 'Cara medial de la rodilla', tipo: 'punto', cx: 180, cy: 62.2 },
-  { id: 'med_fem_d', vista: 'Medial', nombre: 'Tercio distal femoral medial', tipo: 'punto', cx: 204, cy: 61.2 },
-  { id: 'med_fem_m', vista: 'Medial', nombre: 'Tercio medio femoral medial', tipo: 'punto', cx: 234, cy: 60 },
-  { id: 'med_fem_p', vista: 'Medial', nombre: 'Tercio proximal femoral medial', tipo: 'punto', cx: 259, cy: 59 },
+import { ModularSvgViewer } from './ModularSvgViewer';
+import MAPAS_MATRIX from './data/MapasMatrix.json';
 
-  // --- VISTA ANTERIOR ---
-  { id: 'ant_rot', vista: 'Anterior', nombre: 'Rótula (Patela)', tipo: 'punto', cx: 180, cy: 121 },
-  { id: 'ant_dor', vista: 'Anterior', nombre: 'Dorso del pie', tipo: 'punto', cx: 63, cy: 121 },
-  { id: 'ant_tal', vista: 'Anterior', nombre: 'Articulación talocrural', tipo: 'punto', cx: 87, cy: 121 },
-  { id: 'ant_tib_d', vista: 'Anterior', nombre: 'Tercio distal pierna', tipo: 'punto', cx: 109, cy: 121 },
-  { id: 'ant_tib_m', vista: 'Anterior', nombre: 'Cara anterior de la tibia', tipo: 'punto', cx: 132, cy: 121 },
-  { id: 'ant_tib_p', vista: 'Anterior', nombre: 'Tercio proximal pierna', tipo: 'punto', cx: 154, cy: 121 },
-  { id: 'ant_fem_d', vista: 'Anterior', nombre: 'Tercio distal femoral', tipo: 'punto', cx: 204, cy: 121 },
-  { id: 'ant_fem_m', vista: 'Anterior', nombre: 'Tercio medio femoral', tipo: 'punto', cx: 234, cy: 121 },
-  { id: 'ant_fem_p', vista: 'Anterior', nombre: 'Ingle / Femoral Proximal', tipo: 'punto', cx: 259, cy: 121 },
+Object.entries(MAPAS_MATRIX).forEach(([viewKey, mapData]) => {
+    if (!mapData || !mapData.paths) return;
+    mapData.paths.forEach(p => {
+        const id = p.id;
+        const label = p.label;
+        if (id && label && !label.startsWith('UNA ') && !id.startsWith('path') && !label.includes('COPIA')) {
+             const cleanNombre = normalizeLabelText(label);
+             PUNTOS_ANATOMICOS.push({ id, vista: viewKey, nombre: cleanNombre, tipo: 'zona', rawLabel: label });
+        }
+    });
+});
 
-  // --- VISTA LATERAL ---
-  { id: 'lat_cal', vista: 'Lateral', nombre: 'Cara lateral del calcáneo', tipo: 'punto', cx: 65, cy: 170 },
-  { id: 'lat_5to', vista: 'Lateral', nombre: 'Base del 5to metatarsiano', tipo: 'punto', cx: 65, cy: 187 },
-  { id: 'lat_mal', vista: 'Lateral', nombre: 'Maléolo lateral', tipo: 'punto', cx: 87, cy: 170 },
-  { id: 'lat_per_d', vista: 'Lateral', nombre: 'Tercio distal pierna', tipo: 'punto', cx: 109, cy: 170 },
-  { id: 'lat_per_m', vista: 'Lateral', nombre: 'Cara lateral pierna (Peroné)', tipo: 'punto', cx: 132, cy: 170 },
-  { id: 'lat_per_p', vista: 'Lateral', nombre: 'Tercio proximal pierna', tipo: 'punto', cx: 154, cy: 170 },
-  { id: 'lat_rod', vista: 'Lateral', nombre: 'Cara lateral de la rodilla', tipo: 'punto', cx: 180, cy: 170 },
-  { id: 'lat_fem_d', vista: 'Lateral', nombre: 'Tercio distal femoral lateral', tipo: 'punto', cx: 204, cy: 170 },
-  { id: 'lat_fem_m', vista: 'Lateral', nombre: 'Tercio medio femoral lateral', tipo: 'punto', cx: 234, cy: 170 },
-  { id: 'lat_fem_p', vista: 'Lateral', nombre: 'Tercio proximal femoral lateral', tipo: 'punto', cx: 259, cy: 170 },
-
-  // --- VISTA POSTERIOR ---
-  { id: 'pos_cal', vista: 'Posterior', nombre: 'Tuberosidad del calcáneo', tipo: 'punto', cx: 65, cy: 235 },
-  { id: 'pos_aqu', vista: 'Posterior', nombre: 'Tendón calcáneo (Aquiles)', tipo: 'punto', cx: 87, cy: 234 },
-  { id: 'pos_sur_d', vista: 'Posterior', nombre: 'Tercio distal pierna (Sural)', tipo: 'punto', cx: 109, cy: 234 },
-  { id: 'pos_sur_m', vista: 'Posterior', nombre: 'Región sural (Pantorrilla)', tipo: 'punto', cx: 132, cy: 234 },
-  { id: 'pos_sur_p', vista: 'Posterior', nombre: 'Tercio proximal pierna', tipo: 'punto', cx: 154, cy: 234 },
-  { id: 'pos_pop', vista: 'Posterior', nombre: 'Fosa poplítea', tipo: 'punto', cx: 180, cy: 234 },
-  { id: 'pos_fem_d', vista: 'Posterior', nombre: 'Tercio distal femoral', tipo: 'punto', cx: 204, cy: 234 },
-  { id: 'pos_fem_m', vista: 'Posterior', nombre: 'Tercio medio femoral', tipo: 'punto', cx: 234, cy: 234 },
-  { id: 'pos_fem_p', vista: 'Posterior', nombre: 'Tercio proximal femoral', tipo: 'punto', cx: 259, cy: 234 },
-
-  // --- VISTA PLANTAR ---
-  { id: 'pla_tal', vista: 'Plantar', nombre: 'Talón (Plantar)', tipo: 'punto', cx: 174, cy: 312 },
-  { id: 'pla_ist', vista: 'Plantar', nombre: 'Istmo del pie', tipo: 'punto', cx: 200, cy: 301 },
-  { id: 'pla_alm_l', vista: 'Plantar', nombre: 'Almohadilla lateral', tipo: 'punto', cx: 221, cy: 298 },
-  { id: 'pla_alm_1', vista: 'Plantar', nombre: 'Almohadilla 1er Metatarsiano', tipo: 'punto', cx: 226, cy: 317 },
-  { id: 'pla_o1', vista: 'Plantar', nombre: '1er ortejo (Plantar)', tipo: 'polyline', x1: 249, y1: 316, cx: 285, cy: 326, points: "249,316 249,326 285,326" },
-  { id: 'pla_o2', vista: 'Plantar', nombre: '2do ortejo (Plantar)', tipo: 'polyline', x1: 247, y1: 308, cx: 285, cy: 313, points: "247,308 260,308 260,313 285,313" },
-  { id: 'pla_o3', vista: 'Plantar', nombre: '3er ortejo (Plantar)', tipo: 'polyline', x1: 243, y1: 303, cx: 285, cy: 303, points: "243,303 285,303" },
-  { id: 'pla_o4', vista: 'Plantar', nombre: '4to ortejo (Plantar)', tipo: 'polyline', x1: 240, y1: 298, cx: 285, cy: 293, points: "240,298 258,298 258,293 285,293" },
-  { id: 'pla_o5', vista: 'Plantar', nombre: '5to ortejo (Plantar)', tipo: 'polyline', x1: 237, y1: 294, cx: 285, cy: 284, points: "237,294 237,284 285,284" },
-
-  // --- ZONAS TRANS-FACIALES (REPLICADAS PARA VISIBILIDAD MÓVIL) ---
-  // Nodo Global (Para toda la extremidad, invocado por botón externo)
-  { id: 'trans_todo', targetId: 'trans_todo', vista: 'Global', nombre: 'Toda la Extremidad', tipo: 'oculto', isTransFacial: true },
-
-  // Medial (Borde Frontal = cy: 40) - No se solapa (faciales en ~60)
-  { id: 'med_trans_muslo', targetId: 'trans_muslo', vista: 'Medial', nombre: 'Muslo Completo', tipo: 'region', cx: 234, cy: 36, isTransFacial: true },
-  { id: 'med_trans_pierna', targetId: 'trans_pierna', vista: 'Medial', nombre: 'Pantorrilla Completa', tipo: 'region', cx: 132, cy: 44, isTransFacial: true },
-  { id: 'med_trans_pie', targetId: 'trans_pie', vista: 'Medial', nombre: 'Pie Completo', tipo: 'region', cx: 75, cy: 40, isTransFacial: true },
-
-  // Anterior (Borde Inferior = cy: 140) - Evita solape con faciales en 121
-  { id: 'ant_trans_muslo', targetId: 'trans_muslo', vista: 'Anterior', nombre: 'Muslo Completo', tipo: 'region', cx: 234, cy: 144, isTransFacial: true },
-  { id: 'ant_trans_pierna', targetId: 'trans_pierna', vista: 'Anterior', nombre: 'Pantorrilla Completa', tipo: 'region', cx: 132, cy: 136, isTransFacial: true },
-  { id: 'ant_trans_pie', targetId: 'trans_pie', vista: 'Anterior', nombre: 'Pie Completo', tipo: 'region', cx: 75, cy: 140, isTransFacial: true },
-
-  // Lateral (Borde Inferior/Posterior = cy: 190) - Evita solape con faciales en 170
-  { id: 'lat_trans_muslo', targetId: 'trans_muslo', vista: 'Lateral', nombre: 'Muslo Completo', tipo: 'region', cx: 234, cy: 194, isTransFacial: true },
-  { id: 'lat_trans_pierna', targetId: 'trans_pierna', vista: 'Lateral', nombre: 'Pantorrilla Completa', tipo: 'region', cx: 132, cy: 186, isTransFacial: true },
-  { id: 'lat_trans_pie', targetId: 'trans_pie', vista: 'Lateral', nombre: 'Pie Completo', tipo: 'region', cx: 75, cy: 190, isTransFacial: true },
-
-  // Posterior (Borde Inferior = cy: 260) - Evita solape con faciales en 234
-  { id: 'pos_trans_muslo', targetId: 'trans_muslo', vista: 'Posterior', nombre: 'Muslo Completo', tipo: 'region', cx: 234, cy: 264, isTransFacial: true },
-  { id: 'pos_trans_pierna', targetId: 'trans_pierna', vista: 'Posterior', nombre: 'Pantorrilla Completa', tipo: 'region', cx: 132, cy: 256, isTransFacial: true },
-  { id: 'pos_trans_pie', targetId: 'trans_pie', vista: 'Posterior', nombre: 'Pie Completo', tipo: 'region', cx: 75, cy: 260, isTransFacial: true },
+const PATHS_PC = [
+  { id: 'lateral-izq', vista: 'lateral', color: '#525252', d: "m -3.0319666,113.61423 c -1.412045,5.04604 -1.540611,19.22102 -0.219568,24.19904 2.76022203,10.401 3.93894103,18.0553 3.78703403,27.41873 -0.07955,4.90468 -0.524491,10.27839 -1.298133,16.76133 -0.93525203,7.83723 -1.46467603,14.37542 -1.58079903,19.37202 -0.103671,4.46084 0.122063,7.69295 0.682531,9.52373 1.06052003,3.4643 0.408161,6.94956 -1.50399,8.03554 -0.903521,0.51315 -1.881896,0.51912 -12.3261374,0.0764 -6.191649,-0.26244 -7.559115,-0.18317 -13.007618,0.75478 -1.943249,0.33453 -5.799932,0.41722 -7.621384,0.1631 -0.624651,-0.0872 -1.263068,-0.0298 -1.682736,0.15136 -0.678289,0.29277 -0.84422,0.28259 -2.910833,-0.17608 -0.614394,-0.13637 -1.51975,-0.30059 -2.011876,-0.36521 -1.493054,-0.19711 -5.302057,-0.26004 -5.577265,-3.39071 -0.119887,-1.36361 2.672034,-0.9598 5.210008,-1.44189 1.607416,-0.30534 6.937908,-1.74513 11.802985,-3.9347 2.321464,-1.02859 5.222391,-2.17486 7.883557,-3.3244 2.265217,-0.63935 4.559682,-3.92421 4.713547,-6.74851 0.346185,-3.74203 -0.557779,-17.35267 -1.363912,-24.78381 -2.891954,-22.73383 -4.04616,-31.99686 -4.125121,-33.10968 -0.424012,-5.92739 -1.194024,-12.50649 -2.360861,-19.2445 -1.93029,-6.20012 0.165931,-15.30369 0.280684,-21.96516 2.170329,-10.130481 -4.258811,-60.100801 -3.787514,-66.740625 l 41.562154,-2.3e-5 C 9.1123314,56.064319 2.7710164,90.644919 -3.0319666,113.61423 Z" },
+  { id: 'lateral-der', vista: 'lateral', color: '#525252', d: "m 206.6891,113.54693 c 1.41205,5.04604 1.54062,19.22102 0.21957,24.19904 -2.76022,10.401 -3.93894,18.0553 -3.78703,27.41873 0.0795,4.90468 0.52449,10.27838 1.29813,16.76133 0.93525,7.83722 1.46468,14.37541 1.5808,19.37202 0.10367,4.46084 -0.12206,7.69295 -0.68253,9.52373 -1.06052,3.4643 -0.40816,6.94955 1.50399,8.03554 0.90352,0.51315 1.8819,0.51912 12.32614,0.0764 6.19165,-0.26244 7.55911,-0.18318 13.00762,0.75478 1.94324,0.33453 5.79993,0.41722 7.62138,0.1631 0.62465,-0.0872 1.26307,-0.0298 1.68273,0.15136 0.67829,0.29277 0.84423,0.28259 2.91084,-0.17608 0.61439,-0.13637 1.51975,-0.30059 2.01187,-0.36521 1.49306,-0.19711 5.30206,-0.26004 5.57727,-3.39071 0.11989,-1.36361 -2.67203,-0.9598 -5.21001,-1.4419 -1.60742,-0.30533 -6.93791,-1.74512 -11.80298,-3.93469 -2.32147,-1.02859 -5.2224,-2.17487 -7.88356,-3.3244 -2.26522,-0.63935 -4.55968,-3.92421 -4.71355,-6.74851 -0.34618,-3.74203 0.55778,-17.35267 1.36391,-24.78381 2.89196,-22.73383 4.04616,-31.99686 4.12513,-33.10968 0.42401,-5.92739 1.19402,-12.50648 2.36086,-19.24451 1.93029,-6.20011 -0.16594,-15.30369 -0.28069,-21.96515 -2.17033,-10.130521 4.25881,-60.100841 3.78752,-66.740668 l -41.56216,-1.9e-5 c 2.40046,21.219356 8.74177,55.799956 14.54476,78.769267 z" },
+  { id: 'medial-izq', vista: 'medial', color: '#A3A3A3', d: "m -12.262497,226.31954 c -0.0015,1.63114 1.834693,2.94555 4.3001084,3.11919 3.675268,0.25883 12.557067,0.82477 15.497568,-0.92384 5.5105316,-3.27691 7.8519896,-1.95824 13.7181096,-1.17103 14.278119,1.9161 16.253161,-0.85527 13.565828,-8.8402 -0.788054,-2.34154 -1.232772,-4.64682 -1.356459,-8.0439 -0.14411,-3.95818 0.147593,-9.39862 0.839924,-18.10576 1.27241,-15.9665 1.120755,-31.53846 -4.010483,-47.0672 -1.393763,-4.83455 -0.02285,-17.35606 0.108786,-23.41917 0.243524,-11.21684 15.668117,-65.246411 16.622533,-79.717721 L 5.7591464,41.701769 c -0.949517,11.3131 1.003673,54.52262 1.003197,63.710931 0.463259,9.48878 -1.315452,20.58297 0.336113,28.20003 1.297367,4.06395 1.101765,8.37745 2.073023,12.52105 0.8527696,5.24608 1.3397326,10.20059 2.1314436,15.40414 0.897735,5.81065 2.931319,18.33567 3.399217,20.93586 2.177029,12.09795 3.18815,25.71295 2.111808,28.43329 -0.793923,2.00658 -2.221077,3.81312 -3.424639,4.33532 -3.7276646,1.64232 -8.0622386,3.93711 -12.0258216,6.05446 -3.239144,1.85315 -5.717803,2.81078 -7.49231,2.89456 -0.279843,-0.021 -6.1634324,-0.33322 -6.1336574,2.12813 z m 0.778495,-0.84785 c 0.0085,-0.31566 0.844634,-0.69574 1.7701364,-0.85869 1.25029,-0.22014 1.942818,-0.13414 1.904282,0.12295 -0.176466,1.17707 -3.0636264,1.54011 -3.6253754,0.86638 -0.0347,-0.0416 -0.05029,-0.0856 -0.04903,-0.13064 z" },
+  { id: 'medial-der', vista: 'medial', color: '#A3A3A3', d: "m 215.91963,226.25224 c 10e-4,1.63114 -1.83469,2.94555 -4.3001,3.11918 -3.67527,0.25884 -12.55707,0.82478 -15.49757,-0.92383 -5.51053,-3.27692 -7.85199,-1.95825 -13.71811,-1.17103 -14.27812,1.9161 -16.25316,-0.85527 -13.56583,-8.8402 0.78805,-2.34154 1.23277,-4.64682 1.35646,-8.0439 -0.14411,-3.95818 -0.14759,-9.39862 -0.83992,-18.10576 -1.27241,-15.9665 -1.12076,-31.53846 4.01048,-47.0672 1.39376,-4.83455 0.0228,-17.35606 -0.10879,-23.41917 -0.24352,-11.21685 -15.66811,-65.246411 -16.62253,-79.717721 l 41.26427,-0.44814 c 0.94952,11.3131 -1.00367,54.52262 -1.00319,63.710931 -0.46326,9.48877 1.31545,20.58297 -0.33612,28.20003 -1.29737,4.06395 -1.10176,8.37746 -2.07302,12.52105 -0.85277,5.24608 -1.33973,10.20059 -2.13144,15.40415 -0.89774,5.81063 -2.93132,18.33566 -3.39922,20.93585 -2.17703,12.09795 -3.18815,25.71295 -2.11181,28.43328 0.79392,2.00659 2.22108,3.81313 3.42464,4.33533 3.72766,1.64232 8.06224,3.93711 12.02582,6.05446 3.23915,1.85315 5.7178,2.81078 7.49231,2.89456 0.27984,-0.021 6.16343,-0.33322 6.13366,2.12813 z m -0.77849,-0.84786 c -0.009,-0.31565 -0.84463,-0.69573 -1.77014,-0.85869 -1.25029,-0.22013 -1.94281,-0.13413 -1.90428,0.12296 0.17647,1.17707 3.06363,1.54011 3.62538,0.86637 0.0347,-0.0416 0.0503,-0.0855 0.049,-0.13063 z" },
+  { id: 'posterior-izq', vista: 'posterior', color: '#737373', d: "m 51.268522,231.25909 c -3.25777,-0.81236 -4.132535,-2.14005 -4.266214,-6.10595 0.0506,-3.22782 -3.140435,-7.53154 -0.986088,-9.88534 -0.02806,-1.81745 -0.110118,-4.06206 0.517621,-5.85852 0.970473,-2.66166 0.755748,-4.52147 -1.5427,-13.36347 -2.910699,-17.91172 -6.719091,-29.95847 -4.151481,-49.24406 3.272419,-14.00253 -1.037718,-25.934 -1.749082,-37.0824 0.198128,-0.20359 -11.770531,-74.227425 -9.613446,-74.291581 5.18548,-0.154251 38.0718,-0.60999 43.01547,-0.224076 2.06573,0.161267 -6.90125,74.915507 -6.89927,75.124627 0.0108,1.10611 -0.49259,11.01686 -0.78843,15.53151 -3.87181,23.71595 -1.78423,49.80499 -4.20407,70.08607 -1.33345,4.68391 0.42808,10.30833 -0.36577,14.45892 -0.60395,3.0414 -0.5924,7.84604 0.0245,10.19591 0.47742,8.19143 -3.77032,11.96017 -8.99103,10.65834 z" },
+  { id: 'posterior-der', vista: 'posterior', color: '#737373', d: "m 152.38862,231.19179 c 3.25777,-0.81236 4.13253,-2.14005 4.26621,-6.10595 -0.0506,-3.22782 3.14044,-7.53154 0.98609,-9.88534 0.0281,-1.81745 0.11012,-4.06206 -0.51762,-5.85852 -0.97048,-2.66166 -0.75575,-4.52147 1.5427,-13.36347 2.9107,-17.91173 6.71909,-29.95847 4.15148,-49.24406 -3.27242,-14.00253 1.03772,-25.934 1.74908,-37.0824 -0.19813,-0.20359 11.77053,-74.227425 9.61345,-74.291585 -5.18548,-0.154246 -38.0718,-0.609986 -43.01547,-0.224069 -2.06574,0.161265 6.90125,74.915504 6.89927,75.124624 -0.0108,1.10611 0.49259,11.01686 0.78842,15.53151 3.87181,23.71594 1.78424,49.80499 4.20408,70.08607 1.33345,4.68391 -0.42808,10.30833 0.36577,14.45892 0.60395,3.0414 0.5924,7.84604 -0.0245,10.19591 -0.47742,8.19143 3.77031,11.96017 8.99103,10.65833 z" },
+  { id: 'anterior-izq', vista: 'anterior', color: '#333333', d: "m 87.23035,233.03964 c -0.37224,-0.18772 -0.76128,-0.48756 -0.86454,-0.66633 -0.15559,-0.26938 -0.30189,-0.22633 -0.85424,0.2514 -1.05235,0.91018 -3.36172,0.79212 -4.1229,-0.21076 -0.18263,-0.24064 -0.37322,-0.25485 -0.8558,-0.0639 -1.08716,0.43032 -1.711608,0.30509 -2.550658,-0.51148 -0.56313,-0.54804 -0.89083,-0.71667 -1.12729,-0.58009 -0.91819,0.53034 -2.29292,-0.48877 -2.54562,-1.88711 -0.13928,-0.77072 -0.20943,-0.83783 -0.81647,-0.78121 -1.39862,0.13045 -2.15538,-1.81575 -1.54082,-3.96259 0.64572,-2.25574 1.57549,-4.80929 2.06475,-5.67075 1.16608,-4.10255 3.86631,-10.23305 3.1282,-13.64731 -0.40689,-1.84328 -0.37713,-3.89755 0.0897,-6.18974 0.28414,-1.39527 0.43272,-2.88901 0.43721,-4.56573 0.0107,-3.99343 -0.79597,-9.0248 -2.53513,-16.23591 -3.30111,-13.6875 -4.39351,-30.86394 -2.84083,-44.66792 1.78001,-12.97182 -0.73273,-25.06949 -1.93774,-36.222641 0.15584,-0.16012 -7.81683,-69.764176 -6.69862,-69.842389 4.68262,-0.327531 38.083428,0.314797 43.498948,0.896289 1.75803,0.188753 -10.41144,67.61452 -10.25347,69.81328 0.15797,2.198751 -0.81876,17.893221 -1.77,21.711871 -1.55414,6.23888 -1.58712,7.22234 -0.74054,22.08321 0.56269,9.87744 0.0982,19.55734 -1.48476,30.94494 -1.38037,9.9299 -1.95967,19.92435 -1.31941,22.76333 0.66974,3.12926 0.24961,6.29622 0.0982,9.29851 -0.27156,5.38077 -0.0631,7.53339 1.09438,11.30183 0.98638,3.21128 1.47281,12.31113 0.78066,14.60411 -0.55686,1.84483 -4.31639,3.05406 -6.33321,2.03704 z" },
+  { id: 'anterior-der', vista: 'anterior', color: '#333333', d: "m 116.72292,232.60795 c 0.37225,-0.18772 0.76129,-0.48756 0.86454,-0.66633 0.1556,-0.26939 0.3019,-0.22634 0.85424,0.2514 1.05235,0.91017 3.36173,0.79211 4.1229,-0.21077 0.18264,-0.24063 0.37322,-0.25484 0.85581,-0.0639 1.08715,0.43032 1.7116,0.3051 2.55065,-0.51148 0.56312,-0.54804 0.89083,-0.71666 1.12729,-0.58008 0.91819,0.53033 2.29292,-0.48877 2.54562,-1.88712 0.13928,-0.77071 0.20943,-0.83783 0.81647,-0.78121 1.39862,0.13046 2.15538,-1.81574 1.54083,-3.96259 -0.64573,-2.25574 -1.5755,-4.80929 -2.06476,-5.67074 -1.16608,-4.10257 -3.86631,-10.23305 -3.1282,-13.64732 0.40689,-1.84328 0.37714,-3.89755 -0.09,-6.18973 -0.28414,-1.39527 -0.43272,-2.88901 -0.43721,-4.56574 -0.0107,-3.99342 0.79598,-9.02479 2.53514,-16.2359 3.3011,-13.6875 4.3935,-30.86394 2.84083,-44.66793 -1.78002,-12.97181 0.73273,-25.06948 1.93774,-36.222631 -0.15584,-0.16012 7.81683,-69.764184 6.69861,-69.842397 -4.68262,-0.327528 -38.08342,0.314804 -43.49894,0.896296 -1.75803,0.188747 10.41144,67.614521 10.25347,69.813271 -0.15798,2.198761 0.81876,17.893221 1.77,21.711881 1.55414,6.23888 1.58712,7.22234 0.74054,22.0832 -0.56269,9.87745 -0.0982,19.55735 1.48476,30.94495 1.38037,9.92989 1.95967,19.92435 1.3194,22.76333 -0.66973,3.12926 -0.2496,6.29621 -0.0982,9.29851 0.27156,5.38077 0.0631,7.53339 -1.09438,11.30183 -0.98638,3.21128 -1.47281,12.31113 -0.78065,14.60411 0.55684,1.84483 4.31637,3.05406 6.3332,2.03704 z" },
+  { id: 'dorsal', vista: 'dorsal', color: '#e5e7eb', d: "m 534.34915,197.05885 c -0.58571,0.87952 -1.45866,1.76719 -1.93997,1.97258 -0.72522,0.30951 -0.66144,0.69076 0.37251,2.22611 1.9699,2.9252 0.96966,8.70042 -1.78572,10.31044 -0.66111,0.3863 -0.75489,0.86152 -0.42123,2.13403 0.75179,2.86668 0.24657,4.39987 -2.0637,6.26259 -1.5505,1.25015 -2.07462,2.02341 -1.80293,2.66003 1.05497,2.47194 -1.92807,5.62092 -5.52372,5.83103 -1.98177,0.11581 -2.17202,0.27188 -2.21439,1.81663 -0.0976,3.55913 -5.22528,4.8708 -10.44036,2.6707 -5.47958,-2.31169 -11.62209,-5.42884 -13.64082,-6.92228 -9.9684,-4.1834 -24.57259,-12.84475 -33.38878,-12.027 -4.76223,0.46262 -9.92241,-0.23775 -15.54814,-2.11029 -11.58048,-3.85465 -11.32619,-36.38841 -3.98738,-37.13509 8.07819,-0.73247 15.91938,1.289 23.42807,2.58413 13.45715,2.3217 18.93733,2.45261 28.77246,0.68739 8.38101,-1.50426 31.42741,0.0425 36.98657,2.48234 4.47268,1.96295 6.37079,11.79137 3.19753,16.55675 z m -7.71255,6.31324 c -1.80606,-0.19368 -2.3944,2.70049 -0.82214,4.04436 1.07197,0.9163 1.40792,0.57591 1.64888,-1.67084 0.19734,-1.83982 0.044,-2.28015 -0.82674,-2.37352 z m -2.56256,-17.18155 c -1.45667,0.38682 -1.69658,6.01147 -0.32252,7.56179 2.92633,3.30176 3.6858,3.28289 3.66247,-0.091 -0.0117,-1.68323 0.27277,-3.92854 0.63208,-4.98957 0.67156,-1.98306 -1.2733,-3.19794 -3.9721,-2.48124 z m 0.0304,26.90618 c -1.55086,-0.16623 -2.25154,2.82013 -0.94138,4.01213 1.37753,1.25334 1.53275,1.12565 1.81346,-1.49165 0.21688,-2.02288 0.0801,-2.41838 -0.87211,-2.52049 z m -2.65111,8.56945 c -0.95298,-0.10215 -2.19406,1.92188 -1.88957,3.08182 0.31799,1.21136 1.66016,0.98468 2.06861,-0.34935 0.70918,-2.31608 0.68798,-2.63947 -0.17904,-2.73247 z m -7.27569,7.34089 c -1.1915,0.0996 -1.53198,2.77727 -0.39732,3.12276 0.582,0.17781 0.90352,-0.26247 1.07704,-1.47384 0.18653,-1.30225 0.0195,-1.7074 -0.67998,-1.64896 z" },
+  { id: 'plantar', vista: 'plantar', color: '#e5e7eb', d: "m 322.81577,184.81543 c 0.98389,-0.2052 1.00492,0.33628 -0.0296,0.56042 -5.78737,2.22197 -11.59206,3.07485 -17.39086,4.39332 -4.96061,0.72225 0.42796,12.19285 3.86561,10.45836 0.0278,-0.0142 14.10513,-3.56135 17.08552,-4.28859 0.39025,-0.0952 1.08084,0.11516 0.39061,0.53514 -4.74425,1.53835 -11.81889,2.83687 -17.20459,4.60585 -4.07833,1.44369 1.22505,9.87316 4.52522,8.43516 l 15.97536,-4.44242 c 0.52415,-0.14578 0.92864,0.57601 0.37226,0.78423 l -16.05738,4.2876 c -3.5312,2.60068 1.26163,8.6919 4.03745,7.65384 5.29921,-1.14846 15.53327,-3.78192 15.54485,-3.78591 0.43485,-0.15247 0.57385,0.86046 0.15803,0.95186 -4.56732,1.05722 -9.57012,2.32334 -14.30894,3.40502 -1.75525,0.48476 -1.08295,2.89325 -0.20427,4.04123 3.75942,4.65216 9.54572,1.8034 14.55426,0.7917 16.61629,-2.88925 46.33267,-11.73413 68.52944,-14.51282 13.5646,-2.07964 28.03607,-9.78433 26.50951,-24.31032 -3.83658,-20.3049 -26.85473,-16.01407 -38.69265,-13.86095 -16.82201,4.07196 -32.5515,2.51802 -48.42335,-0.66038 -10.69114,-2.14095 -21.62346,-0.8133 -32.88918,0.94803 -15.48088,2.42037 -8.27178,15.44073 -4.67099,16.66295 4.49309,1.52511 14.21514,-1.76627 18.32385,-2.65334 z" }
 ];
 
-const LEG_PATHS = [
-  "m 183.96862,162.87843 c -5.98043,1.5863 -22.71871,1.51087 -28.575,-0.12867 -12.23608,-3.42568 -21.25451,-4.94008 -32.31224,-4.91082 -5.79216,0.0153 -12.14396,0.45451 -19.81068,1.26401 -17.542782,1.85229 -29.567508,2.06252 -34.131251,0.59738 -4.073252,-1.30767 -8.198698,-0.59332 -9.511564,1.64693 -0.620346,1.05855 -0.643092,2.2136 -0.287838,14.55208 0.210606,7.3146 0.09508,8.92788 -1.099674,15.34583 -0.426114,2.28899 -0.585565,6.8412 -0.31471,8.99584 0.09289,0.73892 0.01494,1.49176 -0.205672,1.98437 -0.356545,0.79614 -0.347179,0.99223 0.161231,3.43959 0.151152,0.7276 0.330542,1.79917 0.398942,2.38125 0.208791,1.76599 0.222044,6.26426 3.913973,6.63938 1.608067,0.16339 1.176047,-3.13946 1.785937,-6.1283 0.386269,-1.89296 2.171665,-8.16352 4.834847,-13.87254 1.251651,-2.72443 2.651544,-6.13115 4.051432,-9.25473 0.791199,-2.66426 4.706367,-5.32065 8.043437,-5.45704 4.423707,-0.34876 20.47915,0.93672 29.24008,2.00763 26.79517,3.77891 37.71341,5.29015 39.02604,5.40122 6.99159,0.59564 14.7471,1.61025 22.68388,3.09594 7.28946,2.37844 18.07152,0.0494 25.93847,0.0207 11.99576,-2.4001 53.38176,6.81243 61.22887,6.3624 l -0.13229,-49.87654 c -23.53024,4.09868 -47.34713,9.78737 -74.92622,15.89409 z M 59.177783,203.66199 c 0.04886,-0.005 0.09728,0.005 0.143144,0.0341 0.302405,0.19484 -0.170088,1.1898 -0.570508,0.9617 -0.281347,-0.16026 0.08538,-0.95743 0.427364,-0.9958 z m 0.655257,2.31924 c 0.0652,-0.0104 0.121422,0.0251 0.15813,0.12454 0.08893,0.28494 -0.134585,1.49404 -0.637687,1.15238 -0.252871,-0.32259 0.197016,-1.23177 0.479557,-1.27692 z m 0.545187,2.54454 c 0.06562,0.007 0.121425,0.0701 0.157096,0.20929 0.08915,0.34782 -0.523995,1.83495 -0.822689,1.02061 -0.09542,-0.26014 0.381257,-1.26163 0.665593,-1.2299 z m 0.58136,2.29857 c 0.303103,0.008 0.339854,2.12373 -0.419096,1.98438 -0.630959,-0.11585 -0.197577,-2.00088 0.419096,-1.98438 z m 1.761649,1.36426 c 1.027314,0.0438 0.156272,2.49377 -0.510563,2.10995 -0.669956,-0.38561 -0.274041,-2.1434 0.510563,-2.10995 z",
-  "M 62.206022 22.09891 C 60.280177 22.07106 58.698843 24.217907 58.454313 27.125993 C 58.089785 31.461185 58.549924 41.468546 59.296639 45.43857 C 60.523739 51.96264 60.722279 54.730383 60.459359 61.654118 C 59.813855 78.652542 61.20863 80.857727 70.679407 77.812821 C 76.692655 75.879531 82.479334 75.843857 101.56228 77.622135 C 120.39331 79.380407 138.78133 79.450956 157.19816 73.6415 C 162.92859 72.073391 177.69059 73.892738 184.84712 74.145345 C 198.08679 74.612671 242.35318 93.693242 259.42396 95.052079 L 259.42396 44.206087 C 246.08195 42.903651 214.97713 46.375524 204.12863 46.227669 C 192.91793 46.622534 180.37321 44.616346 171.35337 46.444194 C 166.53432 47.910828 161.44456 47.610746 156.5367 48.691085 C 150.32906 49.613842 144.47153 50.109359 138.31507 50.960714 C 131.44013 51.927503 116.61942 54.127759 113.54191 54.638525 C 99.223116 57.014969 83.131841 57.990549 79.93724 56.676127 C 77.580812 55.706574 75.47073 53.992602 74.873466 52.5632 C 72.994162 48.135672 70.354208 42.981108 67.917818 38.267432 C 65.781748 34.413317 64.690815 31.471444 64.620345 29.374951 C 64.64963 29.044885 65.112579 22.10321 62.206022 22.09891 z M 63.194592 23.031669 C 63.567134 23.046814 64.0025 24.040059 64.180062 25.135417 C 64.419929 26.615128 64.30729 27.431418 64.004362 27.381791 C 62.617434 27.154578 62.235093 23.739931 63.039563 23.08748 C 63.089277 23.04716 63.141372 23.029506 63.194592 23.031669 z",
-  "m 43.629229,123.72639 c 0.227592,-0.43649 0.587857,-0.89102 0.80059,-1.01007 0.320545,-0.17939 0.272055,-0.35281 -0.283142,-1.01262 -1.057762,-1.25708 -0.881351,-3.98184 0.314942,-4.86447 0.287033,-0.21178 0.306872,-0.43657 0.08907,-1.00941 -0.49064,-1.29049 -0.332785,-2.02576 0.644785,-3.00333 0.656092,-0.65609 0.860441,-1.0403 0.702969,-1.32168 -0.611445,-1.09259 0.613846,-2.69938 2.268902,-2.97533 0.912199,-0.15209 0.992574,-0.23384 0.935451,-0.95147 -0.131607,-1.65342 2.178372,-2.51572 4.703273,-1.75571 2.652964,0.79856 5.653003,1.93726 6.662277,2.52873 4.825147,1.44254 12.020048,4.72894 16.06306,3.91219 2.182857,-0.45086 4.60783,-0.3828 7.306686,0.20508 5.555538,1.21014 12.465391,0.60789 24.593858,-2.14354 16.21357,-3.67816 36.51109,-4.69261 52.78438,-2.6381 15.28711,2.30957 29.61095,-0.46327 42.79864,-1.70722 0.18655,0.18656 55.34554,-10.596361 55.41996,-9.274848 0.31165,5.533938 0.51887,42.598428 -0.25447,48.983138 -0.25104,2.07266 -56.34884,-8.39417 -56.6149,-8.37868 -4.93107,0.28705 -21.11316,-1.25353 -25.60655,-2.43786 -7.34124,-1.93495 -8.50187,-1.98965 -26.06146,-1.22833 -11.67119,0.50603 -23.09269,-0.19751 -36.5125,-2.24908 -11.70197,-1.78896 -23.493006,-2.63314 -26.85521,-1.9227 -3.705427,0.74059 -7.437859,0.19378 -10.980208,-0.0331 -6.348645,-0.40688 -8.893558,-0.19528 -13.361458,1.11095 -3.807333,1.11312 -14.559195,1.54157 -17.255403,0.68761 -2.169236,-0.68704 -3.536685,-5.14525 -2.303576,-7.51019 z m 3.258796,-3.30742 c 0.846178,0 0.974916,-1.3698 0.179898,-1.91418 -0.542054,-0.37117 -0.680757,-0.19679 -0.680757,0.85584 0,0.86201 0.09291,1.05834 0.500859,1.05834 z m 2.040507,7.83114 c 0.655513,-0.25154 0.487214,-2.86878 -0.226261,-3.51862 -1.519487,-1.38399 -1.870348,-1.33752 -1.691926,0.22408 0.08902,0.77909 0.06879,1.83324 -0.04494,2.34256 -0.212558,0.9519 0.748652,1.41802 1.963124,0.95198 z m -1.350741,-12.46135 c 0.726607,0 0.902804,-1.41812 0.236713,-1.90518 -0.700331,-0.5121 -0.765879,-0.44525 -0.765879,0.78102 0,0.94777 0.08303,1.12416 0.529166,1.12416 z m 0.802275,-4.10104 c 0.446501,0 0.920809,-0.99922 0.722151,-1.52136 -0.207475,-0.54531 -0.817898,-0.37364 -0.940826,0.26459 -0.213416,1.10803 -0.187537,1.25677 0.218675,1.25677 z m 3.005395,-3.76173 c 0.546951,-0.10534 0.57164,-1.36252 0.02879,-1.46619 -0.278469,-0.0532 -0.405464,0.16646 -0.425664,0.73619 -0.02172,0.61246 0.0758,0.79183 0.396874,0.73 z",
-  "m 55.37173,232.26837 c 1.01136,-3.83339 2.59297,-4.84491 7.2776,-4.93917 3.81024,0.11118 8.94273,-3.58714 11.68731,-1.0058 2.146283,-0.004 4.797767,-0.0649 6.908768,0.70505 3.127021,1.18848 5.326312,0.96479 15.802814,-1.60723 21.194778,-3.14949 35.479268,-7.4529 58.208338,-4.11221 16.48015,4.08816 30.63656,-0.8095 43.81074,-1.4707 0.2372,0.2372 58.57203,-13.10465 58.61319,-10.55679 0.099,6.12492 0.63079,44.1739 0.0959,50.00463 -0.22352,2.4364 -59.60599,-8.16513 -59.85294,-8.16614 -1.30613,-0.005 -12.99955,-0.7582 -18.3252,-1.17986 -27.93903,-4.95157 -58.77549,-2.90499 -82.682289,-6.08717 -5.50889,-1.64948 -12.177794,0.34018 -17.065626,-0.66365 -3.581238,-0.76182 -9.254195,-0.82521 -12.038545,-0.13452 -9.67917,0.43238 -14.06078,-4.64329 -12.44003,-10.78644 z",
-  "m 54.744909,301.24659 c 0.432153,6.07967 7.625345,5.37215 11.071346,5.74186 3.433001,-0.28829 6.204479,-0.26505 14.577237,0.12167 4.576405,0.21138 6.207961,0.16484 6.883514,-0.19671 0.486955,-0.26061 2.571502,-0.6952 4.632983,-0.96536 2.061482,-0.27015 4.923529,-0.66287 6.359673,-0.87282 4.835738,-0.70697 17.486418,-1.9181 23.547378,-2.2542 3.31848,-0.18402 7.08098,-0.61379 8.39312,-0.95953 2.40729,-0.63428 8.25699,-0.60789 17.01939,0.078 3.07747,0.24089 3.07748,0.24148 3.07748,-12.92045 0,-13.16194 -1e-5,-13.16205 -1.58537,-12.93066 -0.87196,0.12731 -4.43904,0.65736 -7.92684,1.1781 -5.92905,0.88521 -13.51818,1.26448 -14.39946,0.71982 -0.73743,-0.45575 -6.45963,-0.15789 -8.62187,0.4488 -2.50918,0.70404 -7.12867,0.57882 -14.46795,-0.3927 -14.561693,-1.92756 -26.84967,-2.19455 -32.315702,-0.75479 -1.385718,0.39316 -2.83409,0.52002 -2.915735,2.1194 -0.03778,1.62845 4.00053,0.89728 2.692792,1.43237 -0.625657,0.24939 -1.915645,0.44796 -3.394413,0.3876 -3.556535,-0.14516 -4.724921,0.12872 -4.726951,1.99993 -0.0028,2.10245 0.667643,2.42978 4.950626,2.42978 5.770451,0 3.939695,0.67478 -2.208291,0.8138 -5.693289,0.12872 -6.845645,0.52122 -6.845645,2.33217 0,2.13176 0.83969,2.50363 5.446788,2.41156 4.275398,-0.0854 4.909007,0.0227 4.451561,0.76281 -0.160457,0.25961 -1.990044,0.20166 -5.167013,0.33514 -2.952914,0.12407 -7.164262,-0.53352 -7.249277,2.82175 -0.07021,2.77291 6.571158,1.58532 10.087046,1.85202 0.269933,0.16821 7.564452,-0.39521 5.48687,1.02073 -0.20281,0.0606 -3.343489,0.36152 -6.659133,-0.0685 -2.381466,0.0172 -4.989948,-0.44215 -7.086803,-0.34606 -2.090695,0.0822 -2.98613,1.91731 -3.107351,3.6545 z m 0.612729,0.0699 c -0.04681,-1.5241 1.027442,-2.9089 2.503377,-2.92303 4.491615,1.16739 1.71323,7.46303 -0.602536,5.85261 -1.312164,-0.77873 -1.868837,-1.88677 -1.900841,-2.92958 z m 1.04914,-6.38664 c 0.03186,-0.61291 0.400868,-1.23748 0.845145,-1.36534 1.262636,-0.0515 1.147619,2.55056 0.332222,2.66073 -0.904078,-0.0809 -1.209174,-0.68248 -1.177367,-1.29539 z m 2.483695,-6.03256 c -0.0028,-0.50852 0.182451,-1.0339 0.647707,-1.34786 1.60061,-0.0546 1.634038,2.13608 0.507074,2.6877 -0.622838,0.30761 -1.150058,-0.49229 -1.154781,-1.33984 z m 4.046478,-5.4038 c -0.01128,-0.63899 0.308986,-1.26035 0.756253,-1.4739 1.998742,-0.0515 0.96514,3.25699 -0.02989,2.81301 -0.507778,-0.3346 -0.717398,-0.84211 -0.726393,-1.33911 z M 68.64603,278.98 c -0.0028,-0.41883 0.262221,-0.64843 0.76718,-0.64843 0.401812,0 0.523837,0.18823 0.523837,0.81163 0,0.96119 -0.929343,1.17052 -1.213065,0.27322 -0.05132,-0.16249 -0.07726,-0.30821 -0.07797,-0.43642 z",
-  "m 164.37847,301.36543 c -0.0105,-0.82422 0.075,-1.70624 0.25526,-2.64587 1.37883,-7.18615 3.59011,-8.40823 21.83713,-12.09106 25.00147,-5.0461 32.96015,-6.12363 38.21715,-6.72759 1.5781,-0.18132 6.84573,-0.65754 10.82526,-0.68572 1.1023,-0.008 5.15075,-0.25261 5.60739,1.40273 0.36441,1.32096 -1.37943,1.47748 -3.24889,2.097 -6.06987,2.01141 1.69073,0.0999 2.51243,-0.0495 4.7542,-0.86497 6.27203,0.57466 5.69307,2.99454 -0.35775,1.49526 -1.12398,1.88048 -5.32876,2.06784 -8.32199,1.122 -1.28426,0.66952 2.23253,0.41038 6.64447,-0.48961 8.04365,-0.003 8.04365,2.28591 0,2.01538 -1.10225,2.26378 -5.46877,2.51876 -6.82876,0.39877 -11.22703,2.50724 -0.65362,1.11204 3.4708,-0.45798 8.65599,-2.06261 9.20283,1.73775 0.41837,2.90754 -4.84931,2.62903 -8.12996,3.05905 -7.42347,0.97303 -6.62661,1.64417 -0.71666,0.79785 2.22754,-0.319 4.67069,-0.68347 6.26123,-0.72826 2.93607,-0.0827 4.85701,3.13307 4.47789,5.13197 -0.65059,3.4302 -4.41504,4.8832 -12.44047,4.89337 -2.75428,0.003 -6.16616,0.22642 -7.58201,0.49566 -7.23587,1.37143 -13.95578,0.92488 -22.6764,-0.20095 -9.44436,-1.51844 -13.77745,-1.56058 -22.07617,-0.21447 -17.74793,2.87884 -26.74461,0.30619 -26.84411,-7.66139 z"
+const PATHS_MOBILE = [
+  "m 743.89058,205.90954 c -6.22912,-1.74311 -23.7275,-1.90182 -29.87262,-0.27105 -12.83958,3.40737 -22.28846,4.86244 -33.84721,4.67492 -6.0546,-0.0982 -12.6882,-0.64746 -20.69109,-1.60248 -9.6747,-1.15453 -17.74581,-1.80808 -23.91391,-1.95143 -5.50669,-0.12798 -9.49658,0.15069 -11.7566,0.84255 -4.27652,1.30917 -8.57891,0.50386 -9.91952,-1.8566 -0.63345,-1.11536 -0.64084,-2.32312 -0.0943,-15.21606 0.32396,-7.64332 0.22611,-9.33139 -0.93175,-16.05733 -0.41296,-2.39885 -0.51503,-7.15975 -0.20134,-9.40825 0.10761,-0.7711 0.0367,-1.5592 -0.18684,-2.07726 -0.36141,-0.83732 -0.34884,-1.04215 0.21736,-3.5933 0.16833,-0.75844 0.37107,-1.87606 0.45083,-2.48356 0.24332,-1.84312 0.32102,-6.54516 4.18569,-6.88489 1.68331,-0.148 1.18482,3.29851 1.77995,6.43152 0.37692,1.98428 2.15428,8.56454 4.8572,14.57026 1.26974,2.86574 2.68478,6.44681 4.10382,9.7319 0.78925,2.7963 4.84427,5.62871 8.33073,5.81866 4.61937,0.42735 21.4211,-0.68856 30.59451,-1.68369 28.06388,-3.56999 39.49868,-4.99481 40.8724,-5.09228 7.3171,-0.52342 15.43871,-1.47397 23.75648,-2.91437 7.65377,-2.38287 18.89171,0.20483 27.115,0.34649 12.50568,2.67917 74.19178,-5.25732 82.38835,-4.67552 v 51.30661 C 814.93337,220.90113 772.24518,213.07306 743.8906,205.90954 Z M 614.01967,161.50546 c 0.0511,0.005 0.10181,-0.003 0.15012,-0.0336 0.31887,-0.19938 -0.16092,-1.24617 -0.58273,-1.0134 -0.29639,0.16353 0.0757,1.00205 0.43261,1.04701 z m 0.71788,-2.41509 c 0.068,0.0119 0.12728,-0.0245 0.16707,-0.12794 0.097,-0.2966 -0.11944,-1.56373 -0.65024,-1.21371 -0.26893,0.33365 0.18846,1.29042 0.48317,1.34165 z m 0.60603,-2.6522 c 0.0687,-0.006 0.12792,-0.0715 0.1672,-0.21655 0.0982,-0.36232 -0.52173,-1.9256 -0.84552,-1.07858 -0.10342,0.27059 0.38063,1.32427 0.67832,1.29513 z m 0.64034,-2.39455 c 0.31696,-0.004 0.38541,-2.2152 -0.40993,-2.08033 -0.66122,0.11218 -0.23493,2.08882 0.40993,2.08033 z m 1.86091,-1.40112 c 1.07451,-0.0312 0.19874,-2.60463 -0.50377,-2.21288 -0.70581,0.39358 -0.31691,2.23669 0.50377,2.21288 z", // 0: LATERAL
+  "m 601.71826,147.76829 c -2.01356,-0.002 -3.63614,2.26485 -3.85049,5.30829 -0.31952,4.53695 -1.01815,15.50114 1.14043,19.13105 4.04521,6.8025 2.41737,9.69293 1.44558,16.93439 -2.36534,17.6257 1.0558,20.0638 10.91283,16.74641 2.89054,-0.97282 5.73629,-1.5218 9.92984,-1.6745 4.8862,-0.17789 11.60216,0.18221 22.35075,1.03686 19.70993,1.57073 38.93281,1.38352 58.10234,-4.95077 5.96804,-1.72054 21.42527,-0.0282 28.90992,0.1343 13.84669,0.30062 80.54375,19.34158 98.40793,20.51977 l 0.55321,-50.9389 c -13.96552,-1.17213 -67.30572,1.239 -78.64827,1.23841 -11.71347,0.57187 -25.40875,-1.62386 -34.81168,0.41492 -5.01676,1.60155 -10.34159,1.36008 -15.45667,2.55906 -6.47605,1.05271 -12.59216,1.65384 -19.01572,2.63117 -7.17298,1.10821 -22.63456,3.61858 -25.84437,4.19618 -14.93438,2.68745 -31.74149,3.93563 -35.09961,2.60694 -2.47705,-0.98007 -4.70714,-2.74182 -5.35177,-4.22757 -2.02737,-4.60163 -4.86019,-9.95247 -7.47396,-14.84534 -2.28763,-3.99858 -3.46979,-7.05836 -3.57321,-9.24892 0.0259,-0.34545 0.41135,-7.60847 -2.62708,-7.57172 z m 1.04664,0.96102 c 0.38966,0.0105 0.85886,1.04266 1.06001,2.18515 0.27175,1.54343 0.16559,2.39832 -0.15178,2.35076 -1.45304,-0.21785 -1.90119,-3.78191 -1.0695,-4.47537 0.0514,-0.0428 0.10561,-0.062 0.16127,-0.0605 z", // 1: MEDIAL
+  "m 590.93313,201.43601 c 0.23174,-0.45952 0.60188,-0.93978 0.82256,-1.06725 0.33254,-0.19207 0.2794,-0.37267 -0.31034,-1.05451 -1.12357,-1.29908 -0.97783,-4.1499 0.26018,-5.08953 0.29704,-0.22547 0.3146,-0.46073 0.0789,-1.05645 -0.53121,-1.34205 -0.37662,-2.1129 0.63141,-3.14868 0.67653,-0.69515 0.88469,-1.09969 0.71609,-1.39159 -0.65469,-1.13346 0.60336,-2.83051 2.32955,-3.14246 0.95142,-0.17193 1.03427,-0.25852 0.96437,-1.00789 -0.16104,-1.72653 2.24146,-2.66072 4.89164,-1.90207 2.78461,0.79712 5.93685,1.94488 7.00028,2.54884 5.06443,1.43948 12.63224,4.77279 16.847,3.86163 2.27544,-0.50229 4.81135,-0.46556 7.64095,0.11068 1.7224,0.35076 3.56636,0.53417 5.6362,0.53971 4.9297,0.0132 11.14069,-0.98259 20.04249,-3.1295 16.8966,-4.07507 38.10014,-5.42359 55.14054,-3.50688 16.01313,2.19735 30.94716,-0.90452 44.71522,-2.39205 0.19766,0.19237 86.12074,-9.64952 86.21729,-8.26914 0.40433,5.78048 -0.3886,47.01227 -1.10643,53.69748 -0.233,2.17022 -83.46709,-12.85245 -86.18135,-12.65744 -2.71426,0.19501 -22.08837,-1.01072 -26.80234,-2.18499 -7.70162,-1.91851 -8.91565,-1.95922 -27.26071,-0.91416 -12.19327,0.69462 -24.14267,0.12127 -38.20015,-1.83287 -12.25801,-1.70401 -24.59571,-2.41912 -28.10031,-1.62875 -3.86294,0.82676 -7.77239,0.30813 -11.47859,0.12124 -6.64232,-0.33523 -9.29963,-0.0779 -13.9516,1.35096 -3.96419,1.21764 -15.19754,1.81812 -18.02812,0.96369 -2.27736,-0.68741 -3.7701,-5.32839 -2.51464,-7.81807 z m 3.35964,-3.50367 c 0.88456,-0.012 0.99969,-1.44574 0.16089,-2.00352 -0.5719,-0.38032 -0.71442,-0.19606 -0.69948,0.9043 0.0122,0.9011 0.11211,1.10501 0.53859,1.09922 z m 2.24418,8.15731 c 0.68167,-0.27225 0.46859,-3.00579 -0.28645,-3.67497 -1.60804,-1.42518 -1.97414,-1.37163 -1.76548,0.25825 0.10415,0.81316 0.0979,1.9154 -0.0136,2.44943 -0.20869,0.99808 0.80273,1.4717 2.06565,0.96729 z m -1.58884,-13.00727 c 0.75955,-0.0103 0.92361,-1.49524 0.22041,-1.99493 -0.73936,-0.52539 -0.80694,-0.45457 -0.78954,0.8273 0.0135,0.99076 0.10275,1.17396 0.56913,1.16763 z m 0.78045,-4.2984 c 0.46674,-0.006 0.94838,-1.05759 0.73331,-1.60059 -0.22462,-0.5671 -0.8603,-0.37898 -0.97974,0.28993 -0.20737,1.16132 -0.1782,1.31643 0.24643,1.31066 z m 3.08829,-3.97496 c 0.57026,-0.11788 0.57823,-1.43242 0.009,-1.53309 -0.29185,-0.0516 -0.42149,0.17976 -0.43452,0.77561 -0.014,0.64055 0.0904,0.82667 0.42523,0.75748 z", // 2: ANTERIOR
+  "m 605.85507,201.29984 c 1.00282,-4.02156 2.64179,-5.10141 7.53752,-5.26643 3.98459,0.0625 9.29735,-3.87672 12.20302,-1.21729 2.24356,-0.0345 5.01442,-0.13588 7.23206,0.63898 3.28571,1.198 5.58155,0.93295 16.49661,-1.90439 22.11122,-3.59312 36.98237,-8.29441 60.78957,-5.12481 17.28549,4.03965 32.01436,-1.28102 45.77655,-2.15916 0.25133,0.24458 91.63042,-14.53021 91.70962,-11.86738 0.19042,6.40125 0.75301,46.99793 0.27661,53.10067 -0.19908,2.55005 -92.47982,-8.51928 -92.73797,-8.51684 -1.36544,0.0133 -13.59982,-0.60808 -19.17295,-0.97328 -29.27627,-4.77958 -61.48202,-2.20255 -86.5181,-5.18975 -5.78209,-1.64609 -12.72517,0.52845 -17.84889,-0.45152 -3.75446,-0.74555 -9.68556,-0.73129 -12.58638,0.0302 -10.11196,0.58936 -14.7643,-4.65428 -13.15724,-11.09902 z", // 3: POSTERIOR
+  "m 534.34915,197.05885 c -0.58571,0.87952 -1.45866,1.76719 -1.93997,1.97258 -0.72522,0.30951 -0.66144,0.69076 0.37251,2.22611 1.9699,2.9252 0.96966,8.70042 -1.78572,10.31044 -0.66111,0.3863 -0.75489,0.86152 -0.42123,2.13403 0.75179,2.86668 0.24657,4.39987 -2.0637,6.26259 -1.5505,1.25015 -2.07462,2.02341 -1.80293,2.66003 1.05497,2.47194 -1.92807,5.62092 -5.52372,5.83103 -1.98177,0.11581 -2.17202,0.27188 -2.21439,1.81663 -0.0976,3.55913 -5.22528,4.8708 -10.44036,2.6707 -5.47958,-2.31169 -11.62209,-5.42884 -13.64082,-6.92228 -9.9684,-4.1834 -24.57259,-12.84475 -33.38878,-12.027 -4.76223,0.46262 -9.92241,-0.23775 -15.54814,-2.11029 -11.58048,-3.85465 -11.32619,-36.38841 -3.98738,-37.13509 8.07819,-0.73247 15.91938,1.289 23.42807,2.58413 13.45715,2.3217 18.93733,2.45261 28.77246,0.68739 8.38101,-1.50426 31.42741,0.0425 36.98657,2.48234 4.47268,1.96295 6.37079,11.79137 3.19753,16.55675 z m -7.71255,6.31324 c -1.80606,-0.19368 -2.3944,2.70049 -0.82214,4.04436 1.07197,0.9163 1.40792,0.57591 1.64888,-1.67084 0.19734,-1.83982 0.044,-2.28015 -0.82674,-2.37352 z m -2.56256,-17.18155 c -1.45667,0.38682 -1.69658,6.01147 -0.32252,7.56179 2.92633,3.30176 3.6858,3.28289 3.66247,-0.091 -0.0117,-1.68323 0.27277,-3.92854 0.63208,-4.98957 0.67156,-1.98306 -1.2733,-3.19794 -3.9721,-2.48124 z m 0.0304,26.90618 c -1.55086,-0.16623 -2.25154,2.82013 -0.94138,4.01213 1.37753,1.25334 1.53275,1.12565 1.81346,-1.49165 0.21688,-2.02288 0.0801,-2.41838 -0.87211,-2.52049 z m -2.65111,8.56945 c -0.95298,-0.10215 -2.19406,1.92188 -1.88957,3.08182 0.31799,1.21136 1.66016,0.98468 2.06861,-0.34935 0.70918,-2.31608 0.68798,-2.63947 -0.17904,-2.73247 z m -7.27569,7.34089 c -1.1915,0.0996 -1.53198,2.77727 -0.39732,3.12276 0.582,0.17781 0.90352,-0.26247 1.07704,-1.47384 0.18653,-1.30225 0.0195,-1.7074 -0.67998,-1.64896 z", // 4: DORSAL
+  "m 322.81577,184.81543 c 0.98389,-0.2052 1.00492,0.33628 -0.0296,0.56042 -5.78737,2.22197 -11.59206,3.07485 -17.39086,4.39332 -4.96061,0.72225 0.42796,12.19285 3.86561,10.45836 0.0278,-0.0142 14.10513,-3.56135 17.08552,-4.28859 0.39025,-0.0952 1.08084,0.11516 0.39061,0.53514 -4.74425,1.53835 -11.81889,2.83687 -17.20459,4.60585 -4.07833,1.44369 1.22505,9.87316 4.52522,8.43516 l 15.97536,-4.44242 c 0.52415,-0.14578 0.92864,0.57601 0.37226,0.78423 l -16.05738,4.2876 c -3.5312,2.60068 1.26163,8.6919 4.03745,7.65384 5.29921,-1.14846 15.53327,-3.78192 15.54485,-3.78591 0.43485,-0.15247 0.57385,0.86046 0.15803,0.95186 -4.56732,1.05722 -9.57012,2.32334 -14.30894,3.40502 -1.75525,0.48476 -1.08295,2.89325 -0.20427,4.04123 3.75942,4.65216 9.54572,1.8034 14.55426,0.7917 16.61629,-2.88925 46.33267,-11.73413 68.52944,-14.51282 13.5646,-2.07964 28.03607,-9.78433 26.50951,-24.31032 -3.83658,-20.3049 -26.85473,-16.01407 -38.69265,-13.86095 -16.82201,4.07196 -32.5515,2.51802 -48.42335,-0.66038 -10.69114,-2.14095 -21.62346,-0.8133 -32.88918,0.94803 -15.48088,2.42037 -8.27178,15.44073 -4.67099,16.66295 4.49309,1.52511 14.21514,-1.76627 18.32385,-2.65334 z" // 5: PLANTAR
 ];
+
 
 const getArray = (val) => Array.isArray(val) ? val : (val && val !== 'unmapped' ? [val] : []);
 
@@ -665,52 +694,98 @@ const Toast = ({ message, onClose }) => {
 };
 
 const SidebarLeft = ({ state, actions }) => {
-  const { isLeftHanded, thumbOffset, activeElement, examStates, toolPage, workOrder, isExamStarted } = state;
-  const { setIsLeftHanded, setThumbOffset, handleToolClick, setToolPage, setGlobalExamStates } = actions;
+  const { isLeftHanded, thumbOffset, activeElement, examStates, toolPage, workOrder, isExamStarted, toolFilter } = state;
+  const { setIsLeftHanded, setThumbOffset, handleToolClick, setToolPage, setGlobalExamStates, setToolFilter, setActiveElement, setViewSegment, setMobileSubView, setLeg } = actions;
   
   const [pressedTool, setPressedTool] = useState(null);
   const [showSettings, setShowSettings] = useState(false); 
   const fileInputRef = useRef(null);
 
-  const [activeCategory, setActiveCategory] = useState('ULCERAS');
   const [categoryPage, setCategoryPage] = useState(0);
   const [findingsPage, setFindingsPage] = useState(0);
 
-  const TOOL_FAMILIES = [
-      { id: 'ULCERAS', name: 'Lesiones', icon: ShieldAlert, hex: THEME.yellow, tools: ['ulcer_venous', 'ulcer_arterial', 'ulcer_neuro', 'healed_ulcer', 'necrosis', 'infection', 'amputation', 'draw_yellow'] },
-      { id: 'PIEL', name: 'Venosas', icon: IconVarices, hex: THEME.blue, tools: ['corona_phlebectatica', 'telangiectasia', 'varices', 'edema', 'pigmentation', 'eczema', 'lipodermatosclerosis', 'rubor', 'hot', 'heaviness', 'cramps', 'itching', 'burning', 'draw_varice', 'draw_telangiectasia'] },
-      { id: 'TROFICAS', name: 'Arteriales', icon: Activity, hex: THEME.red, tools: ['pulse_normal', 'pulse_dim', 'pulse_absent', 'bruit', 'capillary_refill', 'claudication', 'rest_pain', 'cyanosis', 'dependent_rubor', 'pallor', 'cold', 'hot', 'hair_loss', 'thick_nails'] },
-      { id: 'PULSOS', name: 'Linfedema', icon: IconCircleCross, hex: THEME.green, tools: ['lymphedema', 'stemmer', 'papillomatosis', 'peau_d_orange', 'lymphorrhea', 'lymph_vesicles', 'draw_green'] },
-  ];
-
-  const handleCategoryClick = (catId) => {
-      if (activeCategory === catId) {
-          const catDef = TOOL_FAMILIES.find(c => c.id === catId);
-          const visibleToolsCount = catDef.tools.filter(t => state.activeToolIds.includes(t)).length;
-          const totalCatPages = Math.ceil(visibleToolsCount / 6);
-          if (totalCatPages > 1) {
-              setCategoryPage((prev) => (prev + 1) % totalCatPages);
+  // Auto-cambiar el filtro de herramientas basado en la anatomía seleccionada
+  useEffect(() => {
+      if (activeElement && activeElement.id) {
+          if (activeElement.id.startsWith('SIN-')) {
+              if (toolFilter !== 'sintoma') setToolFilter('sintoma');
+          } else if (activeElement.id.startsWith('COA-')) {
+              if (toolFilter !== 'vascular') setToolFilter('vascular');
           }
-      } else {
-          setActiveCategory(catId);
-          setCategoryPage(0);
       }
-  };
+  }, [activeElement, toolFilter, setToolFilter]);
 
-  const activeFamilyDef = TOOL_FAMILIES.find(c => c.id === activeCategory);
-  const currentCategoryToolsFiltered = activeFamilyDef.tools.filter(t => state.activeToolIds.includes(t));
-  const currentCategoryTools = currentCategoryToolsFiltered.slice(categoryPage * 6, categoryPage * 6 + 6);
+  // 1. Filtrar herramientas unificadas automáticamente por la copia (toolFilter)
+  const currentCategoryToolsFiltered = state.activeToolIds.filter(toolId => {
+      const tool = TOOLS_MAP[toolId];
+      if (!tool) return false;
+      
+      // Ocultar herramientas de grado de pulso de la botonera (se manejan en nodos externos)
+      if (['pulse_normal', 'pulse_dim', 'pulse_absent'].includes(toolId)) return false;
+      
+      // Filtros semánticos de la aplicación
+      if (state.toolFilter === 'ssr') {
+          return SSR_TOOLS.includes(toolId);
+      } else if (state.toolFilter === 'sintoma') {
+          return tool.type === 'sintoma';
+      } else if (state.toolFilter === 'vascular') {
+          return tool.type === 'signo' && tool.system !== 'linfatico' && (tool.category !== 'piel' || toolId === 'varices' || toolId === 'telangiectasia' || toolId === 'edema');
+      } else if (state.toolFilter === 'dermatologico') {
+          return tool.type === 'signo' && (tool.system === 'linfatico' || tool.category === 'piel') && toolId !== 'varices' && toolId !== 'telangiectasia' && toolId !== 'edema';
+      } else if (state.toolFilter === 'otros') {
+          return tool.type === 'signo' && tool.system === 'otro';
+      } else if (state.toolFilter === 'antecedente') {
+          return tool.type === 'antecedente';
+      } else {
+          return true;
+      }
+  });
+
+  // Paginación de herramientas:
+  // Disponemos de 8 slots para herramientas (índices 2 al 9).
+  // Si hay más de 8, la última se reserva para "Siguiente", dejando 7 herramientas por página.
+  const toolsPerPage = currentCategoryToolsFiltered.length > 8 ? 7 : 8;
+  const totalPages = Math.ceil(currentCategoryToolsFiltered.length / toolsPerPage);
+  const safePage = categoryPage >= totalPages ? Math.max(0, totalPages - 1) : categoryPage;
+  const currentCategoryTools = currentCategoryToolsFiltered.slice(safePage * toolsPerPage, safePage * toolsPerPage + toolsPerPage);
 
   const gridSlots = Array(10).fill(null);
   
-  TOOL_FAMILIES.forEach((fam, idx) => {
-      gridSlots[idx] = { type: 'CATEGORY', ...fam };
-  });
+  if (state.leftPanelMode === 'tools') {
+      // Slot 0 y 1 son exclusivos para las utilidades de sistema
+      gridSlots[0] = { 
+          type: 'UTILITY', id: 'camera', name: 'Cámara', icon: Camera, hex: THEME.cyan, 
+          action: () => fileInputRef.current && fileInputRef.current.click(), active: false 
+      };
+      gridSlots[1] = { 
+          type: 'UTILITY', id: 'right_panel', name: 'Hallazgos', icon: ClipboardList, hex: THEME.yellow, 
+          action: () => actions.setIsRightSidebarOpen(!state.isRightSidebarOpen), active: state.isRightSidebarOpen 
+      };
 
-  for (let i = 0; i < 6; i++) {
-      if (currentCategoryTools[i]) {
-          gridSlots[4 + i] = { type: 'TOOL', id: currentCategoryTools[i] };
+      // Slots 2 al 9 para herramientas
+      for (let i = 0; i < toolsPerPage; i++) {
+          if (currentCategoryTools[i]) {
+              gridSlots[2 + i] = { type: 'TOOL', id: currentCategoryTools[i] };
+          }
       }
+
+      // Slot 9 para botón de siguiente si hay más de una página
+      if (totalPages > 1) {
+          gridSlots[9] = {
+              type: 'UTILITY', id: 'next_page', name: 'Más', icon: ChevronRight, hex: '#FFFFFF',
+              action: () => setCategoryPage((prev) => (prev + 1) % totalPages), active: false
+          };
+      }
+  } else {
+      gridSlots[0] = { type: 'VIEW_CAT', id: 'VIEW_LEG_L', name: 'Pierna Izq', icon: IconHandLeft, hex: '#FFFFFF', action: () => setLeg('IZQUIERDA'), active: state.leg === 'IZQUIERDA' };
+      gridSlots[1] = { type: 'VIEW_CAT', id: 'VIEW_LEG_R', name: 'Pierna Der', icon: IconHandRight, hex: '#FFFFFF', action: () => setLeg('DERECHA'), active: state.leg === 'DERECHA' };
+      gridSlots[2] = { type: 'VIEW_TOOL', id: 'anterior', name: 'Comp. Anterior', icon: IconLegFront, action: () => { setViewSegment('PIERNA'); setMobileSubView('anterior'); }, active: state.viewSegment === 'PIERNA' && state.mobileSubView === 'anterior' };
+      gridSlots[3] = { type: 'VIEW_TOOL', id: 'posterior', name: 'Comp. Posterior', icon: IconLegBack, action: () => { setViewSegment('PIERNA'); setMobileSubView('posterior'); }, active: state.viewSegment === 'PIERNA' && state.mobileSubView === 'posterior' };
+      
+      gridSlots[4] = { type: 'VIEW_TOOL', id: 'lateral', name: 'Comp. Lateral', icon: IconLeg, action: () => { setViewSegment('PIERNA'); setMobileSubView('lateral'); }, active: state.viewSegment === 'PIERNA' && state.mobileSubView === 'lateral' };
+      gridSlots[5] = { type: 'VIEW_TOOL', id: 'medial', name: 'Comp. Medial', icon: IconLeg, transform: 'scaleX(-1)', action: () => { setViewSegment('PIERNA'); setMobileSubView('medial'); }, active: state.viewSegment === 'PIERNA' && state.mobileSubView === 'medial' };
+      
+      gridSlots[6] = { type: 'VIEW_TOOL', id: 'plantar', name: 'Plantar', icon: IconFoot, action: () => { setViewSegment('PIE'); setMobileSubView('plantar'); }, active: state.viewSegment === 'PIE' && state.mobileSubView === 'plantar' };
   }
 
   const displaySlots = [];
@@ -740,16 +815,16 @@ const SidebarLeft = ({ state, actions }) => {
   const doctorName = typeof window !== 'undefined' && window.frappe?.session?.user_fullname ? window.frappe.session.user_fullname : 'Dr. Usuario Activo';
 
   return (
-    <aside className="w-[210px] flex flex-col shadow-2xl z-[60] shrink-0 h-full relative" style={{ backgroundColor: THEME.bgSidebar, borderRight: isLeftHanded ? 'none' : `1px solid ${THEME.border}`, borderLeft: isLeftHanded ? `1px solid ${THEME.border}` : 'none' }}>
+    <aside className={`w-[210px] flex flex-col z-[100] shrink-0 h-full transition-transform duration-300 md:-translate-y-[30px] max-md:fixed max-md:top-0 max-md:bottom-[30px] max-md:pb-[30px] pointer-events-none ${isLeftHanded ? 'max-md:right-0' : 'max-md:left-0'} ${!state.isMobilePanelOpen ? (isLeftHanded ? 'max-md:translate-x-full' : 'max-md:-translate-x-full') : 'max-md:translate-x-0'}`} style={{ backgroundColor: 'transparent' }}>
       
-      <input type="file" ref={fileInputRef} hidden onChange={handlePhotoUpload} accept="image/*" />
+      <input type="file" ref={fileInputRef} hidden onChange={handlePhotoUpload} accept="image/*" id="global-camera-input" />
 
-      <div className="h-14 px-4 shrink-0 flex items-center justify-between border-b relative" style={{ borderColor: THEME.border, backgroundColor: THEME.bgSidebar }}>
+      <div className="h-14 px-4 shrink-0 flex items-center justify-between relative pointer-events-auto" style={{ backgroundColor: 'transparent' }}>
         <div className="flex items-center gap-2">
           <ActivitySquare className="w-5 h-5 text-yellow-500" />
           <div className="flex flex-col">
             <h1 className="text-[14px] font-bold leading-none tracking-tight">PhysioMap <span className="font-light" style={{ color: THEME.textMuted }}>Pro</span></h1>
-            <span className="text-[7px] uppercase tracking-[0.2em] font-bold text-yellow-500 text-right mt-0.5">Signos Físicos</span>
+            <span className="text-[7px] uppercase tracking-[0.2em] font-bold text-yellow-500 text-right mt-0.5">{state.leftPanelMode === 'views' ? 'Topografía Anatómica' : 'Signos y Síntomas'}</span>
           </div>
         </div>
         <button onClick={() => setShowSettings(!showSettings)} className="p-1.5 rounded-md transition-colors" style={{ backgroundColor: showSettings ? THEME.bgHover : 'transparent' }}>
@@ -770,31 +845,45 @@ const SidebarLeft = ({ state, actions }) => {
                     </div>
                     <input type="range" min="0" max="300" value={thumbOffset} onChange={(e) => setThumbOffset(Number(e.target.value))} className="w-full h-1 bg-black/40 rounded-lg appearance-none cursor-pointer accent-yellow-500" />
                 </div>
+                
+                <div className="w-full h-[1px] bg-white/10 mt-1 mb-1"></div>
+                <button onClick={() => {actions.setShowLegend(!state.showLegend); setShowSettings(false);}} className="text-[11px] font-bold text-left hover:text-yellow-400 transition-colors flex items-center justify-between">
+                    <span>Mostrar Leyenda</span>
+                    <Info size={14} className={state.showLegend ? 'text-yellow-400' : 'text-gray-400'} />
+                </button>
             </div>
         )}
       </div>
 
-      <div className="p-4 border-b flex flex-col gap-3 transition-all flex-1 overflow-hidden" style={{ borderColor: THEME.border, backgroundColor: THEME.bgSidebar }}>
-          {activeToolInfo ? (
-              <div className="flex flex-col items-center justify-center h-full animate-in fade-in zoom-in duration-150">
-                  {(() => {
-                      const ActiveToolIcon = activeToolInfo.icon;
-                      return <ActiveToolIcon className="w-12 h-12 mb-3" style={{ color: activeToolInfo.hex || THEME.cyan }} />;
-                  })()}
-                  <span className="text-[14px] font-bold text-center leading-tight" style={{ color: THEME.textMain }}>{activeToolInfo.name}</span>
-                  <span className="text-[9px] uppercase tracking-widest mt-1.5 font-bold" style={{ color: THEME.textMuted }}>
-                      {activeToolInfo.category.toUpperCase()}
-                  </span>
-              </div>
-          ) : (
-              <div className="flex flex-col gap-0 animate-in fade-in duration-300 h-full overflow-hidden">
-                  {/* Banner del Nodo Activo */}
-                  <div className="flex items-center justify-center px-2 py-3 rounded-xl border shadow-inner min-h-[50px] shrink-0" style={{ borderColor: THEME.border, backgroundColor: THEME.bgApp }}>
-                      {state.hoveredElement ? (
-                          <span className="text-[14px] leading-snug font-bold text-center text-yellow-400 px-1 break-words w-full">
-                              {state.hoveredElement.nombre || state.hoveredElement.id}
+      <div className="p-4 flex flex-col gap-3 transition-all flex-1 overflow-hidden pointer-events-auto" style={{ backgroundColor: 'transparent' }}>
+          {(() => {
+              const isHoveredTool = state.hoveredElement && state.hoveredElement.icon;
+              const displayTool = activeToolInfo || (isHoveredTool ? state.hoveredElement : null);
+
+              if (displayTool) {
+                  const ActiveToolIcon = displayTool.icon;
+                  return (
+                      <div className="flex flex-col items-center justify-center h-full animate-in fade-in zoom-in duration-150">
+                          <ActiveToolIcon className="w-12 h-12 mb-3" style={{ color: displayTool.hex || THEME.cyan }} />
+                          <span className="text-[14px] font-bold text-center leading-tight" style={{ color: THEME.textMain }}>{displayTool.name}</span>
+                          <span className="text-[9px] uppercase tracking-widest mt-1.5 font-bold" style={{ color: THEME.textMuted }}>
+                              {displayTool.category ? displayTool.category.toUpperCase() : ''}
                           </span>
-                      ) : activeElement ? (
+                      </div>
+                  );
+              }
+
+              return (
+                  <div className="flex flex-col gap-0 animate-in fade-in duration-300 h-full overflow-hidden">
+
+
+                      {/* Banner del Nodo Activo */}
+                      <div className="flex items-center justify-center px-2 py-3 rounded-xl border shadow-inner min-h-[50px] shrink-0" style={{ borderColor: THEME.border, backgroundColor: THEME.bgApp }}>
+                          {(state.hoveredElement && !state.hoveredElement.icon) ? (
+                              <span className="text-[14px] leading-snug font-bold text-center text-yellow-400 px-1 break-words w-full">
+                                  {state.hoveredElement.nombre || state.hoveredElement.id}
+                              </span>
+                          ) : activeElement ? (
                           <span className="text-[14px] leading-snug font-bold text-center text-yellow-500 px-1 break-words w-full">
                               {activeElement.nombre || activeElement.id || "Nodo Activo"}
                           </span>
@@ -803,47 +892,28 @@ const SidebarLeft = ({ state, actions }) => {
                       )}
                   </div>
 
-                  {/* Toggles DER/IZQ y MMII/PIE (Botones tipo Switch) */}
-                  <div className="flex flex-row items-center gap-2 shrink-0 w-full my-3">
-                          <button 
-                              onClick={() => actions.setLeg(state.leg === 'DERECHA' ? 'IZQUIERDA' : 'DERECHA')}
-                              className="flex-1 flex items-center justify-center px-2 py-2 rounded-xl border shadow-inner h-[40px] transition-all active:scale-95"
-                              style={{ borderColor: THEME.border, backgroundColor: THEME.bgApp }}
-                          >
-                              <span className="text-[13px] leading-none font-bold text-center text-yellow-500 uppercase tracking-wide">
-                                  {state.leg === 'DERECHA' ? 'DER' : 'IZQ'}
-                              </span>
-                          </button>
-                          
-                          <button 
-                              onClick={() => {
-                                  if (state.viewSegment === 'PIERNA') {
-                                      actions.setViewSegment('PIE');
-                                      actions.setMobileSubView('dorsal');
-                                  } else {
-                                      actions.setViewSegment('PIERNA');
-                                      actions.setMobileSubView('medial');
-                                  }
-                              }}
-                              className="flex-1 flex items-center justify-center px-2 py-2 rounded-xl border shadow-inner h-[40px] transition-all active:scale-95"
-                              style={{ borderColor: THEME.border, backgroundColor: THEME.bgApp }}
-                          >
-                              <span className="text-[13px] leading-none font-bold text-center text-yellow-500 uppercase tracking-wide">
-                                  {state.viewSegment === 'PIERNA' ? 'MMII' : 'PIE'}
-                              </span>
-                          </button>
+                  {/* Indicador de Lateralidad Seleccionada */}
+                  <div className="flex items-center justify-center px-2 py-2.5 rounded-xl border shadow-inner w-full my-3 bg-black/20 pointer-events-none" style={{ borderColor: THEME.border }}>
+                      <span className="text-[11px] font-black uppercase tracking-[0.3em] text-gray-500">
+                          {state.leg === 'DERECHA' ? 'PIERNA DERECHA' : 'PIERNA IZQUIERDA'}
+                      </span>
                   </div>
 
                   {(() => {
-                      const targetId = activeElement ? (activeElement.targetId || activeElement.id) : null;
-                      const activeNodeState = targetId && examStates[targetId] ? examStates[targetId] : null;
-                      const assignedTools = [];
-                      if (activeNodeState) {
-                          getArray(activeNodeState.pulso).forEach(t => assignedTools.push({ type: 'node', cat: 'pulso', id: t }));
-                          getArray(activeNodeState.piel).forEach(t => assignedTools.push({ type: 'node', cat: 'piel', id: t }));
-                          getArray(activeNodeState.lesion).forEach(t => assignedTools.push({ type: 'node', cat: 'lesion', id: t }));
-                          getArray(activeNodeState.intervencion).forEach(t => assignedTools.push({ type: 'node', cat: 'intervencion', id: t }));
-                      }
+                      const targetElementIds = activeElement ? (activeElement.targetIds || (activeElement.targetId ? [activeElement.targetId] : [activeElement.id])) : [];
+                      
+                      const assignedToolsMap = new Map();
+                      targetElementIds.forEach(tId => {
+                          const nState = examStates[tId];
+                          if (nState) {
+                              getArray(nState.pulso).forEach(t => assignedToolsMap.set(t, { type: 'node', cat: 'pulso', id: t }));
+                              getArray(nState.piel).forEach(t => assignedToolsMap.set(t, { type: 'node', cat: 'piel', id: t }));
+                              getArray(nState.lesion).forEach(t => assignedToolsMap.set(t, { type: 'node', cat: 'lesion', id: t }));
+                              getArray(nState.intervencion).forEach(t => assignedToolsMap.set(t, { type: 'node', cat: 'intervencion', id: t }));
+                          }
+                      });
+                      
+                      const assignedTools = Array.from(assignedToolsMap.values());
                       
                       state.freehandDrawings.forEach((draw, i) => {
                           assignedTools.push({ type: 'draw', drawIndex: i, id: draw.type });
@@ -898,18 +968,16 @@ const SidebarLeft = ({ state, actions }) => {
                                                                                 [state.leg]: (prev[state.leg] || []).filter((_, i) => i !== tData.drawIndex)
                                                                             }));
                                                                         } else {
-                                                                            const targetId = activeElement.targetId || activeElement.id;
-                                                                            const newArr = getArray(examStates[targetId][tData.cat]).filter(x => x !== tData.id);
-                                                                            setGlobalExamStates(prev => ({
-                                                                                ...prev,
-                                                                                [state.leg]: {
-                                                                                    ...prev[state.leg],
-                                                                                    [targetId]: {
-                                                                                        ...prev[state.leg][targetId],
-                                                                                        [tData.cat]: newArr
+                                                                            setGlobalExamStates(prev => {
+                                                                                const legState = { ...prev[state.leg] };
+                                                                                targetElementIds.forEach(tid => {
+                                                                                    if (legState[tid] && legState[tid][tData.cat]) {
+                                                                                        const newArr = getArray(legState[tid][tData.cat]).filter(x => x !== tData.id);
+                                                                                        legState[tid] = { ...legState[tid], [tData.cat]: newArr };
                                                                                     }
-                                                                                }
-                                                                            }));
+                                                                                });
+                                                                                return { ...prev, [state.leg]: legState };
+                                                                            });
                                                                         }
                                                                     }}
                                                                     className="absolute -top-1.5 -right-1.5 w-4 h-4 bg-black rounded-full flex items-center justify-center hover:scale-110 transition-transform shadow-md border border-white/20 z-10"
@@ -944,10 +1012,11 @@ const SidebarLeft = ({ state, actions }) => {
                       );
                   })()}
               </div>
-          )}
+              );
+          })()}
       </div>
 
-      <div className="relative shrink-0 w-full" style={{ height: `${320 + thumbOffset}px` }}>
+      <div className="relative shrink-0 w-full pointer-events-auto" style={{ height: `${320 + thumbOffset}px` }}>
         <div className="absolute w-full px-4 transition-all duration-300 ease-out" style={{ bottom: `${20 + thumbOffset}px` }}>
           {(() => {
               let hasAnyGlobalTool = false;
@@ -980,64 +1049,61 @@ const SidebarLeft = ({ state, actions }) => {
           })()}
 
           <div className="flex flex-col gap-2 p-2 rounded-xl shadow-lg border transition-all" style={{ backgroundColor: THEME.bgApp, borderColor: THEME.border }}>
-              {/* Botones Redondos (Herramientas Flotantes) */}
-              <div className="flex items-center justify-center gap-2 py-1 flex-wrap">
-                  {/* Utilidades */}
-                  <button 
-                      onClick={() => {
-                          if (activeElement && isExamStarted) fileInputRef.current.click();
-                      }}
-                      className={`w-10 h-10 flex items-center justify-center rounded-full backdrop-blur transition-all border shadow-[0_4px_10px_rgba(0,0,0,0.3)] active:scale-95 bg-white/5 hover:bg-white/10 border-white/10 hover:text-white ${(!activeElement || !isExamStarted) ? 'opacity-30 cursor-not-allowed text-gray-500' : 'cursor-pointer text-gray-400'}`}
-                      title="Adjuntar Foto a Nodo"
-                  >
-                      <Camera size={18} />
-                  </button>
-
-                  <button 
-                      onClick={() => actions.setIsRightSidebarOpen(true)}
-                      className={`w-10 h-10 flex items-center justify-center rounded-full backdrop-blur transition-all border shadow-[0_4px_10px_rgba(0,0,0,0.3)] active:scale-95 bg-white/5 hover:bg-white/10 border-white/10 hover:text-white md:hidden ${(!activeElement || !isExamStarted) ? 'opacity-30 cursor-not-allowed text-gray-500' : 'cursor-pointer text-gray-400'}`}
-                      title="Abrir Panel Clínico"
-                  >
-                      <ClipboardList size={18} />
-                  </button>
-
-                  <button 
-                      onClick={() => actions.setShowLegend(!state.showLegend)}
-                      className={`w-10 h-10 flex items-center justify-center rounded-full backdrop-blur transition-all border shadow-[0_4px_10px_rgba(0,0,0,0.3)] active:scale-95 ${state.showLegend ? 'bg-yellow-500/20 border-yellow-500 text-yellow-500' : `bg-white/5 hover:bg-white/10 border-white/10 hover:text-white ${(!activeElement || !isExamStarted) ? 'opacity-30 cursor-not-allowed text-gray-500' : 'cursor-pointer text-gray-400'}`}`}
-                      title="Mostrar Leyenda"
-                  >
-                      <Info size={18} />
-                  </button>
-              </div>
-
               <div className="grid grid-cols-2 gap-1.5 items-start">
                   {displaySlots.map((slot, index) => {
                       if (!slot) return <div key={`empty-${index}`} className="h-[60px] rounded-xl border border-dashed border-white/10" />;
                       
-                      if (slot.type === 'CATEGORY') {
-                          const isActiveCat = activeCategory === slot.id;
-                          const CatIcon = slot.icon;
-                          const visibleToolsCount = slot.tools.filter(t => state.activeToolIds.includes(t)).length;
-                          const totalCatPages = Math.ceil(visibleToolsCount / 6);
-                          const hasMorePages = totalCatPages > 1;
-                          
+                      if (slot.type === 'UTILITY') {
+                          const isActive = slot.active;
+                          const UtilIcon = slot.icon;
                           return (
                               <button 
-                                key={`cat-${slot.id}`} onClick={() => handleCategoryClick(slot.id)} 
+                                key={`util-${slot.id}`} onClick={slot.action} 
+                                className={`flex flex-col items-center justify-center h-[60px] rounded-xl transition-all ${isActive ? 'bg-[#262626] border shadow-inner shadow-black/50' : 'bg-black/20 border hover:bg-white/5 active:scale-95'}`}
+                                style={{ borderColor: isActive ? slot.hex : THEME.border }}
+                              >
+                                  <div className="relative flex items-center justify-center mb-1">
+                                      <UtilIcon className="w-6 h-6" style={{ color: isActive ? slot.hex : THEME.textMuted }} />
+                                  </div>
+                                  <span className="text-[8px] uppercase tracking-widest font-bold" style={{ color: isActive ? THEME.textMain : THEME.textMuted }}>{slot.name}</span>
+                              </button>
+                          );
+                      }
+
+                      if (slot.type === 'VIEW_CAT') {
+                          const isActiveCat = slot.active;
+                          const CatIcon = slot.icon;
+                          return (
+                              <button 
+                                key={`view-cat-${slot.id}`} onClick={slot.action} 
                                 className={`flex flex-col items-center justify-center h-[60px] rounded-xl transition-all ${isActiveCat ? 'bg-[#262626] border shadow-inner shadow-black/50' : 'bg-black/20 border hover:bg-white/5 active:scale-95'}`}
                                 style={{ borderColor: isActiveCat ? slot.hex : THEME.border }}
                               >
                                   <div className="relative flex items-center justify-center mb-1">
                                       <CatIcon className="w-6 h-6" style={{ color: isActiveCat ? slot.hex : THEME.textMuted }} />
-                                      {isActiveCat && categoryPage > 0 && (
-                                          <div className="absolute -right-3.5 top-1/2 -translate-y-1/2 flex flex-col items-center justify-center gap-0.5">
-                                              {Array.from({ length: categoryPage }).map((_, i) => (
-                                                  <Plus key={i} size={10} style={{ color: slot.hex }} strokeWidth={4} />
-                                              ))}
-                                          </div>
-                                      )}
                                   </div>
                                   <span className="text-[8px] uppercase tracking-widest font-bold" style={{ color: isActiveCat ? THEME.textMain : THEME.textMuted }}>{slot.name}</span>
+                              </button>
+                          );
+                      }
+
+                      if (slot.type === 'VIEW_TOOL') {
+                          const isActive = slot.active;
+                          const ToolIcon = slot.icon;
+                          const colorRender = THEME.yellow;
+                          let btnStyle = { backgroundColor: isActive ? THEME.bgHover : THEME.bgSurface, borderColor: isActive ? colorRender : THEME.border };
+                          
+                          return (
+                              <button 
+                                  key={`view-tool-${slot.id}`} onClick={slot.action}
+                                  className={`flex flex-col items-center justify-center h-[60px] rounded-xl border transition-all touch-none active:scale-95 shadow-[0_4px_10px_rgba(0,0,0,0.3)]`} 
+                                  style={btnStyle}
+                              >
+                                  <ToolIcon 
+                                      className="w-7 h-7 pointer-events-none transition-opacity" 
+                                      style={{ color: isActive ? colorRender : THEME.textMuted, opacity: (!isActive) ? 0.5 : 1, transform: slot.transform || 'none' }} 
+                                  />
+                                  <span className="text-[8px] uppercase tracking-widest font-bold mt-1" style={{ color: isActive ? THEME.textMain : THEME.textMuted }}>{slot.name}</span>
                               </button>
                           );
                       }
@@ -1053,11 +1119,15 @@ const SidebarLeft = ({ state, actions }) => {
                       if (isDrawingTool) {
                           isActive = state.activeDrawingTool === toolId;
                       } else if (activeElement) {
-                          const stateId = activeElement.targetId || activeElement.id;
-                          const sState = examStates[stateId] || {};
+                          const targetElementIds = activeElement.targetIds || (activeElement.targetId ? [activeElement.targetId] : [activeElement.id]);
                           const cat = tool.category;
-                          const currentArr = Array.isArray(sState[cat]) ? sState[cat] : (sState[cat] && sState[cat] !== 'unmapped' ? [sState[cat]] : []);
-                          isActive = currentArr.includes(toolId);
+                          if (targetElementIds.length > 0) {
+                              isActive = targetElementIds.every(tid => {
+                                  const sState = examStates[tid] || {};
+                                  const currentArr = Array.isArray(sState[cat]) ? sState[cat] : (sState[cat] && sState[cat] !== 'unmapped' ? [sState[cat]] : []);
+                                  return currentArr.includes(toolId);
+                              });
+                          }
                       }
 
                       const colorRender = tool.hex;
@@ -1065,13 +1135,25 @@ const SidebarLeft = ({ state, actions }) => {
                       
                       let isToolDisabled = !activeElement || !isExamStarted;
                       if (!isToolDisabled) {
-                          if (activeElement.isTransFacial) {
-                              isToolDisabled = tool.type !== 'sintoma' && !ZONAL_TOOLS.includes(toolId) && toolId !== 'photo';
-                          } else if (activeElement.isPulse) {
-                              isToolDisabled = tool.category !== 'pulso' && toolId !== 'photo';
+                          if (state.toolFilter === 'sintoma') {
+                              isToolDisabled = tool.type !== 'sintoma' && toolId !== 'photo' && !toolId.startsWith('draw_');
+                          } else if (state.toolFilter === 'vascular') {
+                              const isVascular = tool.type === 'signo' && tool.system !== 'linfatico' && (tool.category !== 'piel' || toolId === 'varices' || toolId === 'telangiectasia' || toolId === 'edema');
+                              isToolDisabled = !isVascular && toolId !== 'photo' && !toolId.startsWith('draw_');
+                          } else if (state.toolFilter === 'dermatologico') {
+                              const isDerma = tool.type === 'signo' && (tool.system === 'linfatico' || tool.category === 'piel');
+                              isToolDisabled = !isDerma && toolId !== 'photo' && !toolId.startsWith('draw_');
+                          } else if (state.toolFilter === 'antecedente') {
+                              isToolDisabled = tool.type !== 'antecedente' && toolId !== 'photo' && !toolId.startsWith('draw_');
                           } else {
-                              isToolDisabled = (tool.type === 'sintoma' || tool.category === 'pulso') && toolId !== 'photo' && toolId !== 'draw_varice' && toolId !== 'draw_telangiectasia' && toolId !== 'draw_green' && toolId !== 'draw_yellow';
+                              // Fallback
+                              isToolDisabled = (tool.type === 'sintoma' || tool.category === 'pulso') && toolId !== 'photo' && !toolId.startsWith('draw_');
                           }
+                      }
+                      
+                      // Los pinceles de dibujo siempre deben estar iluminados para usarse libremente
+                      if (tool.type === 'dibujo') {
+                          isToolDisabled = false;
                       }
                       const ToolIcon = tool.icon;
 
@@ -1090,7 +1172,7 @@ const SidebarLeft = ({ state, actions }) => {
                               }} 
                               onPointerDown={() => setPressedTool(toolId)} onPointerUp={() => setPressedTool(null)} onPointerLeave={() => setPressedTool(null)}
                               onContextMenu={(e) => e.preventDefault()}
-                              className={`flex items-center justify-center h-[60px] rounded-xl border transition-all touch-none ${isToolDisabled ? 'opacity-30 cursor-not-allowed' : 'active:scale-95 shadow-[0_4px_10px_rgba(0,0,0,0.3)]'}`} 
+                              className={`flex flex-col items-center justify-center h-[60px] rounded-xl border transition-all touch-none ${isToolDisabled ? 'opacity-30 cursor-not-allowed' : 'active:scale-95 shadow-[0_4px_10px_rgba(0,0,0,0.3)]'}`} 
                               style={btnStyle}
                               disabled={isToolDisabled}
                           >
@@ -1098,10 +1180,13 @@ const SidebarLeft = ({ state, actions }) => {
                                   className="w-7 h-7 pointer-events-none transition-opacity" 
                                   style={{ color: isActive ? colorRender : THEME.textMuted, opacity: (!isActive) ? 0.5 : 1 }} 
                               />
+                              <span className="text-[8px] uppercase tracking-widest font-bold mt-1 text-center px-0.5 leading-none" style={{ color: isActive ? THEME.textMain : THEME.textMuted }}>{tool.name}</span>
                           </button>
                       );
                   })}
                   </div>
+
+              {/* Utilidades (Reubicadas a la barra inferior) */}
               </div>
           </div>
         </div>
@@ -1113,7 +1198,7 @@ const SidebarLeft = ({ state, actions }) => {
 // CAPA DE RENDERIZADO DE PUNTOS CLÍNICOS Y MAPA TOPOGRÁFICO
 // ============================================================================
 
-const DynamicPointLayer = React.memo(({ pointData, coordinates, isPulseNode, nodeId }) => {
+const DynamicPointLayer = React.memo(({ pointData, coordinates, isPulseNode, nodeId, isSintomaMode, setHoveredElement, onIconClick, isMiniature, baseColor }) => {
     const pulseToolsToHide = ['pulse_normal', 'pulse_dim', 'pulse_absent'];
     const pulso = getArray(pointData.pulso).filter(id => !pulseToolsToHide.includes(id)).map(id => TOOLS_MAP[id]).filter(Boolean);
     
@@ -1123,6 +1208,33 @@ const DynamicPointLayer = React.memo(({ pointData, coordinates, isPulseNode, nod
 
     const allFindings = [...pulso, ...piel, ...lesion, ...intervencion];
     if (allFindings.length === 0) return null;
+    
+    // REGLA CLÍNICA: En modo Síntomas (COA), los síntomas se representan EXCLUSIVAMENTE con franjas de colores sobre la anatomía.
+    // No pintamos íconos encima para mantener la estética "vibrante" y "wow". (En VMP sí se verán los íconos).
+    if (isSintomaMode && !nodeId.startsWith('ORI-') && !nodeId.startsWith('trans_')) return null;
+
+    if (isMiniature) {
+        return (
+            <g className="pointer-events-auto cursor-pointer" 
+               transform={`translate(${coordinates.x}, ${coordinates.y})`}
+               onPointerEnter={(e) => setHoveredElement && setHoveredElement({ element: { nombre: allFindings.map(f => f.name).join(', ') }, e })}
+               onPointerLeave={() => setHoveredElement && setHoveredElement(null)}
+               onPointerDown={(e) => {
+                   e.stopPropagation(); // Evitar que el path padre lo capture si se hace clic directo
+                   if (onIconClick) onIconClick();
+               }}
+            >
+                <circle 
+                    cx={0} cy={0} r={4} 
+                    fill={baseColor || allFindings[0]?.hex || '#fff'} 
+                    stroke="rgba(0,0,0,0.5)" 
+                    strokeWidth={1}
+                    className="transition-transform hover:scale-150 duration-200"
+                    style={{ filter: `drop-shadow(0px 2px 4px ${baseColor || allFindings[0]?.hex || 'rgba(0,0,0,0.5)'})` }}
+                />
+            </g>
+        );
+    }
 
     const isDorsalToe = nodeId.includes('dor_o');
     const isPlantarToe = nodeId.includes('pla_o');
@@ -1134,17 +1246,69 @@ const DynamicPointLayer = React.memo(({ pointData, coordinates, isPulseNode, nod
               if (isDorsalToe) { ox = -12 - (idx * 14); oy = 0; } 
               else if (isPlantarToe) { ox = 12 + (idx * 14); oy = 0; } 
               else if (isPulseNode) { ox = 18 + (idx * 14); oy = 0; } 
-              else {
-                  const sign = idx % 2 === 0 ? -1 : 1;
-                  const step = Math.floor(idx / 2) + 1;
-                  oy = sign * (step * 14);
+              else if (nodeId.includes('trans_')) {
+                  const sign = idx % 2 !== 0 ? 1 : -1;
+                  const step = Math.floor((idx + 1) / 2);
+                  let spreadY = idx === 0 ? 0 : sign * (step * 18);
+                  
+                  let centerY = 0;
+                  if (isSintomaMode) {
+                      if (nodeId.startsWith('ant_')) centerY = 121 - coordinates.y; // Perfect alignment with Pierna
+                      else if (nodeId.startsWith('med_')) centerY = 69 - coordinates.y;
+                      else if (nodeId.startsWith('lat_')) centerY = 171 - coordinates.y;
+                      else if (nodeId.startsWith('pos_')) centerY = 244 - coordinates.y;
+                  }
+                  
+                  oy = centerY + spreadY;
                   ox = 0;
+              }
+              else {
+                  // Calcular altura máxima permitida desde el centro hacia un extremo (con pequeño margen)
+                  const maxRadiusY = Math.max(((coordinates.height || 100) / 2) - 10, 0); 
+                  
+                  let tempY = 0;
+                  let tempCol = 0;
+                  
+                  for(let i = 0; i < idx; i++) {
+                      // Intentar mover en Y (0, 18, -18, 36, -36...)
+                      if (tempY === 0) {
+                          tempY = 18;
+                      } else if (tempY > 0) {
+                          tempY = -tempY;
+                      } else {
+                          tempY = -tempY + 18;
+                      }
+                      
+                      // Si excede la altura permitida de la zona, hacer wrap a la siguiente columna
+                      if (Math.abs(tempY) > maxRadiusY && i > 0) {
+                          tempY = 0; // Reiniciar Y al centro
+                          if (tempCol === 0) tempCol = 18;
+                          else if (tempCol > 0) tempCol = -tempCol;
+                          else tempCol = -tempCol + 18;
+                      }
+                  }
+                  
+                  ox = tempCol;
+                  oy = tempY;
               }
               const ToolIcon = tool.icon;
               return (
-                  <g key={tool.id} transform={`translate(${ox}, ${oy}) scale(0.58)`} filter="drop-shadow(0 1px 1px rgba(0,0,0,0.8))">
+                  <g 
+                      key={tool.id} 
+                      className="pointer-events-auto cursor-pointer"
+                      onMouseEnter={() => setHoveredElement && setHoveredElement(tool)}
+                      onMouseLeave={() => setHoveredElement && setHoveredElement(null)}
+                      onPointerDown={(e) => {
+                          e.stopPropagation();
+                          if (onIconClick) onIconClick();
+                      }}
+                      transform={`translate(${ox}, ${oy}) scale(0.58)`} 
+                      filter="drop-shadow(0 1px 1px rgba(0,0,0,0.8))"
+                  >
                       <circle cx="0" cy="0" r="12" fill={THEME.bgSurface} stroke={tool.hex} strokeWidth="1.5" opacity="0.9" />
-                      <ToolIcon x="-12" y="-12" width="24" height="24" style={{ color: tool.hex }} />
+                      <g transform="translate(-12, -12)">
+                          <ToolIcon width="24" height="24" color={tool.hex} stroke={tool.hex} fill="none" style={{ color: tool.hex }} />
+                      </g>
                   </g>
               );
           })}
@@ -1153,11 +1317,56 @@ const DynamicPointLayer = React.memo(({ pointData, coordinates, isPulseNode, nod
 });
 
 const MapCanvas = ({ state, actions }) => {
-  const { leg, activeElement, examStates, isExamStarted, showLegend } = state;
-  const { setLeg, setActiveElement, setShowLegend } = actions;
+  const { leg, activeElement, examStates, isExamStarted, showLegend, currentDetailedView } = state;
+  const { setLeg, setActiveElement, setShowLegend, setCurrentDetailedView } = actions;
   
+  let isTouchOrMobile = false;
+  try {
+      if (typeof window !== 'undefined') {
+          isTouchOrMobile = window.innerWidth < 1024;
+      }
+  } catch (e) {
+      isTouchOrMobile = typeof window !== 'undefined' && window.innerWidth < 1024;
+  }
+
+  if (currentDetailedView) {
+      return (
+          <div className="relative w-full h-full flex flex-col items-center justify-center bg-[#0a0a0a]">
+              <div className="absolute top-4 left-4 z-50 flex items-center gap-4">
+                  <button 
+                      onClick={() => setCurrentDetailedView(null)} 
+                      className="bg-black/50 p-2.5 rounded-xl text-white backdrop-blur flex items-center gap-2 hover:bg-white/20 shadow-lg border border-white/10 active:scale-95 transition-all"
+                  >
+                      <ChevronLeft size={20} /> <span className="text-xs font-bold uppercase tracking-widest">Volver al Menú Principal</span>
+                  </button>
+              </div>
+              <div className="absolute top-4 right-4 z-50">
+                  <button 
+                      onClick={() => actions.setIsMultiSelectMode(!state.isMultiSelectMode)} 
+                      className={`p-3 rounded-2xl flex items-center gap-2 backdrop-blur shadow-xl border transition-all ${
+                          state.isMultiSelectMode 
+                              ? 'bg-yellow-500/20 border-yellow-500/50 text-yellow-400' 
+                              : 'bg-black/50 border-white/10 text-gray-400 hover:bg-white/10 hover:text-white'
+                      }`}
+                      title="Activar Selección Múltiple Libre (Apilar Zonas)"
+                  >
+                      <Layers size={20} />
+                      <span className="text-xs font-bold uppercase tracking-wider hidden md:block">
+                          {state.isMultiSelectMode ? 'Apilando Zonas...' : 'Apilar Zonas'}
+                      </span>
+                  </button>
+              </div>
+              <ModularSvgViewer viewKey={currentDetailedView} state={state} actions={actions} THEME={THEME} DynamicPointLayer={DynamicPointLayer} MASTER_TOOLS={MASTER_TOOLS} isMobile={isTouchOrMobile} />
+          </div>
+      );
+  }
+
   const gRefDesktop = useRef(null);
   const gRefMobile = useRef(null);
+  const dragStartRef = useRef(null);
+  const [showDebug, setShowDebug] = useState(false);
+  const [debugCoords, setDebugCoords] = useState(null);
+  const [showDorsalDetail, setShowDorsalDetail] = useState(false);
 
   const getPointerCoords = (e, gNode) => {
       if (!gNode) return null;
@@ -1171,6 +1380,11 @@ const MapCanvas = ({ state, actions }) => {
   };
 
   const handlePointerDown = (e, isMobile = false) => {
+      if (!state.activeDrawingTool && isMobile) {
+          const clientY = e.clientY ?? (e.touches && e.touches[0]?.clientY);
+          if (clientY !== undefined) dragStartRef.current = clientY;
+      }
+      
       actions.setActiveElement(null);
       
       if (!state.activeDrawingTool || !isExamStarted) return;
@@ -1194,62 +1408,40 @@ const MapCanvas = ({ state, actions }) => {
       }
   };
 
-  const activeZonal = {};
+  const handlePointerUp = (e, isMobile = false) => {
+      if (!state.activeDrawingTool && dragStartRef.current !== null && isMobile) {
+          const clientY = e.clientY ?? (e.changedTouches && e.changedTouches[0]?.clientY);
+          if (clientY !== undefined) {
+              const deltaY = dragStartRef.current - clientY;
+              if (Math.abs(deltaY) > 60) {
+                  const legViews = ['medial', 'anterior', 'lateral', 'posterior'];
+                  const footViews = ['planta', 'dorso'];
+                  
+                  const legIndex = legViews.indexOf(state.mobileSubView);
+                  const footIndex = footViews.indexOf(state.mobileSubView);
+                  
+                  if (legIndex !== -1) {
+                      if (deltaY > 0) {
+                          actions.setMobileSubView(legViews[(legIndex + 1) % legViews.length]);
+                      } else {
+                          actions.setMobileSubView(legViews[(legIndex - 1 + legViews.length) % legViews.length]);
+                      }
+                  } else if (footIndex !== -1) {
+                      if (deltaY > 0) {
+                          actions.setMobileSubView(footViews[(footIndex + 1) % footViews.length]);
+                      } else {
+                          actions.setMobileSubView(footViews[(footIndex - 1 + footViews.length) % footViews.length]);
+                      }
+                  }
+              }
+          }
+      }
+      dragStartRef.current = null;
+  };
+
   let globalAmputationX = -1;
-  
-  Object.entries(examStates).forEach(([nodeId, nState]) => {
-      let nodeX;
-      
-      if (nodeId.startsWith('trans_')) {
-          if (nodeId === 'trans_todo') nodeX = 280;
-          if (nodeId === 'trans_muslo') nodeX = 260;
-          if (nodeId === 'trans_pierna') nodeX = 160;
-          if (nodeId === 'trans_pie') nodeX = 90;
-      } else {
-          const node = PUNTOS_ANATOMICOS.find(p => p.id === nodeId);
-          if (!node || node.isPulse) return;
-          
-          if (nState.intervencion?.includes('amputation')) {
-              const isLegPoint = node.id.match(/_(tib|fem|rod|rot|per|sur|pop|mal|cal)/);
-              if (isLegPoint && node.cx > globalAmputationX) {
-                  globalAmputationX = node.cx;
-              }
-          }
-
-          nodeX = node.cx;
-          if (node.vista === 'Plantar') {
-              nodeX = 87 - ((node.cx - 174) * 0.443); 
-          }
-      }
-
-      const pielTools = getArray(nState.piel);
-      pielTools.forEach(toolId => {
-          if (ZONAL_TOOLS.includes(toolId)) {
-              if (!activeZonal[toolId] || nodeX > activeZonal[toolId]) {
-                  activeZonal[toolId] = nodeX;
-              }
-          }
-      });
-  });
-
-  const xPoints = Array.from(new Set([0, ...Object.values(activeZonal)])).sort((a,b) => a - b);
-  const segments = [];
-  for (let i = 0; i < xPoints.length - 1; i++) {
-      const startX = xPoints[i];
-      const endX = xPoints[i+1];
-      const activeInSegment = Object.keys(activeZonal).filter(t => activeZonal[t] >= endX);
-      if (activeInSegment.length > 0) {
-          segments.push({ startX, endX, tools: activeInSegment });
-      }
-  }
-
   const isNodeAmputated = (node) => {
-      if (globalAmputationX === -1) return false;
-      if (node.cx === globalAmputationX && !node.id.includes('_o')) return false;
-      if (node.vista === 'Dorsal' || node.vista === 'Plantar') {
-          return globalAmputationX > 60; 
-      }
-      return node.cx < globalAmputationX;
+      return false;
   };
   
   return (
@@ -1271,48 +1463,8 @@ const MapCanvas = ({ state, actions }) => {
         .nodo-interactivo:hover .punto-anclaje, .nodo-interactivo:active .punto-anclaje { fill: currentColor !important; opacity: 1 !important; }
       `}</style>
 
-      <div className="h-14 px-4 shrink-0 flex items-center justify-center z-[60] relative w-full" style={{ backgroundColor: THEME.bgSidebar, borderBottom: `1px solid ${THEME.border}` }}>
-        {/* Desktop Title */}
-        <div className="hidden md:flex items-center gap-4 md:gap-6 bg-[#1a1a1a] px-3 py-1.5 rounded-2xl border border-white/5 shadow-inner">
-            <div className="flex items-center gap-1">
-                <span className="px-3 py-1 rounded-md text-[11px] font-black tracking-wide text-white bg-white/10">Mapa Topográfico Integral (6 Vistas)</span>
-            </div>
-        </div>
-
-        {/* Mobile Navigation replacing Title */}
-        <div className="md:hidden flex w-full max-w-sm mx-auto bg-[#1a1a1a] p-1 border border-white/5 rounded-2xl overflow-hidden shadow-inner">
-              {state.viewSegment === 'PIERNA' ? (
-                  <>
-                      {['medial', 'anterior', 'lateral', 'posterior'].map(view => {
-                          const label = view === 'medial' ? 'MED' : view === 'anterior' ? 'ANT' : view === 'lateral' ? 'LAT' : 'POST';
-                          return (
-                              <button 
-                                  key={view}
-                                  onClick={() => actions.setMobileSubView(view)}
-                                  className={`flex-1 py-1.5 text-[10px] font-black uppercase tracking-widest transition-all rounded-xl ${state.mobileSubView === view ? 'bg-yellow-500 text-black shadow-md' : 'text-gray-400 hover:bg-white/5 hover:text-white'}`}
-                              >
-                                  {label}
-                              </button>
-                          );
-                      })}
-                  </>
-              ) : (
-                  <>
-                      {['dorsal', 'plantar'].map(view => (
-                          <button 
-                              key={view}
-                              onClick={() => actions.setMobileSubView(view)}
-                              className={`flex-1 py-1.5 text-[11px] font-black uppercase tracking-widest transition-all rounded-xl ${state.mobileSubView === view ? 'bg-yellow-500 text-black shadow-md' : 'text-gray-400 hover:bg-white/5 hover:text-white'}`}
-                          >
-                              {view}
-                          </button>
-                      ))}
-                  </>
-              )}
-        </div>
-
-        {/* Legend Modal */}
-        <div className="absolute right-4 z-40 flex items-center gap-2">
+      {/* Legend Modal */}
+      <div className="absolute right-4 top-4 z-50 flex items-center gap-2">
              {showLegend && (
                 <div className="absolute top-12 right-0 w-64 bg-[#1C1C1C]/95 backdrop-blur-md border border-[#404040] rounded-xl shadow-2xl p-4 flex flex-col gap-3 max-h-[70vh] overflow-y-auto custom-scrollbar animate-in slide-in-from-top-4 fade-in">
                    <div className="flex justify-between items-center mb-1 border-b border-white/10 pb-2 sticky top-0 bg-[#1C1C1C]/95 z-10">
@@ -1367,295 +1519,81 @@ const MapCanvas = ({ state, actions }) => {
                 </div>
              )}
         </div>
+      <div className="absolute inset-0 pointer-events-none z-0 overflow-hidden flex w-full">
+        {isTouchOrMobile ? (
+            <>
+                <div className="absolute top-[83px] left-[15px] font-black uppercase tracking-[7.6px] select-none transition-all duration-700 ease-out" style={{ writingMode: 'vertical-rl', fontSize: '64px', color: THEME.yellow, opacity: leg === 'DERECHA' ? 0.08 : 0, transform: leg === 'DERECHA' ? 'rotate(180deg) translateY(0)' : 'rotate(180deg) translateY(20px)' }}>DERECHA</div>
+                <div className="absolute top-[83px] left-[15px] font-black uppercase tracking-normal select-none transition-all duration-700 ease-out" style={{ writingMode: 'vertical-rl', fontSize: '64px', color: THEME.yellow, opacity: leg === 'IZQUIERDA' ? 0.08 : 0, transform: leg === 'IZQUIERDA' ? 'rotate(180deg) translateY(0)' : 'rotate(180deg) translateY(20px)' }}>IZQUIERDA</div>
+            </>
+        ) : (
+            <>
+                <div className="w-1/2 relative h-full flex items-start pt-[83px] pl-[15px]">
+                    <div className="font-black uppercase tracking-[7.6px] select-none transition-all duration-700 ease-out" style={{ writingMode: 'vertical-rl', fontSize: '64px', color: THEME.yellow, opacity: 0.08, transform: 'rotate(180deg) translateY(0)' }}>DERECHA</div>
+                </div>
+                <div className="w-1/2 relative h-full flex items-start pt-[83px] pl-[15px]">
+                    <div className="font-black uppercase tracking-normal select-none transition-all duration-700 ease-out" style={{ writingMode: 'vertical-rl', fontSize: '64px', color: THEME.yellow, opacity: 0.08, transform: 'rotate(180deg) translateY(0)' }}>IZQUIERDA</div>
+                </div>
+            </>
+        )}
       </div>
-
-      <div className="absolute inset-0 pointer-events-none flex justify-between items-start pt-24 px-0 z-0 overflow-hidden">
-        <div className="font-black uppercase tracking-[0.25em] select-none transition-all duration-700 ease-out" style={{ writingMode: 'vertical-rl', fontSize: '72px', color: THEME.yellow, opacity: leg === 'DERECHA' ? 0.08 : 0, transform: leg === 'DERECHA' ? 'rotate(180deg) translateY(0)' : 'rotate(180deg) translateY(20px)' }}>DERECHA</div>
-        <div className="font-black uppercase tracking-[0.25em] select-none transition-all duration-700 ease-out" style={{ writingMode: 'vertical-rl', fontSize: '72px', color: THEME.yellow, opacity: leg === 'IZQUIERDA' ? 0.08 : 0, transform: leg === 'IZQUIERDA' ? 'rotate(180deg) translateY(0)' : 'rotate(180deg) translateY(20px)' }}>IZQUIERDA</div>
-      </div>
-
-
 
       {(() => {
-        const svgInnerContent = (
-          <>
-            <defs>
-            <clipPath id="legs-clip">
-                {LEG_PATHS.map((d, i) => <path key={i} d={d} />)}
-            </clipPath>
-            {segments.map((seg, i) => (
-                <pattern key={`pat-${i}`} id={`pat-${i}`} width={seg.tools.length * 6} height="10" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
-                    {seg.tools.map((t, j) => (
-                        <rect key={j} x={j * 6} width="6" height="10" fill={TOOLS_MAP[t].hex} />
-                    ))}
-                </pattern>
-            ))}
-            <clipPath id="main-legs-clip">
-                {LEG_PATHS.slice(0, 4).map((d, i) => <path key={i} d={d} />)}
-            </clipPath>
-            <clipPath id="dorsal-leg-clip">
-                <path d={LEG_PATHS[4]} transform="translate(0, 12)" />
-            </clipPath>
-            <clipPath id="plantar-leg-clip">
-                <path d={LEG_PATHS[5]} transform="translate(0, 12)" />
-            </clipPath>
-        </defs>
-
-        <g id="layer1">
-          {LEG_PATHS.map((d, i) => {
-             const isFoot = i === 4 || i === 5;
-             return <path key={`leg-${i}`} className="svg-path" style={{ fill: hexToRgba(THEME.yellow, 0.10), stroke: hexToRgba(THEME.yellow, 0.9), strokeWidth: '0.15' }} d={d} transform={isFoot ? "translate(0, 12)" : undefined} />
-          })}
-
-          {segments.map((seg, i) => {
-              const stdWidth = seg.endX - seg.startX;
-              let pStartX = 0, pWidth = 0;
-              if (seg.startX < 87) {
-                  const calcEnd = Math.min(seg.endX, 87);
-                  pStartX = 174 + (87 - calcEnd) * 2.255;
-                  const pEndX = 174 + (87 - seg.startX) * 2.255;
-                  pWidth = pEndX - pStartX;
-              }
-              return (
-                  <g key={`zonal-g-${i}`} opacity="0.6" className="pointer-events-none">
-                      <rect x={seg.startX} y="0" width={stdWidth} height="350" fill={`url(#pat-${i})`} clipPath="url(#main-legs-clip)" />
-                      <rect x={seg.startX} y="0" width={stdWidth} height="350" fill={`url(#pat-${i})`} clipPath="url(#dorsal-leg-clip)" />
-                      {pWidth > 0 && <rect x={pStartX} y="0" width={pWidth} height="350" fill={`url(#pat-${i})`} clipPath="url(#plantar-leg-clip)" />}
-                  </g>
-              );
-          })}
-
-          {globalAmputationX > -1 && (
-              <g className="pointer-events-none">
-                  <rect x={-20} y={0} width={globalAmputationX + 20} height={350} fill={THEME.bgApp} clipPath="url(#main-legs-clip)" />
-                  {globalAmputationX > 60 && (
-                      <>
-                          <rect x={0} y={0} width={340} height={350} fill={THEME.bgApp} clipPath="url(#dorsal-leg-clip)" />
-                          <rect x={0} y={0} width={340} height={350} fill={THEME.bgApp} clipPath="url(#plantar-leg-clip)" />
-                      </>
-                  )}
-              </g>
-          )}
-
-          {/* REGIONES CLICKEABLES ANATOMICAS (Muslo, Pantorrilla, Pie) */}
-          {isExamStarted && !state.activeDrawingTool && (
-              <g>
-                  {/* Muslo */}
-                  <g onClick={(e) => { e.stopPropagation(); actions.toggleTransfacialZone('trans_muslo'); }}>
-                      <svg x="180" y="-20" width="100" height="400" viewBox="180 -20 100 400" className="overflow-hidden cursor-pointer">
-                          {LEG_PATHS.slice(0, 4).map((d, i) => (
-                              <path key={`thigh-${i}`} d={d} fill={(activeElement?.targetIds?.includes('trans_muslo') || activeElement?.targetIds?.includes('trans_todo')) ? 'rgba(255,255,255,0.15)' : 'transparent'} className="hover:fill-white/10 transition-colors pointer-events-auto" />
-                          ))}
-                      </svg>
-                  </g>
-                  {/* Pantorrilla */}
-                  <g onClick={(e) => { e.stopPropagation(); actions.toggleTransfacialZone('trans_pierna'); }}>
-                      <svg x="87" y="-20" width="93" height="400" viewBox="87 -20 93 400" className="overflow-hidden cursor-pointer">
-                          {LEG_PATHS.slice(0, 4).map((d, i) => (
-                              <path key={`calf-${i}`} d={d} fill={(activeElement?.targetIds?.includes('trans_pierna') || activeElement?.targetIds?.includes('trans_todo')) ? 'rgba(255,255,255,0.15)' : 'transparent'} className="hover:fill-white/10 transition-colors pointer-events-auto" />
-                          ))}
-                      </svg>
-                  </g>
-                  {/* Pie */}
-                  <g onClick={(e) => { e.stopPropagation(); actions.toggleTransfacialZone('trans_pie'); }}>
-                      <svg x="-20" y="-20" width="107" height="400" viewBox="-20 -20 107 400" className="overflow-hidden cursor-pointer">
-                          {LEG_PATHS.map((d, i) => {
-                              const isFoot = i === 4 || i === 5;
-                              return <path key={`foot-${i}`} d={d} transform={isFoot ? "translate(0, 12)" : undefined} fill={(activeElement?.targetIds?.includes('trans_pie') || activeElement?.targetIds?.includes('trans_todo')) ? 'rgba(255,255,255,0.15)' : 'transparent'} className="hover:fill-white/10 transition-colors pointer-events-auto" />
-                          })}
-                      </svg>
-                  </g>
-              </g>
-          )}
-
-          <g className="pointer-events-none" style={{ filter: 'drop-shadow(0 2px 4px rgba(0,0,0,0.5))' }}>
-              {state.freehandDrawings.map((draw, i) => {
-                  const sColor = draw.type === 'draw_varice' ? '#EF4444' : draw.type === 'draw_telangiectasia' ? '#3B82F6' : draw.type === 'draw_green' ? '#22C55E' : '#EAB308';
-                  const sWidth = draw.type === 'draw_telangiectasia' ? '0.8' : '2';
-                  return <polyline key={`draw-${i}`} points={draw.points.map(p => `${p.x},${p.y}`).join(' ')} fill="none" stroke={sColor} strokeWidth={sWidth} strokeLinecap="round" strokeLinejoin="round" />
-              })}
-              {state.currentPath && (() => {
-                  const sColor = state.currentPath.type === 'draw_varice' ? '#EF4444' : state.currentPath.type === 'draw_telangiectasia' ? '#3B82F6' : state.currentPath.type === 'draw_green' ? '#22C55E' : '#EAB308';
-                  const sWidth = state.currentPath.type === 'draw_telangiectasia' ? '0.8' : '2';
-                  return <polyline points={state.currentPath.points.map(p => `${p.x},${p.y}`).join(' ')} fill="none" stroke={sColor} strokeWidth={sWidth} strokeLinecap="round" strokeLinejoin="round" />
-              })()}
-          </g>
-
-          <g fill={THEME.textMain} opacity="0.05" fontSize="4.5" fontFamily="Arial, sans-serif" fontWeight="bold" letterSpacing="0.5">
-            {ETIQUETAS_VISTAS.map((etiqueta) => (
-              <text key={etiqueta.id} x={etiqueta.x} y={etiqueta.y} className="md:block hidden">{etiqueta.nombre.toUpperCase()}</text>
-            ))}
-          </g>
-
-          <g fontSize="7" fontFamily="Arial, sans-serif" fontWeight="bold">
-            {PUNTOS_ANATOMICOS.map((punto) => {
-              if (isNodeAmputated(punto)) return null; 
-
-              const sState = examStates[punto.targetId || punto.id] || {};
-              const isSelected = activeElement?.id === punto.id || (activeElement && punto.targetId && activeElement.targetId === punto.targetId);
-              
-              const isPulseEvaluated = punto.isPulse && sState.pulso && sState.pulso.some(id => ['pulse_normal', 'pulse_dim', 'pulse_absent'].includes(id));
-              const hasData = isPulseEvaluated || sState.foto || (sState.piel && sState.piel.length > 0) || (sState.lesion && sState.lesion.length > 0) || (sState.intervencion && sState.intervencion.length > 0);
-              
-              let pulseColor = '#FFFFFF';
-              if (sState.pulso?.includes('pulse_normal')) pulseColor = THEME.cyan;
-              else if (sState.pulso?.includes('pulse_dim')) pulseColor = THEME.yellow;
-              else if (sState.pulso?.includes('pulse_absent')) pulseColor = THEME.red;
-
-              const baseColor = punto.isPulse ? pulseColor : punto.isTransFacial ? '#FFFFFF' : THEME.yellow;
-              const nodeRadius = punto.isPulse || punto.isTransFacial ? 5 : 2.5;
-              const hitboxRadius = punto.isPulse || punto.isTransFacial ? 16 : 12;
-
-              return (
-                  <g 
-                  key={punto.id} 
-                  className="nodo-interactivo" 
-                  onPointerDown={(e) => { 
-                      if (!isExamStarted) return;
-                      e.stopPropagation(); 
-                      actions.setActiveElement(punto); 
-                  }}
-                  onMouseEnter={() => {
-                      actions.setHoveredElement && actions.setHoveredElement(punto);
-                  }}
-                  onMouseLeave={() => actions.setHoveredElement && actions.setHoveredElement(null)}
-                  style={{ color: baseColor, pointerEvents: (isExamStarted && !state.activeDrawingTool) ? 'auto' : 'none' }}
-                >
-                  {punto.tipo === 'linea' && (
-                    <>
-                      <line x1={punto.x1} y1={punto.y1} x2={punto.cx} y2={punto.cy} className="linea-conectora" style={{ stroke: (hasData || isSelected || punto.isPulse) ? 'currentColor' : hexToRgba(THEME.yellow, 0.5), opacity: 1 }} />
-                      <circle cx={punto.x1} cy={punto.y1} r="0.8" className="punto-anclaje" style={{ fill: (hasData || isSelected || punto.isPulse) ? 'currentColor' : THEME.yellow, opacity: 1 }} />
-                    </>
-                  )}
-                  {punto.tipo === 'polyline' && (
-                    <>
-                      <polyline points={punto.points} fill="none" className="linea-conectora" style={{ stroke: (hasData || isSelected) ? 'currentColor' : hexToRgba(THEME.yellow, 0.5), opacity: 1 }} />
-                      <circle cx={punto.x1} cy={punto.y1} r="0.8" className="punto-anclaje" style={{ fill: (hasData || isSelected) ? 'currentColor' : THEME.yellow, opacity: 1 }} />
-                    </>
-                  )}
-                  {punto.tipo !== 'region' && (
-                      <circle cx={punto.cx} cy={punto.cy} r={hitboxRadius} fill="transparent" />
-                  )}
-                  {punto.tipo !== 'region' && (
-                      <circle 
-                        cx={punto.cx} cy={punto.cy} r={nodeRadius} 
-                        className={`punto-visible ${isSelected ? 'nodo-clickeado' : ''}`} 
-                        style={{ stroke: (isSelected || punto.isPulse) ? 'currentColor' : hexToRgba(THEME.yellow, 0.6), fill: (punto.isPulse && isPulseEvaluated) ? 'currentColor' : THEME.bgApp, strokeWidth: (isSelected || punto.isPulse) ? 2 : 1 }}
-                      />
-                  )}
-                  {hasData && <DynamicPointLayer pointData={sState} coordinates={{x: punto.cx, y: punto.cy}} isPulseNode={punto.isPulse} nodeId={punto.id} />}
-                  {sState.foto && <circle cx={punto.cx + 6} cy={punto.cy - 6} r="1.5" fill={THEME.textMain} className="pointer-events-none" />}
-                </g>
-              );
-            })}
-          </g>
-        </g>
-        </>
-        );
-
-        let mobileViewBox = "30 -280 60 280"; // medial default
-        let mobileTransformClass = "translate-y-[20px]";
-        let mobilePaddingClass = "";
-        let mobileWidthClass = "w-[80%]";
-        let mobileContainerClass = "max-w-xs px-4";
-
-        if (state.mobileSubView === 'anterior') mobileViewBox = "90 -280 60 280";
-        if (state.mobileSubView === 'lateral') mobileViewBox = "150 -280 60 280";
-        if (state.mobileSubView === 'posterior') mobileViewBox = "210 -280 60 280";
-        
-        if (state.mobileSubView === 'dorsal') {
-            mobileViewBox = "275 -100 70 90";
-            mobileTransformClass = "translate-y-0";
-            mobilePaddingClass = "pt-[230px]";
-            mobileWidthClass = "w-full";
-            mobileContainerClass = "max-w-sm px-2";
-        }
-        if (state.mobileSubView === 'plantar') {
-            mobileViewBox = "285 -279 50 108";
-            mobileTransformClass = "-translate-y-[24px]";
-        }
-
         return (
           <>
-            {/* DESKTOP VIEW */}
-            <svg 
-               viewBox="10 -5 280 350" 
-               className={`absolute inset-0 w-full h-full hidden md:block pt-16 pb-6 z-10 ${state.activeDrawingTool ? 'cursor-crosshair' : ''}`}
-               preserveAspectRatio="xMidYMid meet"
-               style={{ filter: !isExamStarted ? 'grayscale(80%)' : 'none', transition: 'all 0.5s ease', opacity: !isExamStarted ? 0.4 : 1, touchAction: state.activeDrawingTool ? 'none' : 'auto' }}
-               onPointerDown={(e) => handlePointerDown(e, false)}
-               onPointerMove={(e) => handlePointerMove(e, false)}
-            >
-              <g ref={gRefDesktop}>{svgInnerContent}</g>
-            </svg>
+            {/* HERRAMIENTA PERMANENTE DE COORDENADAS (DEBUG) */}
+            <div className="absolute bottom-4 left-4 z-50 flex flex-col gap-2 items-start opacity-70 hover:opacity-100 transition-opacity">
+                {showDebug && debugCoords && (
+                    <div className="bg-black/90 text-green-400 font-mono text-xs px-2 py-1 rounded shadow-lg border border-green-500/50">
+                        X: {debugCoords.x} Y: {debugCoords.y}
+                    </div>
+                )}
+                <button 
+                    onClick={() => setShowDebug(!showDebug)} 
+                    title="Modo Desarrollador: Rastreador de Coordenadas"
+                    className={`p-2 rounded-full shadow-lg ${showDebug ? 'bg-red-500/80 text-white' : 'bg-gray-800/80 text-gray-400'} border border-gray-600/50 backdrop-blur`}
+                >
+                    <Bug size={16} />
+                </button>
+            </div>
 
-            {/* MOBILE VIEW */}
-            <div className={`md:hidden absolute inset-0 w-full h-full pt-28 pb-6 z-10 flex items-center justify-center ${!isExamStarted ? 'opacity-40 grayscale' : ''}`}>
-                <div className={`w-full ${mobileContainerClass} h-full flex flex-col items-center justify-center`}>
-                    <svg 
-                        viewBox={mobileViewBox} 
-                        className={`${mobileWidthClass} h-auto drop-shadow-2xl border border-white/10 rounded-xl bg-[#262626]/40 overflow-visible transition-all duration-500 ease-in-out ${mobileTransformClass} ${mobilePaddingClass} ${state.activeDrawingTool ? 'cursor-crosshair' : ''}`}
-                        style={{ touchAction: state.activeDrawingTool ? 'none' : 'auto' }}
-                        onPointerDown={(e) => handlePointerDown(e, true)}
-                        onPointerMove={(e) => handlePointerMove(e, true)}
-                    >
-                        <g transform="rotate(-90)" ref={gRefMobile}>{svgInnerContent}</g>
-                    </svg>
-                </div>
-            </div>
-            {Object.keys(activeZonal).length > 0 && (
-                <div className="absolute right-4 top-1/2 -translate-y-1/2 flex flex-col gap-2 z-30 pointer-events-none">
-                    {Object.keys(activeZonal).map(toolId => {
-                        const tool = TOOLS_MAP[toolId];
-                        if (!tool) return null;
-                        const TIcon = tool.icon;
-                        return (
-                            <div key={toolId} className="w-8 h-8 rounded-full bg-black/60 border backdrop-blur flex items-center justify-center shadow-lg" style={{ borderColor: tool.hex }} title={tool.name}>
-                                <TIcon size={16} style={{ color: tool.hex }} />
-                            </div>
-                        );
-                    })}
-                </div>
-            )}
-            
-            <div className="absolute bottom-6 left-1/2 -translate-x-1/2 z-30 pointer-events-auto flex gap-2">
-                <button
-                    onClick={() => actions.toggleTransfacialZone('trans_todo')}
-                    className={`relative px-4 py-1.5 rounded-full border backdrop-blur-md transition-all active:scale-95 ${activeElement?.targetIds?.includes('trans_todo') ? 'bg-yellow-500 text-black border-yellow-500 shadow-[0_0_10px_rgba(245,158,11,0.3)]' : 'bg-[#1a1a1a]/80 text-yellow-500 border-white/10 hover:bg-white/10'}`}
-                >
-                    <span className="text-[9px] font-black tracking-wider uppercase">MMII</span>
-                    {examStates['trans_todo'] && Object.keys(examStates['trans_todo']).some(k => examStates['trans_todo'][k] && examStates['trans_todo'][k].length > 0) && (
-                        <div className="absolute -top-1 -right-1 w-2.5 h-2.5 bg-yellow-500 rounded-full border-[2px] border-[#1a1a1a] shadow-sm"></div>
-                    )}
-                </button>
-                <button
-                    onClick={() => actions.toggleTransfacialZone('trans_muslo')}
-                    className={`relative px-4 py-1.5 rounded-full border backdrop-blur-md transition-all active:scale-95 ${activeElement?.targetIds?.includes('trans_muslo') ? 'bg-yellow-500 text-black border-yellow-500 shadow-[0_0_10px_rgba(245,158,11,0.3)]' : 'bg-[#1a1a1a]/80 text-gray-300 border-white/10 hover:bg-white/10'}`}
-                >
-                    <span className="text-[9px] font-black tracking-wider uppercase">Muslo</span>
-                    {examStates['trans_muslo'] && Object.keys(examStates['trans_muslo']).some(k => examStates['trans_muslo'][k] && examStates['trans_muslo'][k].length > 0) && (
-                        <div className="absolute -top-1 -right-1 w-2.5 h-2.5 bg-yellow-500 rounded-full border-[2px] border-[#1a1a1a] shadow-sm"></div>
-                    )}
-                </button>
-                <button
-                    onClick={() => actions.toggleTransfacialZone('trans_pierna')}
-                    className={`relative px-4 py-1.5 rounded-full border backdrop-blur-md transition-all active:scale-95 ${activeElement?.targetIds?.includes('trans_pierna') ? 'bg-yellow-500 text-black border-yellow-500 shadow-[0_0_10px_rgba(245,158,11,0.3)]' : 'bg-[#1a1a1a]/80 text-gray-300 border-white/10 hover:bg-white/10'}`}
-                >
-                    <span className="text-[9px] font-black tracking-wider uppercase">Pierna</span>
-                    {examStates['trans_pierna'] && Object.keys(examStates['trans_pierna']).some(k => examStates['trans_pierna'][k] && examStates['trans_pierna'][k].length > 0) && (
-                        <div className="absolute -top-1 -right-1 w-2.5 h-2.5 bg-yellow-500 rounded-full border-[2px] border-[#1a1a1a] shadow-sm"></div>
-                    )}
-                </button>
-                <button
-                    onClick={() => actions.toggleTransfacialZone('trans_pie')}
-                    className={`relative px-4 py-1.5 rounded-full border backdrop-blur-md transition-all active:scale-95 ${activeElement?.targetIds?.includes('trans_pie') ? 'bg-yellow-500 text-black border-yellow-500 shadow-[0_0_10px_rgba(245,158,11,0.3)]' : 'bg-[#1a1a1a]/80 text-gray-300 border-white/10 hover:bg-white/10'}`}
-                >
-                    <span className="text-[9px] font-black tracking-wider uppercase">Pie</span>
-                    {examStates['trans_pie'] && Object.keys(examStates['trans_pie']).some(k => examStates['trans_pie'][k] && examStates['trans_pie'][k].length > 0) && (
-                        <div className="absolute -top-1 -right-1 w-2.5 h-2.5 bg-yellow-500 rounded-full border-[2px] border-[#1a1a1a] shadow-sm"></div>
-                    )}
-                </button>
-            </div>
+            <div className={`absolute inset-0 w-full h-full z-10 transition-all duration-500 ${!isExamStarted ? 'opacity-40 grayscale' : ''}`}>
+              <ModularSvgViewer 
+                 viewKey="todas-las-vistas"
+                 state={state}
+                 actions={actions}
+                 THEME={THEME}
+                 DynamicPointLayer={DynamicPointLayer}
+                 MASTER_TOOLS={MASTER_TOOLS}
+                 isMobile={isTouchOrMobile}
+                 onRegionClick={(id, label, path) => {
+                     if (!id || id.length < 8) return;
+                     
+                     const ladoCode = id.substring(4, 6);
+                     const side = ladoCode === 'LI' ? 'IZQUIERDA' : 'DERECHA';
+                     
+                     const caraCode = id.substring(6, 8);
+                     let viewType = '';
+                     if (caraCode === 'CA') viewType = 'anterior';
+                     if (caraCode === 'CP') viewType = 'posterior';
+                     if (caraCode === 'CL') viewType = 'lateral';
+                     if (caraCode === 'CM') viewType = 'medial';
+                     
+                     const isFoot = label.toLowerCase().includes('tobillo') || 
+                                    label.toLowerCase().includes('ortejo') || 
+                                    label.toLowerCase().includes('dorso') || 
+                                    label.toLowerCase().includes('metatarsiana') || 
+                                    (label.toLowerCase().includes('pie') && !label.toLowerCase().includes('pierna'));
+
+                     if (!viewType) return;
+                     
+                     actions.setLeg(side);
+                     if (viewType === 'anterior') actions.setCurrentDetailedView(isFoot ? 'anterior-pie' : 'anterior-mmii');
+                     else if (viewType === 'lateral') actions.setCurrentDetailedView(isFoot ? 'lateral-pie' : 'lateral-mmii');
+                     else if (viewType === 'medial') actions.setCurrentDetailedView(isFoot ? 'medial-pie' : 'medial-mmii');
+                     else if (viewType === 'posterior') actions.setCurrentDetailedView('posterior-mmii');
+                 }}
+              />
+      </div>
           </>
         );
       })()}
@@ -1731,16 +1669,50 @@ const SidebarRight = ({ state, actions }) => {
       setProtocolExclusions(prev => ({ ...prev, [key]: !prev[key] }));
   };
 
-  const activeRegionState = activeElement ? (examStates[activeElement.targetId || activeElement.id] || {}) : null;
-  const activeRegionObj = PUNTOS_ANATOMICOS.find(p => p.id === activeElement?.id);
+  const getArray = (val) => Array.isArray(val) ? val : (val && val !== 'unmapped' ? [val] : []);
   
+  let activeRegionState = null;
   const dynamicFindings = [];
-  if (activeRegionState) {
-      getArray(activeRegionState.pulso).forEach(p => dynamicFindings.push(TOOLS_MAP[p]));
-      getArray(activeRegionState.piel).forEach(p => dynamicFindings.push(TOOLS_MAP[p]));
-      getArray(activeRegionState.lesion).forEach(f => dynamicFindings.push(TOOLS_MAP[f]));
-      getArray(activeRegionState.intervencion).forEach(inv => dynamicFindings.push(TOOLS_MAP[inv]));
+  
+  if (activeElement) {
+      const allPossibleIds = activeElement.targetIds || (activeElement.targetId ? [activeElement.targetId] : [activeElement.id]);
+      const allVirtualIds = [];
+      allPossibleIds.forEach(id => {
+          allVirtualIds.push(id);
+          let count = 2;
+          while(examStates[`${id}_${count}`]) {
+              allVirtualIds.push(`${id}_${count}`);
+              count++;
+          }
+      });
+
+      const aggregatedState = { pulso: [], piel: [], lesion: [], intervencion: [] };
+      let hasData = false;
+
+      allVirtualIds.forEach(vid => {
+          const s = examStates[vid];
+          if (s) {
+              hasData = true;
+              Object.keys(s).forEach(k => {
+                  if (['pulso', 'piel', 'lesion', 'intervencion'].includes(k)) {
+                      aggregatedState[k] = [...(aggregatedState[k] || []), ...getArray(s[k])];
+                  } else {
+                      aggregatedState[k] = s[k];
+                  }
+              });
+          }
+      });
+
+      if (hasData) {
+          activeRegionState = aggregatedState;
+          getArray(aggregatedState.pulso).forEach(p => dynamicFindings.push(TOOLS_MAP[p]));
+          getArray(aggregatedState.piel).forEach(p => dynamicFindings.push(TOOLS_MAP[p]));
+          getArray(aggregatedState.lesion).forEach(f => dynamicFindings.push(TOOLS_MAP[f]));
+          getArray(aggregatedState.intervencion).forEach(inv => dynamicFindings.push(TOOLS_MAP[inv]));
+      }
   }
+
+  const activeRegionObj = PUNTOS_ANATOMICOS.find(p => p.id === activeElement?.id);
 
   const hasUlcer = dynamicFindings.some(f => f && f.id && (f.id === 'ulcer_venous' || f.id === 'ulcer_arterial' || f.id === 'ulcer_neuro'));
   const hasNecrosis = dynamicFindings.some(f => f && f.id === 'necrosis');
@@ -2484,10 +2456,16 @@ const AIReportModal = ({ isOpen, onClose, reportContent, setReportContent, onExp
 
 export default function App() {
   const [leg, setLeg] = useState('DERECHA'); 
+  const [isMobilePanelOpen, setIsMobilePanelOpen] = useState(false); 
+  const [isFilterPanelOpen, setIsFilterPanelOpen] = useState(false);
   const [showLegend, setShowLegend] = useState(false); 
   const [toolPage, setToolPage] = useState(0); 
   const [activeTab, setActiveTab] = useState('global');
   const [hoveredElement, setHoveredElement] = useState(null);
+  const [toolFilter, setToolFilter] = useState('signo');
+  const [currentDetailedView, setCurrentDetailedView] = useState(null);
+  const [isMultiSelectMode, setIsMultiSelectMode] = useState(false);
+  const [isDxMode, setIsDxMode] = useState(false);
   
   // PINCEL MÁGICO Y TRAZADOR LIBRE
   const [isDragging, setIsDragging] = useState(false);
@@ -2555,6 +2533,7 @@ export default function App() {
   
   const [isHistoryModalOpen, setIsHistoryModalOpen] = useState(false);
   const [isRightSidebarOpen, setIsRightSidebarOpen] = useState(false);
+  const [leftPanelMode, setLeftPanelMode] = useState('tools'); // 'tools' | 'views'
   
   const [activeToolIds, setActiveToolIds] = useState(() => {
     try {
@@ -2630,25 +2609,25 @@ export default function App() {
   const toggleTransfacialZone = (zoneId) => {
       setActiveElement(prev => {
           if (zoneId === 'trans_todo') {
-              return { id: 'trans_todo', isTransFacial: true, nombre: 'Toda la Extremidad', vista: 'Global', targetId: 'trans_todo', targetIds: ['trans_todo'] };
+              return { id: 'trans_todo', isTransFacial: true, nombre: 'Toda la Extremidad', vista: 'Global', targetId: 'trans_todo', targetIds: ['trans_muslo', 'trans_pierna', 'trans_pie'] };
           }
           
-          let currentIds = (prev?.targetIds || (prev?.targetId ? [prev.targetId] : [])).filter(id => id !== 'trans_todo' && id !== 'multi_transfacial');
+          let currentIds = prev?.targetIds || [];
           
-          if (currentIds.includes(zoneId)) {
-              currentIds = currentIds.filter(id => id !== zoneId);
+          // Lógica Mutuamente Exclusiva
+          // Si hace clic en la zona que ya está prendida y es la ÚNICA prendida, se apaga.
+          // Si hace clic en una nueva zona, ésta se vuelve la ÚNICA encendida (las demás se apagan).
+          if (currentIds.length === 1 && currentIds[0] === zoneId) {
+              currentIds = [];
           } else {
-              currentIds = [...currentIds, zoneId];
+              currentIds = [zoneId];
           }
 
           if (currentIds.length === 0) return null;
-          if (currentIds.length === 1) {
-              const id = currentIds[0];
-              const nombre = id === 'trans_muslo' ? 'Muslo Completo' : id === 'trans_pierna' ? 'Pantorrilla Completa' : 'Pie Completo';
-              return { id: id, isTransFacial: true, targetId: id, targetIds: [id], nombre, vista: 'Global' };
-          }
           
-          return { id: 'multi_transfacial', isTransFacial: true, targetId: 'multi_transfacial', targetIds: currentIds, nombre: 'Múltiples Zonas', vista: 'Global' };
+          const id = currentIds[0];
+          const nombre = id === 'trans_muslo' ? 'Muslo Completo' : id === 'trans_pierna' ? 'Pantorrilla Completa' : 'Pie Completo';
+          return { id: id, isTransFacial: true, targetId: id, targetIds: [id], nombre, vista: 'Global' };
       });
   };
 
@@ -2676,19 +2655,64 @@ export default function App() {
     const activeId = overrideElementId || activeElement?.id;
     if (!activeId) return;
 
-    let targetElementIds = [];
-    if (overrideElementId) {
-        targetElementIds = [overrideElementId];
-    } else if (activeElement?.targetIds) {
-        targetElementIds = activeElement.targetIds;
-    } else if (activeElement?.targetId) {
-        targetElementIds = [activeElement.targetId];
-    } else {
-        targetElementIds = [activeId];
-    }
-
     const tool = TOOLS_MAP[toolId];
     if (!tool) return;
+
+    let targetElementIds = [];
+    
+    if (overrideElementId) {
+        targetElementIds = [overrideElementId];
+    } else {
+        // LÓGICA DE REUBICACIÓN (VIRTUAL IDs y CONTIGÜIDAD) - Unificada para todas las vistas (COA, COB, COC)
+        const clickedId = activeId;
+        const groupIds = activeElement?.targetIds || [clickedId];
+            const currentLegStates = globalExamStates[leg] || {};
+            const getArray = (val) => Array.isArray(val) ? val : (val && val !== 'unmapped' ? [val] : []);
+
+            const isToolInNode = (nodeState, tId) => {
+                if (!nodeState) return false;
+                return getArray(nodeState.piel).includes(tId) || 
+                       getArray(nodeState.lesion).includes(tId) || 
+                       getArray(nodeState.pulso).includes(tId) || 
+                       getArray(nodeState.intervencion).includes(tId);
+            };
+
+            // 1. Verificar si la herramienta YA EXISTE en TODO el grupo
+            let existingId = null;
+            for (const gid of groupIds) {
+                let currentId = gid;
+                if (isToolInNode(currentLegStates[currentId], toolId)) { existingId = currentId; break; }
+                let count = 2;
+                while(currentLegStates[`${gid}_${count}`]) {
+                    if (isToolInNode(currentLegStates[`${gid}_${count}`], toolId)) { existingId = `${gid}_${count}`; break; }
+                    count++;
+                }
+                if (existingId) break;
+            }
+
+            if (existingId) {
+                // Si ya existe, asignamos targetElementIds para que la lógica de abajo lo elimine (Toggle Off)
+                targetElementIds = [existingId];
+            } else {
+                // 2. Si NO existe, buscar el PRIMER espacio vacío en el grupo para agregarlo
+                let bestId = null;
+                const isCOA = groupIds.some(g => g.startsWith('COA-'));
+                
+                for (const gid of groupIds) {
+                    if (!currentLegStates[gid] || isCOA) {
+                        bestId = gid; break;
+                    }
+                    let count = 2;
+                    while(currentLegStates[`${gid}_${count}`]) {
+                        count++;
+                    }
+                    bestId = `${gid}_${count}`;
+                    break;
+                }
+                if (!bestId) bestId = clickedId;
+                targetElementIds = [bestId];
+            }
+        }
 
     setLastAppliedTool(toolId);
 
@@ -2709,6 +2733,11 @@ export default function App() {
 
     let hasError = false;
     targetElementIds.forEach(targetElementId => {
+        // Ignorar la vieja validación si estamos en los nuevos mapas COA/COB/COC
+        if (targetElementId.startsWith('COA-') || targetElementId.startsWith('COB-') || targetElementId.startsWith('COC-')) {
+            return;
+        }
+
         const ptInfo = PUNTOS_ANATOMICOS.find(p => p.id === targetElementId);
         if (tool.category === 'pulso') {
             if (!ptInfo || !ptInfo.isPulse) hasError = "Anatomía Inválida: Evalúe pulsos o soplos exclusivamente en focos arteriales blancos.";
@@ -2724,7 +2753,26 @@ export default function App() {
 
     setGlobalExamStates(prev => {
         const legState = { ...prev[leg] };
-        targetElementIds.forEach(targetElementId => {
+        
+        let finalTargetIds = [...targetElementIds];
+
+        // Sincronización Trans-facial para Pulsos (Efecto Anillo)
+        if (tool.category === 'pulso') {
+             const newTargets = new Set(finalTargetIds);
+             targetElementIds.forEach(id => {
+                 const match = id.match(/^(COA-|COB-|COC-|SIN-)(LD|LI)(CA|CP|CL|CM)(MMII)(.*)$/);
+                 if (match) {
+                     const [, prefix, lateralidad, cara, miembro, zona] = match;
+                     newTargets.add(`${prefix}${lateralidad}CA${miembro}${zona}`);
+                     newTargets.add(`${prefix}${lateralidad}CP${miembro}${zona}`);
+                     newTargets.add(`${prefix}${lateralidad}CL${miembro}${zona}`);
+                     newTargets.add(`${prefix}${lateralidad}CM${miembro}${zona}`);
+                 }
+             });
+             finalTargetIds = Array.from(newTargets);
+        }
+
+        finalTargetIds.forEach(targetElementId => {
             const sState = legState[targetElementId] || {};
             const propName = tool.category; 
             const getArray = (val) => Array.isArray(val) ? val : (val && val !== 'unmapped' ? [val] : []);
@@ -2934,15 +2982,82 @@ const HistoricalStudiesModal = ({ isOpen, onClose, onLoadStudy }) => {
   };
 
   const layoutFlexDir = isLeftHanded ? 'flex-row-reverse' : 'flex-row';
-  const state = { leg, isLeftHanded, thumbOffset, examStates, activeElement, hoveredElement, toolPage, activeTab, isExamStarted, workOrder, userRole, importedData, protocolExclusions, activeToolIds, viewSegment, mobileSubView, isRightSidebarOpen, showLegend, isDragging, lastAppliedTool, freehandDrawings: freehandDrawings[leg] || [], activeDrawingTool, currentPath };
-  const actions = { setIsLeftHanded, setThumbOffset, handleToolClick, setLeg: setLegAndReset, generateAIReport, isGeneratingReport, setToolPage, setGlobalExamStates, setActiveElement, setHoveredElement, setToastMessage, setActiveTab, setWorkOrder, setProtocolExclusions, setIsHistoryModalOpen, toggleToolVisibility, setViewSegment, setMobileSubView, setIsRightSidebarOpen, setShowLegend, setIsDragging, setActiveDrawingTool, setCurrentPath, setFreehandDrawings, toggleTransfacialZone };
+  const state = { leg, isLeftHanded, thumbOffset, examStates, activeElement, hoveredElement, toolPage, activeTab, isExamStarted, workOrder, userRole, importedData, protocolExclusions, activeToolIds, viewSegment: toolFilter === 'sintoma' ? 'PIERNA' : viewSegment, mobileSubView: toolFilter === 'sintoma' ? 'anterior' : mobileSubView, isRightSidebarOpen, showLegend, isDragging, lastAppliedTool, freehandDrawings: freehandDrawings[leg] || [], activeDrawingTool, currentPath, toolFilter, isMobilePanelOpen, isFilterPanelOpen, leftPanelMode, currentDetailedView, isMultiSelectMode, isDxMode };
+  const actions = { setIsLeftHanded, setThumbOffset, handleToolClick, setLeg: setLegAndReset, generateAIReport, isGeneratingReport, setToolPage, setGlobalExamStates, setActiveElement, setHoveredElement, setToastMessage, setActiveTab, setWorkOrder, setProtocolExclusions, setIsHistoryModalOpen, toggleToolVisibility, setViewSegment, setMobileSubView, setIsRightSidebarOpen, setShowLegend, setIsDragging, setActiveDrawingTool, setCurrentPath, setFreehandDrawings, toggleTransfacialZone, setToolFilter, setIsMobilePanelOpen, setIsFilterPanelOpen, setLeftPanelMode, setCurrentDetailedView, setIsMultiSelectMode, setIsDxMode };
 
   return (
     <div className={`flex h-full w-full font-sans overflow-hidden selection:bg-yellow-500/30 touch-none overscroll-none relative ${layoutFlexDir}`} style={{ backgroundColor: THEME.bgApp, color: THEME.textMain }}>
       <Toast message={toastMessage} onClose={() => setToastMessage(null)} />
+      
+      {/* Overlay removido a petición del usuario para permitir interacción con el mapa */}
+      
+      {/* 1. BOTONERA DE HALLAZGOS (Panel Lateral con Herramientas Clínicas) */}
       <SidebarLeft state={state} actions={actions} />
-      <MapCanvas state={state} actions={actions} />
+      
+      <div className={`flex-1 h-full relative z-10 flex flex-col transition-all duration-300 ${state.isMobilePanelOpen ? (isLeftHanded ? 'max-md:-translate-x-[100px]' : 'max-md:translate-x-[100px]') : 'max-md:translate-x-0'}`}>
+          <MapCanvas state={state} actions={actions} />
+      </div>
+      
       <SidebarRight state={state} actions={actions} />
+      
+      {/* La Botonera de Vistas antigua fue eliminada; ahora está integrada en el SidebarLeft mediante transmutación */}
+
+
+      
+      {/* MENÚ CAPSULA (Flotante Inferior) */}
+      <div className="fixed bottom-4 left-1/2 -translate-x-1/2 flex items-center gap-1.5 p-1.5 rounded-full backdrop-blur-md bg-black/60 border border-white/10 shadow-[0_8px_30px_rgba(0,0,0,0.6)] z-[150] pointer-events-auto overflow-x-auto max-w-[95vw]">
+          {/* Botón SSR */}
+          <button onClick={() => { if(state.toolFilter === 'ssr' && state.leftPanelMode === 'tools') actions.setLeftPanelMode('views'); else { actions.setLeftPanelMode('tools'); setToolFilter('ssr'); setCategoryPage(0); } }} className={`flex flex-col items-center justify-center w-12 h-12 md:w-14 md:h-14 rounded-full transition-all ${state.toolFilter === 'ssr' && state.leftPanelMode === 'tools' ? 'bg-yellow-500/20 text-yellow-400 border border-yellow-500/50' : 'hover:bg-white/10 text-gray-400 hover:text-white'}`} title="Top 10 Síntomas y Signos Relevantes">
+              <Activity className="w-5 h-5 mb-0.5" />
+              <span className="text-[8px] md:text-[9px] font-bold uppercase">SSR</span>
+          </button>
+          
+          {/* Botón Síntomas */}
+          <button onClick={() => { if(state.toolFilter === 'sintoma' && state.leftPanelMode === 'tools') actions.setLeftPanelMode('views'); else { actions.setLeftPanelMode('tools'); setToolFilter('sintoma'); setCategoryPage(0); } }} className={`flex flex-col items-center justify-center w-12 h-12 md:w-14 md:h-14 rounded-full transition-all ${state.toolFilter === 'sintoma' && state.leftPanelMode === 'tools' ? 'bg-blue-500/20 text-blue-400 border border-blue-500/50' : 'hover:bg-white/10 text-gray-400 hover:text-white'}`} title="Todos los Síntomas">
+              <Radio className="w-5 h-5 mb-0.5" />
+              <span className="text-[8px] md:text-[9px] font-bold uppercase">Síntomas</span>
+          </button>
+
+          <div className="w-[1px] h-8 bg-white/20 mx-1"></div>
+
+          {/* Botón Vasculares */}
+          <button onClick={() => { if(state.toolFilter === 'vascular' && state.leftPanelMode === 'tools') actions.setLeftPanelMode('views'); else { actions.setLeftPanelMode('tools'); setToolFilter('vascular'); setCategoryPage(0); } }} className={`flex flex-col items-center justify-center w-12 h-12 md:w-14 md:h-14 rounded-full transition-all ${state.toolFilter === 'vascular' && state.leftPanelMode === 'tools' ? 'bg-red-500/20 text-red-400 border border-red-500/50' : 'hover:bg-white/10 text-gray-400 hover:text-white'}`} title="Signos Vasculares">
+              <Droplet className="w-5 h-5 mb-0.5" />
+              <span className="text-[8px] md:text-[9px] font-bold uppercase">Vascular</span>
+          </button>
+
+          {/* Botón Dermatológicos */}
+          <button onClick={() => { if(state.toolFilter === 'dermatologico' && state.leftPanelMode === 'tools') actions.setLeftPanelMode('views'); else { actions.setLeftPanelMode('tools'); setToolFilter('dermatologico'); setCategoryPage(0); } }} className={`flex flex-col items-center justify-center w-12 h-12 md:w-14 md:h-14 rounded-full transition-all ${state.toolFilter === 'dermatologico' && state.leftPanelMode === 'tools' ? 'bg-green-500/20 text-green-400 border border-green-500/50' : 'hover:bg-white/10 text-gray-400 hover:text-white'}`} title="Signos Dermatológicos">
+              <Layers className="w-5 h-5 mb-0.5" />
+              <span className="text-[8px] md:text-[9px] font-bold uppercase">Piel</span>
+          </button>
+
+          {/* Botón Otros */}
+          <button onClick={() => { if(state.toolFilter === 'otros' && state.leftPanelMode === 'tools') actions.setLeftPanelMode('views'); else { actions.setLeftPanelMode('tools'); setToolFilter('otros'); setCategoryPage(0); } }} className={`flex flex-col items-center justify-center w-12 h-12 md:w-14 md:h-14 rounded-full transition-all ${state.toolFilter === 'otros' && state.leftPanelMode === 'tools' ? 'bg-purple-500/20 text-purple-400 border border-purple-500/50' : 'hover:bg-white/10 text-gray-400 hover:text-white'}`} title="Otros Signos">
+              <Plus className="w-5 h-5 mb-0.5" />
+              <span className="text-[8px] md:text-[9px] font-bold uppercase">Otros</span>
+          </button>
+
+          <div className="w-[1px] h-8 bg-white/20 mx-1"></div>
+
+          {/* Botón Cámara */}
+          <button onClick={() => fileInputRef.current && fileInputRef.current.click()} className="flex flex-col items-center justify-center w-12 h-12 md:w-14 md:h-14 rounded-full transition-all hover:bg-white/10 text-gray-400 hover:text-cyan-400" title="Cámara">
+              <Camera className="w-5 h-5 mb-0.5" />
+              <span className="text-[8px] md:text-[9px] font-bold uppercase">Cámara</span>
+          </button>
+
+          {/* Botón Leyenda */}
+          <button onClick={() => actions.setShowLegend(!state.showLegend)} className={`flex flex-col items-center justify-center w-12 h-12 md:w-14 md:h-14 rounded-full transition-all ${state.showLegend ? 'bg-white/20 text-white border border-white/30' : 'hover:bg-white/10 text-gray-400 hover:text-white'}`} title="Leyenda">
+              <Info className="w-5 h-5 mb-0.5" />
+              <span className="text-[8px] md:text-[9px] font-bold uppercase">Leyenda</span>
+          </button>
+
+          {/* Botón Panel Derecho */}
+          <button onClick={() => actions.setIsRightSidebarOpen(!state.isRightSidebarOpen)} className={`flex flex-col items-center justify-center w-12 h-12 md:w-14 md:h-14 rounded-full transition-all ${state.isRightSidebarOpen ? 'bg-yellow-500/20 text-yellow-400 border border-yellow-500/50' : 'hover:bg-white/10 text-gray-400 hover:text-white'}`} title="Panel Clínico">
+              <ClipboardList className="w-5 h-5 mb-0.5" />
+              <span className="text-[8px] md:text-[9px] font-bold uppercase">Clínico</span>
+          </button>
+      </div>
       
       <HistoricalStudiesModal 
           isOpen={isHistoryModalOpen} 
