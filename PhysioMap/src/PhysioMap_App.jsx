@@ -505,7 +505,7 @@ const MASTER_TOOLS = [
   { id: 'rubor', name: 'Eritema', icon: IconRubor, hex: THEME.red, category: 'piel', protocols: ['CEAP', 'WIFI'], system: 'venoso', type: 'signo' },
   { id: 'pallor', name: 'Palidez', icon: IconPallor, hex: THEME.textMain, category: 'lesion', protocols: ['CEAP', 'WIFI'], system: 'arterial', type: 'signo' },
   { id: 'cold', name: 'Frialdad', icon: Snowflake, hex: THEME.blue, category: 'lesion', protocols: ['WIFI'], system: 'arterial', type: 'signo' },
-  { id: 'hot', name: 'Calor', icon: Flame, hex: THEME.orange, category: 'piel', protocols: ['WIFI'], system: 'venoso', type: 'signo' },
+  { id: 'hot', name: 'Calor', icon: Flame, hex: THEME.orange, category: 'piel', protocols: ['WIFI'], system: 'venoso', type: 'sintoma' },
   { id: 'telangiectasia', name: 'Telangiectasias', icon: IconSpiderVeins, hex: THEME.purple, category: 'piel', protocols: ['CEAP'], system: 'venoso', type: 'signo' },
   { id: 'varices', name: 'Várices', icon: IconVarices, hex: '#FF1A1A', category: 'piel', protocols: ['CEAP'], system: 'venoso', type: 'signo' }, 
   { id: 'lymphedema', name: 'Linfedema', icon: Waves, hex: THEME.green, category: 'piel', protocols: ['CLAVE', 'CEAP'], system: 'linfatico', type: 'signo' },
@@ -573,10 +573,10 @@ const TOOLS_MAP = MASTER_TOOLS.reduce((acc, t) => ({ ...acc, [t.id]: t }), {});
 const ZONAL_TOOLS = ['edema', 'cyanosis', 'rubor', 'pallor', 'cold', 'hot', 'lymphedema', 'heaviness', 'cramps', 'itching', 'burning'];
 
 const DEFAULT_TOOL_GRIDS = {
-  DEFAULT: [ 'pulse_normal', 'pulse_dim', 'pulse_absent', 'bruit', 'edema', 'cyanosis', 'rubor', 'cold', 'hot', 'telangiectasia', 'varices', 'lymphedema', 'hair_loss', 'thick_nails', 'ulcer_venous', 'ulcer_arterial', 'ulcer_neuro', 'necrosis', 'infection', 'amputation', 'paresthesia', 'weakness', 'active_bleeding' ]
+  DEFAULT: [ 'pulse_normal', 'pulse_dim', 'pulse_absent', 'bruit', 'edema', 'cyanosis', 'rubor', 'cold', 'hot', 'telangiectasia', 'varices', 'lymphedema', 'hair_loss', 'thick_nails', 'ulcer_venous', 'ulcer_arterial', 'ulcer_neuro', 'necrosis', 'infection', 'amputation', 'paresthesia', 'weakness', 'active_bleeding', 'cellulitis' ]
 };
 
-export const SSR_TOOLS = ['pulse_absent', 'pulse_dim', 'ulcer_venous', 'ulcer_arterial', 'necrosis', 'edema', 'claudication', 'rest_pain', 'varices', 'cyanosis'];
+export const SSR_TOOLS = ['pulse_absent', 'pulse_dim', 'ulcer_venous', 'ulcer_arterial', 'necrosis', 'edema', 'claudication', 'rest_pain', 'varices', 'cyanosis', 'cellulitis'];
 
 // ==========================================
 // MATRIZ DE DATOS Y PUNTOS CLÍNICOS (NUEVO MODELO HÍBRIDO)
