@@ -720,7 +720,7 @@ const SidebarLeft = ({ state, actions }) => {
       // Ocultar herramientas de grado de pulso de la botonera (se manejan en nodos externos)
       if (['pulse_normal', 'pulse_dim', 'pulse_absent'].includes(toolId)) return false;
       
-      const ULCERA_TOOLS = ['ulcer_venous', 'ulcer_arterial', 'ulcer_neuro', 'necrosis', 'infection', 'amputation'];
+      const ULCERA_TOOLS = ['ulcer_venous', 'ulcer_arterial', 'ulcer_neuro', 'necrosis', 'infection', 'amputation', 'healed_ulcer'];
       
       // Filtros semánticos de la aplicación
       if (state.toolFilter === 'ssr') {
@@ -1459,11 +1459,11 @@ const MapCanvas = ({ state, actions }) => {
 
       {/* Header Left: Logo */}
       <div className="absolute top-4 left-4 z-50 flex flex-col pointer-events-none">
-          <h1 className="text-[18px] md:text-[22px] font-medium leading-none tracking-[0.05em] text-white pointer-events-auto flex items-center gap-2 drop-shadow-md">
+          <h1 className="text-[18px] md:text-[22px] font-light uppercase tracking-[0.3em] text-white pointer-events-auto flex items-center gap-2 drop-shadow-md">
               <ActivitySquare className="w-5 h-5 md:w-6 md:h-6 text-yellow-500" />
-              PhysioMap <span className="font-light text-yellow-500 tracking-normal">Pro</span>
+              PHYSIOMAP <span className="font-medium text-yellow-500 tracking-[0.1em] ml-1">PRO</span>
           </h1>
-          <span className="text-[8px] md:text-[9px] uppercase tracking-[0.2em] font-bold text-yellow-500 ml-7 md:ml-8 drop-shadow-md">Topografía Anatómica</span>
+          <span className="text-[8px] md:text-[9px] uppercase tracking-[0.2em] font-bold text-yellow-500 ml-8 md:ml-9 drop-shadow-md">Topografía Anatómica</span>
       </div>
 
       {/* Header Right: Legend Modal & Button */}
