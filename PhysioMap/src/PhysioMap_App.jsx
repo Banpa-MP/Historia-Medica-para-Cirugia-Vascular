@@ -1459,18 +1459,17 @@ const MapCanvas = ({ state, actions }) => {
 
       {/* Header Left: Logo */}
       <div className="absolute top-4 left-4 z-50 flex flex-col pointer-events-none">
-          <h1 className="text-[18px] md:text-[22px] font-black leading-none tracking-tight text-white pointer-events-auto flex items-center gap-2 drop-shadow-md">
+          <h1 className="text-[18px] md:text-[22px] font-medium leading-none tracking-[0.05em] text-white pointer-events-auto flex items-center gap-2 drop-shadow-md">
               <ActivitySquare className="w-5 h-5 md:w-6 md:h-6 text-yellow-500" />
-              PhysioMap <span className="font-light text-yellow-500">Pro</span>
+              PhysioMap <span className="font-light text-yellow-500 tracking-normal">Pro</span>
           </h1>
           <span className="text-[8px] md:text-[9px] uppercase tracking-[0.2em] font-bold text-yellow-500 ml-7 md:ml-8 drop-shadow-md">Topografía Anatómica</span>
       </div>
 
       {/* Header Right: Legend Modal & Button */}
       <div className="absolute right-4 top-4 z-50 flex flex-col items-end gap-2">
-          <button onClick={() => setShowLegend(!showLegend)} className={`flex items-center gap-2 px-3 py-1.5 md:px-4 md:py-2 rounded-full backdrop-blur-md transition-all border ${showLegend ? 'bg-white/10 text-white border-white/20 shadow-[0_0_15px_rgba(255,255,255,0.1)]' : 'bg-black/40 text-gray-300 border-white/5 hover:bg-black/60 hover:text-white'}`}>
-              <Info size={16} className={showLegend ? 'text-yellow-400' : ''} />
-              <span className="text-[10px] md:text-[11px] font-bold uppercase tracking-wider">Leyenda</span>
+          <button onClick={() => setShowLegend(!showLegend)} className={`flex items-center justify-center w-10 h-10 md:w-12 md:h-12 rounded-full backdrop-blur-md transition-all border ${showLegend ? 'bg-white/10 text-yellow-400 border-white/20 shadow-[0_0_15px_rgba(255,255,255,0.1)]' : 'bg-black/40 text-gray-300 border-white/5 hover:bg-black/60 hover:text-white'}`}>
+              <Settings2 size={20} />
           </button>
 
           {showLegend && (
@@ -1528,21 +1527,6 @@ const MapCanvas = ({ state, actions }) => {
              )}
         </div>
       <div className="absolute inset-0 pointer-events-none z-0 overflow-hidden flex w-full">
-        {isTouchOrMobile ? (
-            <>
-                <div className="absolute top-[83px] left-[15px] font-black uppercase tracking-[7.6px] select-none transition-all duration-700 ease-out" style={{ writingMode: 'vertical-rl', fontSize: '64px', color: THEME.yellow, opacity: leg === 'DERECHA' ? 0.08 : 0, transform: leg === 'DERECHA' ? 'rotate(180deg) translateY(0)' : 'rotate(180deg) translateY(20px)' }}>DERECHA</div>
-                <div className="absolute top-[83px] left-[15px] font-black uppercase tracking-normal select-none transition-all duration-700 ease-out" style={{ writingMode: 'vertical-rl', fontSize: '64px', color: THEME.yellow, opacity: leg === 'IZQUIERDA' ? 0.08 : 0, transform: leg === 'IZQUIERDA' ? 'rotate(180deg) translateY(0)' : 'rotate(180deg) translateY(20px)' }}>IZQUIERDA</div>
-            </>
-        ) : (
-            <>
-                <div className="w-1/2 relative h-full flex items-start pt-[83px] pl-[15px]">
-                    <div className="font-black uppercase tracking-[7.6px] select-none transition-all duration-700 ease-out" style={{ writingMode: 'vertical-rl', fontSize: '64px', color: THEME.yellow, opacity: 0.08, transform: 'rotate(180deg) translateY(0)' }}>DERECHA</div>
-                </div>
-                <div className="w-1/2 relative h-full flex items-start pt-[83px] pl-[15px]">
-                    <div className="font-black uppercase tracking-normal select-none transition-all duration-700 ease-out" style={{ writingMode: 'vertical-rl', fontSize: '64px', color: THEME.yellow, opacity: 0.08, transform: 'rotate(180deg) translateY(0)' }}>IZQUIERDA</div>
-                </div>
-            </>
-        )}
       </div>
 
       {(() => {
