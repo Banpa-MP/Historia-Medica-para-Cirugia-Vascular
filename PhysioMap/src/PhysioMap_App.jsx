@@ -1459,9 +1459,9 @@ const MapCanvas = ({ state, actions }) => {
 
       {/* Header Left: Logo */}
       <div className="absolute top-4 left-4 z-50 flex flex-col pointer-events-none">
-          <h1 className="text-[18px] md:text-[22px] font-black leading-none tracking-tight text-white pointer-events-auto flex items-center gap-2 drop-shadow-md">
+          <h1 className="text-[18px] md:text-[22px] font-light leading-none tracking-wide text-white pointer-events-auto flex items-center gap-2 drop-shadow-md">
               <ActivitySquare className="w-5 h-5 md:w-6 md:h-6 text-yellow-500" />
-              PhysioMap <span className="font-light text-yellow-500">Pro</span>
+              PhysioMap <span className="font-extralight text-yellow-500">Pro</span>
           </h1>
           <span className="text-[8px] md:text-[9px] uppercase tracking-[0.2em] font-bold text-yellow-500 ml-7 md:ml-8 drop-shadow-md">SIGNOS Y SÍNTOMAS</span>
       </div>

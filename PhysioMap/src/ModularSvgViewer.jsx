@@ -1469,9 +1469,6 @@ export const ModularSvgViewer = (props) => {
                         </div>
                     ) : (
                         <div className="flex flex-col items-center justify-center w-full h-full">
-                            <div className="absolute top-4 bg-white/10 border border-white/20 text-gray-300 font-bold px-4 py-1 rounded-full text-xs uppercase tracking-widest backdrop-blur z-10">
-                                Resumen {props.state.leg}
-                            </div>
                             <div className="w-full h-full flex items-center justify-center pointer-events-none p-4 mt-8">
                                 <ModularSvgViewerCore 
                                     {...props} 
