@@ -789,7 +789,6 @@ const SidebarLeft = ({ state, actions }) => {
       }
 
       const colorRender = tool.hex;
-      let btnStyle = { backgroundColor: isActive ? THEME.bgHover : THEME.bgSurface, borderColor: isActive ? colorRender : THEME.border };
       
       let isToolDisabled = !activeElement || !isExamStarted;
       if (!isToolDisabled) {
@@ -823,11 +822,11 @@ const SidebarLeft = ({ state, actions }) => {
               }} 
               onPointerDown={() => setPressedTool(toolId)} onPointerUp={() => setPressedTool(null)} onPointerLeave={() => setPressedTool(null)}
               onContextMenu={(e) => e.preventDefault()}
-              className={`flex flex-col items-center justify-center h-[55px] md:h-[60px] w-full rounded-xl border transition-all touch-none ${isToolDisabled ? 'opacity-30 grayscale cursor-not-allowed' : 'active:scale-95 shadow-[0_4px_10px_rgba(0,0,0,0.3)] hover:bg-white/5 cursor-pointer'}`} 
-              style={btnStyle} disabled={isToolDisabled}
+              className={`flex flex-col items-center justify-center w-14 h-14 md:w-16 md:h-16 rounded-full transition-all touch-none ${isToolDisabled ? 'opacity-30 grayscale cursor-not-allowed' : 'active:scale-90 hover:scale-110 cursor-pointer'}`} 
+              style={{ filter: isActive ? `drop-shadow(0px 0px 10px ${colorRender})` : 'drop-shadow(0px 4px 6px rgba(0,0,0,0.5))' }} disabled={isToolDisabled}
           >
-              <ToolIcon className="w-6 h-6 md:w-7 md:h-7 pointer-events-none transition-opacity" style={{ color: isActive ? colorRender : THEME.textMuted, opacity: (!isActive) ? 0.5 : 1 }} />
-              <span className="text-[7px] md:text-[8px] uppercase tracking-widest font-bold mt-1 text-center px-0.5 leading-none" style={{ color: isActive ? THEME.textMain : THEME.textMuted }}>{tool.name}</span>
+              <ToolIcon className="w-8 h-8 md:w-10 md:h-10 pointer-events-none transition-opacity" style={{ color: isActive ? colorRender : THEME.textMuted, opacity: (!isActive) ? 0.8 : 1 }} />
+              <span className="text-[7px] md:text-[8px] uppercase tracking-widest font-bold mt-1 text-center px-0.5 leading-tight drop-shadow-md" style={{ color: isActive ? THEME.textMain : THEME.textMuted }}>{tool.name}</span>
           </button>
       );
   };
@@ -1162,15 +1161,15 @@ const SidebarLeft = ({ state, actions }) => {
     {state.leftPanelMode === 'tools' && (
         <>
             {/* Lado Izquierdo */}
-            <div className="fixed left-2 md:left-4 top-1/2 -translate-y-1/2 flex flex-col gap-2 z-[140] pointer-events-none">
-                <div className="flex flex-col gap-2 pointer-events-auto max-h-[70vh] overflow-y-auto w-[65px] md:w-[75px] hide-scrollbar rounded-xl">
+            <div className="fixed left-2 md:left-6 top-1/2 -translate-y-1/2 flex flex-col gap-4 z-[140] pointer-events-none">
+                <div className="flex flex-col gap-4 pointer-events-auto">
                     {leftTools.map(toolId => renderToolButton(toolId))}
                 </div>
             </div>
 
             {/* Lado Derecho */}
-            <div className="fixed right-2 md:right-4 top-1/2 -translate-y-1/2 flex flex-col gap-2 z-[140] pointer-events-none">
-                <div className="flex flex-col gap-2 pointer-events-auto max-h-[70vh] overflow-y-auto w-[65px] md:w-[75px] hide-scrollbar rounded-xl">
+            <div className="fixed right-2 md:right-6 top-1/2 -translate-y-1/2 flex flex-col gap-4 z-[140] pointer-events-none">
+                <div className="flex flex-col gap-4 pointer-events-auto">
                     {rightTools.map(toolId => renderToolButton(toolId))}
                 </div>
             </div>
@@ -2990,58 +2989,58 @@ const HistoricalStudiesModal = ({ isOpen, onClose, onLoadStudy }) => {
 
 
       
-      {/* MENÚ CAPSULA (Flotante Inferior) */}
-      <div className="fixed bottom-4 left-1/2 -translate-x-1/2 flex items-center gap-1.5 p-1.5 rounded-full backdrop-blur-md bg-black/60 border border-white/10 shadow-[0_8px_30px_rgba(0,0,0,0.6)] z-[150] pointer-events-auto overflow-x-auto max-w-[95vw]">
+      {/* MENÚ CAPSULA PREMIUM (Flotante Inferior) */}
+      <div className="fixed bottom-6 left-1/2 -translate-x-1/2 flex items-center gap-2 p-2 rounded-[2rem] backdrop-blur-3xl bg-[#111111]/70 border border-white/5 shadow-[0_20px_50px_rgba(0,0,0,0.9)] z-[150] pointer-events-auto">
           {/* Botón SSR */}
-          <button onClick={() => { if(state.toolFilter === 'ssr' && state.leftPanelMode === 'tools') actions.setLeftPanelMode('views'); else { actions.setLeftPanelMode('tools'); setToolFilter('ssr'); setCategoryPage(0); } }} className={`flex flex-col items-center justify-center w-12 h-12 md:w-14 md:h-14 rounded-full transition-all ${state.toolFilter === 'ssr' && state.leftPanelMode === 'tools' ? 'bg-yellow-500/20 text-yellow-400 border border-yellow-500/50' : 'hover:bg-white/10 text-gray-400 hover:text-white'}`} title="Top 10 Síntomas y Signos Relevantes">
-              <Activity className="w-5 h-5 mb-0.5" />
-              <span className="text-[8px] md:text-[9px] font-bold uppercase">SSR</span>
+          <button onClick={() => { if(state.toolFilter === 'ssr' && state.leftPanelMode === 'tools') actions.setLeftPanelMode('views'); else { actions.setLeftPanelMode('tools'); setToolFilter('ssr'); } }} className={`flex flex-col items-center justify-center w-12 h-12 md:w-14 md:h-14 rounded-full transition-all duration-300 ${state.toolFilter === 'ssr' && state.leftPanelMode === 'tools' ? 'bg-white/10 text-yellow-400 scale-110 shadow-[inset_0_1px_4px_rgba(255,255,255,0.2),0_4px_12px_rgba(234,179,8,0.2)]' : 'text-gray-400 hover:text-white hover:bg-white/5'}`} title="Top 10 Síntomas y Signos Relevantes">
+              <Activity className="w-5 h-5 mb-0.5" style={{ filter: state.toolFilter === 'ssr' && state.leftPanelMode === 'tools' ? 'drop-shadow(0 0 8px rgba(234,179,8,0.8))' : 'none' }} />
+              <span className="text-[8px] md:text-[9px] font-bold uppercase tracking-wider">SSR</span>
           </button>
           
           {/* Botón Síntomas */}
-          <button onClick={() => { if(state.toolFilter === 'sintoma' && state.leftPanelMode === 'tools') actions.setLeftPanelMode('views'); else { actions.setLeftPanelMode('tools'); setToolFilter('sintoma'); setCategoryPage(0); } }} className={`flex flex-col items-center justify-center w-12 h-12 md:w-14 md:h-14 rounded-full transition-all ${state.toolFilter === 'sintoma' && state.leftPanelMode === 'tools' ? 'bg-blue-500/20 text-blue-400 border border-blue-500/50' : 'hover:bg-white/10 text-gray-400 hover:text-white'}`} title="Todos los Síntomas">
-              <Radio className="w-5 h-5 mb-0.5" />
-              <span className="text-[8px] md:text-[9px] font-bold uppercase">Síntomas</span>
+          <button onClick={() => { if(state.toolFilter === 'sintoma' && state.leftPanelMode === 'tools') actions.setLeftPanelMode('views'); else { actions.setLeftPanelMode('tools'); setToolFilter('sintoma'); } }} className={`flex flex-col items-center justify-center w-12 h-12 md:w-14 md:h-14 rounded-full transition-all duration-300 ${state.toolFilter === 'sintoma' && state.leftPanelMode === 'tools' ? 'bg-white/10 text-blue-400 scale-110 shadow-[inset_0_1px_4px_rgba(255,255,255,0.2),0_4px_12px_rgba(59,130,246,0.2)]' : 'text-gray-400 hover:text-white hover:bg-white/5'}`} title="Todos los Síntomas">
+              <Radio className="w-5 h-5 mb-0.5" style={{ filter: state.toolFilter === 'sintoma' && state.leftPanelMode === 'tools' ? 'drop-shadow(0 0 8px rgba(59,130,246,0.8))' : 'none' }} />
+              <span className="text-[8px] md:text-[9px] font-bold uppercase tracking-wider">Síntomas</span>
           </button>
 
-          <div className="w-[1px] h-8 bg-white/20 mx-1"></div>
+          <div className="w-[1px] h-8 bg-white/10 mx-1"></div>
 
           {/* Botón Vasculares */}
-          <button onClick={() => { if(state.toolFilter === 'vascular' && state.leftPanelMode === 'tools') actions.setLeftPanelMode('views'); else { actions.setLeftPanelMode('tools'); setToolFilter('vascular'); setCategoryPage(0); } }} className={`flex flex-col items-center justify-center w-12 h-12 md:w-14 md:h-14 rounded-full transition-all ${state.toolFilter === 'vascular' && state.leftPanelMode === 'tools' ? 'bg-red-500/20 text-red-400 border border-red-500/50' : 'hover:bg-white/10 text-gray-400 hover:text-white'}`} title="Signos Vasculares">
-              <Droplet className="w-5 h-5 mb-0.5" />
-              <span className="text-[8px] md:text-[9px] font-bold uppercase">Vascular</span>
+          <button onClick={() => { if(state.toolFilter === 'vascular' && state.leftPanelMode === 'tools') actions.setLeftPanelMode('views'); else { actions.setLeftPanelMode('tools'); setToolFilter('vascular'); } }} className={`flex flex-col items-center justify-center w-12 h-12 md:w-14 md:h-14 rounded-full transition-all duration-300 ${state.toolFilter === 'vascular' && state.leftPanelMode === 'tools' ? 'bg-white/10 text-red-400 scale-110 shadow-[inset_0_1px_4px_rgba(255,255,255,0.2),0_4px_12px_rgba(239,68,68,0.2)]' : 'text-gray-400 hover:text-white hover:bg-white/5'}`} title="Signos Vasculares">
+              <Droplet className="w-5 h-5 mb-0.5" style={{ filter: state.toolFilter === 'vascular' && state.leftPanelMode === 'tools' ? 'drop-shadow(0 0 8px rgba(239,68,68,0.8))' : 'none' }} />
+              <span className="text-[8px] md:text-[9px] font-bold uppercase tracking-wider">Vascular</span>
           </button>
 
           {/* Botón Dermatológicos */}
-          <button onClick={() => { if(state.toolFilter === 'dermatologico' && state.leftPanelMode === 'tools') actions.setLeftPanelMode('views'); else { actions.setLeftPanelMode('tools'); setToolFilter('dermatologico'); setCategoryPage(0); } }} className={`flex flex-col items-center justify-center w-12 h-12 md:w-14 md:h-14 rounded-full transition-all ${state.toolFilter === 'dermatologico' && state.leftPanelMode === 'tools' ? 'bg-green-500/20 text-green-400 border border-green-500/50' : 'hover:bg-white/10 text-gray-400 hover:text-white'}`} title="Signos Dermatológicos">
-              <Layers className="w-5 h-5 mb-0.5" />
-              <span className="text-[8px] md:text-[9px] font-bold uppercase">Piel</span>
+          <button onClick={() => { if(state.toolFilter === 'dermatologico' && state.leftPanelMode === 'tools') actions.setLeftPanelMode('views'); else { actions.setLeftPanelMode('tools'); setToolFilter('dermatologico'); } }} className={`flex flex-col items-center justify-center w-12 h-12 md:w-14 md:h-14 rounded-full transition-all duration-300 ${state.toolFilter === 'dermatologico' && state.leftPanelMode === 'tools' ? 'bg-white/10 text-green-400 scale-110 shadow-[inset_0_1px_4px_rgba(255,255,255,0.2),0_4px_12px_rgba(34,197,94,0.2)]' : 'text-gray-400 hover:text-white hover:bg-white/5'}`} title="Signos Dermatológicos">
+              <Layers className="w-5 h-5 mb-0.5" style={{ filter: state.toolFilter === 'dermatologico' && state.leftPanelMode === 'tools' ? 'drop-shadow(0 0 8px rgba(34,197,94,0.8))' : 'none' }} />
+              <span className="text-[8px] md:text-[9px] font-bold uppercase tracking-wider">Piel</span>
           </button>
 
           {/* Botón Otros */}
-          <button onClick={() => { if(state.toolFilter === 'otros' && state.leftPanelMode === 'tools') actions.setLeftPanelMode('views'); else { actions.setLeftPanelMode('tools'); setToolFilter('otros'); setCategoryPage(0); } }} className={`flex flex-col items-center justify-center w-12 h-12 md:w-14 md:h-14 rounded-full transition-all ${state.toolFilter === 'otros' && state.leftPanelMode === 'tools' ? 'bg-purple-500/20 text-purple-400 border border-purple-500/50' : 'hover:bg-white/10 text-gray-400 hover:text-white'}`} title="Otros Signos">
-              <Plus className="w-5 h-5 mb-0.5" />
-              <span className="text-[8px] md:text-[9px] font-bold uppercase">Otros</span>
+          <button onClick={() => { if(state.toolFilter === 'otros' && state.leftPanelMode === 'tools') actions.setLeftPanelMode('views'); else { actions.setLeftPanelMode('tools'); setToolFilter('otros'); } }} className={`flex flex-col items-center justify-center w-12 h-12 md:w-14 md:h-14 rounded-full transition-all duration-300 ${state.toolFilter === 'otros' && state.leftPanelMode === 'tools' ? 'bg-white/10 text-purple-400 scale-110 shadow-[inset_0_1px_4px_rgba(255,255,255,0.2),0_4px_12px_rgba(168,85,247,0.2)]' : 'text-gray-400 hover:text-white hover:bg-white/5'}`} title="Otros Signos">
+              <Plus className="w-5 h-5 mb-0.5" style={{ filter: state.toolFilter === 'otros' && state.leftPanelMode === 'tools' ? 'drop-shadow(0 0 8px rgba(168,85,247,0.8))' : 'none' }} />
+              <span className="text-[8px] md:text-[9px] font-bold uppercase tracking-wider">Otros</span>
           </button>
 
-          <div className="w-[1px] h-8 bg-white/20 mx-1"></div>
+          <div className="w-[1px] h-8 bg-white/10 mx-1"></div>
 
           {/* Botón Cámara */}
-          <button onClick={() => fileInputRef.current && fileInputRef.current.click()} className="flex flex-col items-center justify-center w-12 h-12 md:w-14 md:h-14 rounded-full transition-all hover:bg-white/10 text-gray-400 hover:text-cyan-400" title="Cámara">
+          <button onClick={() => fileInputRef.current && fileInputRef.current.click()} className="flex flex-col items-center justify-center w-12 h-12 md:w-14 md:h-14 rounded-full transition-all hover:bg-white/5 hover:scale-110 text-gray-400 hover:text-cyan-400" title="Cámara">
               <Camera className="w-5 h-5 mb-0.5" />
-              <span className="text-[8px] md:text-[9px] font-bold uppercase">Cámara</span>
+              <span className="text-[8px] md:text-[9px] font-bold uppercase tracking-wider">Cámara</span>
           </button>
 
           {/* Botón Leyenda */}
-          <button onClick={() => actions.setShowLegend(!state.showLegend)} className={`flex flex-col items-center justify-center w-12 h-12 md:w-14 md:h-14 rounded-full transition-all ${state.showLegend ? 'bg-white/20 text-white border border-white/30' : 'hover:bg-white/10 text-gray-400 hover:text-white'}`} title="Leyenda">
-              <Info className="w-5 h-5 mb-0.5" />
-              <span className="text-[8px] md:text-[9px] font-bold uppercase">Leyenda</span>
+          <button onClick={() => actions.setShowLegend(!state.showLegend)} className={`flex flex-col items-center justify-center w-12 h-12 md:w-14 md:h-14 rounded-full transition-all duration-300 ${state.showLegend ? 'bg-white/10 text-white scale-110 shadow-[inset_0_1px_4px_rgba(255,255,255,0.2),0_4px_12px_rgba(255,255,255,0.2)]' : 'text-gray-400 hover:text-white hover:bg-white/5'}`} title="Leyenda">
+              <Info className="w-5 h-5 mb-0.5" style={{ filter: state.showLegend ? 'drop-shadow(0 0 8px rgba(255,255,255,0.8))' : 'none' }} />
+              <span className="text-[8px] md:text-[9px] font-bold uppercase tracking-wider">Leyenda</span>
           </button>
 
           {/* Botón Panel Derecho */}
-          <button onClick={() => actions.setIsRightSidebarOpen(!state.isRightSidebarOpen)} className={`flex flex-col items-center justify-center w-12 h-12 md:w-14 md:h-14 rounded-full transition-all ${state.isRightSidebarOpen ? 'bg-yellow-500/20 text-yellow-400 border border-yellow-500/50' : 'hover:bg-white/10 text-gray-400 hover:text-white'}`} title="Panel Clínico">
-              <ClipboardList className="w-5 h-5 mb-0.5" />
-              <span className="text-[8px] md:text-[9px] font-bold uppercase">Clínico</span>
+          <button onClick={() => actions.setIsRightSidebarOpen(!state.isRightSidebarOpen)} className={`flex flex-col items-center justify-center w-12 h-12 md:w-14 md:h-14 rounded-full transition-all duration-300 ${state.isRightSidebarOpen ? 'bg-white/10 text-yellow-400 scale-110 shadow-[inset_0_1px_4px_rgba(255,255,255,0.2),0_4px_12px_rgba(234,179,8,0.2)]' : 'text-gray-400 hover:text-white hover:bg-white/5'}`} title="Panel Clínico">
+              <ClipboardList className="w-5 h-5 mb-0.5" style={{ filter: state.isRightSidebarOpen ? 'drop-shadow(0 0 8px rgba(234,179,8,0.8))' : 'none' }} />
+              <span className="text-[8px] md:text-[9px] font-bold uppercase tracking-wider">Clínico</span>
           </button>
       </div>
 
