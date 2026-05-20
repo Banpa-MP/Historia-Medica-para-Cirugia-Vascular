@@ -481,7 +481,7 @@ export const MASTER_TOOLS = [
   { id: 'rubor', name: 'Eritema', icon: IconRubor, hex: THEME.red, category: 'piel', protocols: ['CEAP', 'WIFI'], system: 'venoso', type: 'signo' },
   { id: 'pallor', name: 'Palidez', icon: IconPallor, hex: THEME.textMain, category: 'lesion', protocols: ['CEAP', 'WIFI'], system: 'arterial', type: 'signo' },
   { id: 'cold', name: 'Frialdad', icon: Snowflake, hex: THEME.blue, category: 'lesion', protocols: ['WIFI'], system: 'arterial', type: 'signo' },
-  { id: 'hot', name: 'Calor', icon: Flame, hex: THEME.orange, category: 'piel', protocols: ['WIFI'], system: 'venoso', type: 'signo' },
+  { id: 'hot', name: 'Calor', icon: Flame, hex: THEME.orange, category: 'piel', protocols: ['WIFI'], system: 'venoso', type: 'sintoma' },
   { id: 'telangiectasia', name: 'Telangiectasias', icon: IconSpiderVeins, hex: THEME.purple, category: 'piel', protocols: ['CEAP'], system: 'venoso', type: 'signo' },
   { id: 'varices', name: 'Várices', icon: IconVarices, hex: '#FF1A1A', category: 'piel', protocols: ['CEAP'], system: 'venoso', type: 'signo' }, 
   { id: 'lymphedema', name: 'Linfedema', icon: Waves, hex: THEME.green, category: 'piel', protocols: ['CLAVE', 'CEAP'], system: 'linfatico', type: 'signo' },
