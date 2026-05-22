@@ -587,7 +587,8 @@ export const OTROS_TOOLS = [
 
 export const ULCERA_TOOLS = [
   'ulcer_venous', 'ulcer_arterial', 'ulcer_neuro', 'healed_ulcer', 'necrosis', 'amputation',
-  'infection', 'cellulitis', 'maceration', 'fissure', 'foul_smell', 'bone_exposure', 'crepitus'
+  'infection', 'cellulitis', 'maceration', 'fissure', 'foul_smell', 'bone_exposure', 'crepitus',
+  'deformity', 'callus'
 ];
 
 export const DEFAULT_TOOL_GRIDS = {

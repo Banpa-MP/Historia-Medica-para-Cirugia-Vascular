@@ -30,7 +30,7 @@ import { Activity, MousePointerClick, AlertTriangle, ChevronLeft, ChevronRight, 
 import {
   getFrappe, getForm, THEME, UI_CLASSES,
   IconSignos, IconPulseNormal, IconPulseDim, IconPulseAbsent, IconBruit, IconLeg, IconHandLeft, IconHandRight, IconFoot, IconLegFront, IconLegBack, IconLegsL, IconUlcerVenous, IconUlcerArterial, IconUlcerNeuro, IconNecrosis, IconEdema, IconCyanosis, IconRubor, IconPallor, IconHairLoss, IconAmputation, IconVarices, IconSpiderVeins, IconThickNails, IconOchre, IconLipodermato, IconHealedUlcer, IconCorona, IconStemmer, IconPapilloma, IconOrangeSkin, IconLymphorrhea, IconEczema, IconCapillaryRefill, IconBuerger, IconClaudication, IconVesicles, IconRestPain, IconHeaviness, IconCramps, IconItching, IconBurning, IconCircleCross, IconScalpel, IconDrawVarice, IconDrawTelangiectasia, IconDrawGeneric, IconBone, IconCrepitus, IconSensation,
-  MASTER_TOOLS, PROTOCOLS_DEF, TOOLS_MAP, ZONAL_TOOLS, SSR_TOOLS, OTROS_TOOLS, DEFAULT_TOOL_GRIDS, PUNTOS_ANATOMICOS, normalizeLabelText, PATHS_PC, PATHS_MOBILE
+  MASTER_TOOLS, PROTOCOLS_DEF, TOOLS_MAP, ZONAL_TOOLS, SSR_TOOLS, OTROS_TOOLS, DEFAULT_TOOL_GRIDS, PUNTOS_ANATOMICOS, normalizeLabelText, PATHS_PC, PATHS_MOBILE, ULCERA_TOOLS
 } from './constants/PhysioMapConstants';
 import { ModularSvgViewer } from './ModularSvgViewer';
 import MAPAS_MATRIX from './data/MapasMatrix.json';
@@ -114,7 +114,7 @@ const SidebarLeft = ({ state, actions }) => {
       // Ocultar herramientas de grado de pulso de la botonera (se manejan en nodos externos)
       if (['pulse_normal', 'pulse_dim', 'pulse_absent'].includes(toolId)) return false;
       
-      const ULCERA_TOOLS = ['ulcer_venous', 'ulcer_arterial', 'ulcer_neuro', 'necrosis', 'infection', 'amputation', 'healed_ulcer'];
+      const PULSOS_TOOLS = ['pulse_normal', 'pulse_dim', 'pulse_absent', 'bruit'];
       
       // Filtros semánticos de la aplicación
       if (state.toolFilter === 'ssr') {
@@ -192,7 +192,7 @@ const SidebarLeft = ({ state, actions }) => {
       
       let isToolDisabled = !activeElement || !isExamStarted;
       if (!isToolDisabled) {
-          const ULCERA_TOOLS = ['ulcer_venous', 'ulcer_arterial', 'ulcer_neuro', 'necrosis', 'infection', 'amputation'];
+          const PULSOS_TOOLS = ['pulse_normal', 'pulse_dim', 'pulse_absent', 'bruit'];
           const QUIRURGICO_TOOLS = ['ablacion', 'safenectomia', 'bypass', 'angioplastia'];
           
           if (state.toolFilter === 'sintoma') {
@@ -742,7 +742,7 @@ const MapCanvas = ({ state, actions }) => {
   }, [state.examStates, state.toolFilter]);
 
   const currentCategoryToolsFiltered = React.useMemo(() => {
-      const ULCERA_TOOLS = ['ulcer_venous', 'ulcer_arterial', 'ulcer_neuro', 'necrosis', 'infection', 'amputation', 'healed_ulcer'];
+      const PULSOS_TOOLS = ['pulse_normal', 'pulse_dim', 'pulse_absent', 'bruit'];
       return state.activeToolIds.filter(toolId => {
           const tool = TOOLS_MAP[toolId];
           if (!tool) return false;
@@ -2474,10 +2474,10 @@ const HistoricalStudiesModal = ({ isOpen, onClose, onLoadStudy }) => {
               <span className="text-[8px] md:text-[9px] font-bold uppercase tracking-wider">Piel</span>
           </button>
 
-          {/* Botón Úlcera */}
-          <button onClick={() => { if(state.toolFilter === 'ulcera' && state.leftPanelMode === 'tools') actions.setLeftPanelMode('views'); else { actions.setLeftPanelMode('tools'); setToolFilter('ulcera'); } }} className={`flex flex-col items-center justify-center w-12 h-12 md:w-14 md:h-14 rounded-full transition-all duration-300 ${state.toolFilter === 'ulcera' && state.leftPanelMode === 'tools' ? 'bg-white/10 text-orange-400 scale-110 shadow-[inset_0_1px_4px_rgba(255,255,255,0.2),0_4px_12px_rgba(249,115,22,0.2)]' : 'text-gray-400 hover:text-white hover:bg-white/5'}`} title="Úlceras">
+          {/* Botón Lesiones */}
+          <button onClick={() => { if(state.toolFilter === 'ulcera' && state.leftPanelMode === 'tools') actions.setLeftPanelMode('views'); else { actions.setLeftPanelMode('tools'); setToolFilter('ulcera'); } }} className={`flex flex-col items-center justify-center w-12 h-12 md:w-14 md:h-14 rounded-full transition-all duration-300 ${state.toolFilter === 'ulcera' && state.leftPanelMode === 'tools' ? 'bg-white/10 text-orange-400 scale-110 shadow-[inset_0_1px_4px_rgba(255,255,255,0.2),0_4px_12px_rgba(249,115,22,0.2)]' : 'text-gray-400 hover:text-white hover:bg-white/5'}`} title="Lesiones">
               <Target className="w-5 h-5 mb-0.5" style={{ filter: state.toolFilter === 'ulcera' && state.leftPanelMode === 'tools' ? 'drop-shadow(0 0 8px rgba(249,115,22,0.8))' : 'none' }} />
-              <span className="text-[8px] md:text-[9px] font-bold uppercase tracking-wider">Úlcera</span>
+              <span className="text-[8px] md:text-[9px] font-bold uppercase tracking-wider">LESIONES</span>
           </button>
 
           {/* Botón Arterial */}
