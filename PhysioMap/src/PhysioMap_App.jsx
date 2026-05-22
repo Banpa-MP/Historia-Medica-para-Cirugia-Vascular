@@ -122,8 +122,10 @@ const SidebarLeft = ({ state, actions }) => {
           return assignedToolIds.has(toolId);
       } else if (state.toolFilter === 'sintoma') {
           return tool.type === 'sintoma';
-      } else if (state.toolFilter === 'vascular') {
-          return tool.type === 'signo' && (tool.system === 'venoso' || tool.system === 'arterial' || tool.category === 'pulso');
+      } else if (state.toolFilter === 'venas') {
+          return (tool.type === 'signo' && tool.system === 'venoso') || ['draw_varice', 'draw_telangiectasia'].includes(toolId);
+      } else if (state.toolFilter === 'arterial') {
+          return tool.type === 'signo' && (tool.system === 'arterial' || tool.category === 'pulso');
       } else if (state.toolFilter === 'cutaneo') {
           return tool.type === 'signo' && (tool.system === 'linfatico' || tool.category === 'piel' || ULCERA_TOOLS.includes(toolId));
       } else if (state.toolFilter === 'quirurgico') {
@@ -194,8 +196,10 @@ const SidebarLeft = ({ state, actions }) => {
           
           if (state.toolFilter === 'sintoma') {
               isToolDisabled = tool.type !== 'sintoma' && toolId !== 'photo';
-          } else if (state.toolFilter === 'vascular') {
-              isToolDisabled = !(tool.type === 'signo' && (tool.system === 'venoso' || tool.system === 'arterial' || tool.category === 'pulso')) && !['draw_varice', 'draw_telangiectasia', 'photo'].includes(toolId);
+          } else if (state.toolFilter === 'venas') {
+              isToolDisabled = !(tool.type === 'signo' && tool.system === 'venoso') && !['draw_varice', 'draw_telangiectasia', 'photo'].includes(toolId);
+          } else if (state.toolFilter === 'arterial') {
+              isToolDisabled = !(tool.type === 'signo' && (tool.system === 'arterial' || tool.category === 'pulso')) && toolId !== 'photo';
           } else if (state.toolFilter === 'cutaneo') {
               isToolDisabled = !(tool.type === 'signo' && (tool.system === 'linfatico' || tool.category === 'piel' || ULCERA_TOOLS.includes(toolId))) && toolId !== 'photo';
           } else if (state.toolFilter === 'quirurgico') {
@@ -251,329 +255,26 @@ const SidebarLeft = ({ state, actions }) => {
 
   return (
     <>
-    <aside className={`w-[210px] flex flex-col z-[100] shrink-0 h-full transition-transform duration-300 fixed top-0 bottom-[30px] pb-[30px] pointer-events-none ${isLeftHanded ? 'right-0' : 'left-0'} ${!state.isMobilePanelOpen ? (isLeftHanded ? 'translate-x-full' : '-translate-x-full') : 'translate-x-0'}`} style={{ backgroundColor: 'transparent' }}>
-      
       <input type="file" ref={fileInputRef} hidden onChange={handlePhotoUpload} accept="image/*" id="global-camera-input" />
 
-      <div className="h-14 px-4 shrink-0 flex items-center justify-between relative pointer-events-auto" style={{ backgroundColor: 'transparent' }}>
-        <div className="flex items-center gap-2">
-          <ActivitySquare className="w-5 h-5 text-yellow-500" />
-          <div className="flex flex-col">
-            <h1 className="text-[14px] font-bold leading-none tracking-tight">PhysioMap <span className="font-light" style={{ color: THEME.textMuted }}>Pro</span></h1>
-            <span className="text-[7px] uppercase tracking-[0.2em] font-bold text-yellow-500 text-right mt-0.5">{state.leftPanelMode === 'views' ? 'Topografía Anatómica' : 'Signos y Síntomas'}</span>
-          </div>
-        </div>
-        <button onClick={() => setShowSettings(!showSettings)} className="p-1.5 rounded-md transition-colors" style={{ backgroundColor: showSettings ? THEME.bgHover : 'transparent' }}>
-            <Settings2 size={18} className={showSettings ? 'text-yellow-400' : 'text-gray-400'} />
-        </button>
-
-        {showSettings && (
-            <div className="absolute top-14 right-2 w-48 rounded-xl shadow-2xl border p-3 flex flex-col gap-3 z-50 animate-in fade-in zoom-in-95" style={{ backgroundColor: THEME.bgSurface, borderColor: THEME.border }}>
-                <span className="text-[9px] uppercase tracking-widest font-bold text-gray-400 border-b border-white/10 pb-1">Ergonomía</span>
-                <button onClick={() => {setIsLeftHanded(!isLeftHanded); setShowSettings(false);}} className="text-[11px] font-bold text-left hover:text-yellow-400 transition-colors flex items-center justify-between">
-                    <span>{isLeftHanded ? 'Modo Zurdo' : 'Modo Diestro'}</span>
-                    <span className="text-[16px]">{isLeftHanded ? '🖐️' : '🤚'}</span>
-                </button>
-                <div className="flex flex-col gap-2">
-                    <div className="flex items-center justify-between">
-                        <span className="text-[11px] font-bold text-left text-gray-300">Altura Pulgar</span>
-                        <span className="text-[10px] font-mono text-yellow-500">{thumbOffset}px</span>
-                    </div>
-                    <input type="range" min="0" max="300" value={thumbOffset} onChange={(e) => setThumbOffset(Number(e.target.value))} className="w-full h-1 bg-black/40 rounded-lg appearance-none cursor-pointer accent-yellow-500" />
-                </div>
-                
-                <div className="w-full h-[1px] bg-white/10 mt-1 mb-1"></div>
-                <button onClick={() => {actions.setShowLegend(!state.showLegend); setShowSettings(false);}} className="text-[11px] font-bold text-left hover:text-yellow-400 transition-colors flex items-center justify-between">
-                    <span>Mostrar Leyenda</span>
-                    <Info size={14} className={state.showLegend ? 'text-yellow-400' : 'text-gray-400'} />
-                </button>
-            </div>
-        )}
-      </div>
-
-      <div className="p-4 flex flex-col gap-3 transition-all flex-1 overflow-hidden pointer-events-auto" style={{ backgroundColor: 'transparent' }}>
-          {(() => {
-              const isHoveredTool = state.hoveredElement && state.hoveredElement.icon;
-              const displayTool = activeToolInfo || (isHoveredTool ? state.hoveredElement : null);
-
-              if (displayTool) {
-                  const ActiveToolIcon = displayTool.icon;
-                  return (
-                      <div className="flex flex-col items-center justify-center h-full animate-in fade-in zoom-in duration-150">
-                          <ActiveToolIcon className="w-12 h-12 mb-3" style={{ color: displayTool.hex || THEME.cyan }} />
-                          <span className="text-[14px] font-bold text-center leading-tight" style={{ color: THEME.textMain }}>{displayTool.name}</span>
-                          <span className="text-[9px] uppercase tracking-widest mt-1.5 font-bold" style={{ color: THEME.textMuted }}>
-                              {displayTool.category ? displayTool.category.toUpperCase() : ''}
-                          </span>
-                      </div>
-                  );
-              }
-
-              return (
-                  <div className="flex flex-col gap-0 animate-in fade-in duration-300 h-full overflow-hidden">
-
-
-                      {/* Banner del Nodo Activo */}
-                      <div className="flex items-center justify-center px-2 py-3 rounded-xl border shadow-inner min-h-[50px] shrink-0" style={{ borderColor: THEME.border, backgroundColor: THEME.bgApp }}>
-                          {(state.hoveredElement && !state.hoveredElement.icon) ? (
-                              <span className="text-[14px] leading-snug font-bold text-center text-yellow-400 px-1 break-words w-full">
-                                  {state.hoveredElement.nombre || state.hoveredElement.id}
-                              </span>
-                          ) : activeElement ? (
-                          <span className="text-[14px] leading-snug font-bold text-center text-yellow-500 px-1 break-words w-full">
-                              {activeElement.nombre || activeElement.id || "Nodo Activo"}
-                          </span>
-                      ) : (
-                          <span className="text-[10px] text-gray-500 italic text-center uppercase tracking-widest font-bold">Zona Facial</span>
-                      )}
+      {/* PANELES LATERALES FLOTANTES DE HERRAMIENTAS (AMBOS LADOS) */}
+      {state.leftPanelMode === 'tools' && state.isMobilePanelOpen && (
+          <>
+              {/* Lado Izquierdo */}
+              <div className="fixed left-2 md:left-6 top-1/2 -translate-y-1/2 flex flex-col gap-2 md:gap-4 z-[140] pointer-events-none">
+                  <div className="flex flex-col gap-2 md:gap-4 pointer-events-auto">
+                      {leftTools.map(toolId => renderToolButton(toolId))}
                   </div>
-
-                  {/* Indicador de Lateralidad Seleccionada */}
-                  <div className="flex items-center justify-center px-2 py-2.5 rounded-xl border shadow-inner w-full my-3 bg-black/20 pointer-events-none" style={{ borderColor: THEME.border }}>
-                      <span className="text-[11px] font-black uppercase tracking-[0.3em] text-gray-500">
-                          {state.leg === 'DERECHA' ? 'PIERNA DERECHA' : 'PIERNA IZQUIERDA'}
-                      </span>
-                  </div>
-
-                  {(() => {
-                      const targetElementIds = activeElement ? (activeElement.targetIds || (activeElement.targetId ? [activeElement.targetId] : [activeElement.id])) : [];
-                      
-                      const assignedToolsMap = new Map();
-                      targetElementIds.forEach(tId => {
-                          const nState = examStates[tId];
-                          if (nState) {
-                              getArray(nState.pulso).forEach(t => assignedToolsMap.set(t, { type: 'node', cat: 'pulso', id: t }));
-                              getArray(nState.piel).forEach(t => assignedToolsMap.set(t, { type: 'node', cat: 'piel', id: t }));
-                              getArray(nState.lesion).forEach(t => assignedToolsMap.set(t, { type: 'node', cat: 'lesion', id: t }));
-                              getArray(nState.intervencion).forEach(t => assignedToolsMap.set(t, { type: 'node', cat: 'intervencion', id: t }));
-                          }
-                      });
-                      
-                      const assignedTools = Array.from(assignedToolsMap.values());
-                      
-                      state.freehandDrawings.forEach((draw, i) => {
-                          assignedTools.push({ type: 'draw', drawIndex: i, id: draw.type });
-                      });
-
-                      return (
-                          <div className="flex flex-col p-2 rounded-xl border shadow-inner shrink-0 overflow-hidden h-[225px]" style={{ backgroundColor: THEME.bgApp, borderColor: THEME.border }}>
-                              {(activeElement || state.freehandDrawings.length > 0) ? (
-                                  <div className="flex flex-col h-full w-full">
-                                      {(() => {
-                                          const totalFindings = assignedTools.length;
-                                          const totalPages = Math.ceil(totalFindings / 6);
-                                          const safePage = totalPages > 0 && findingsPage >= totalPages ? totalPages - 1 : findingsPage;
-                                          const currentFindings = assignedTools.slice(safePage * 6, safePage * 6 + 6);
-                                          
-                                          return (
-                                              <>
-                                                  {totalPages > 1 && (
-                                                      <button 
-                                                          onClick={(e) => { e.preventDefault(); e.stopPropagation(); setFindingsPage(prev => Math.max(0, prev - 1)); }}
-                                                          onPointerDown={(e) => { e.preventDefault(); e.stopPropagation(); setFindingsPage(prev => Math.max(0, prev - 1)); }}
-                                                          disabled={safePage === 0}
-                                                          className="w-full py-1 bg-white/5 rounded-md flex justify-center hover:bg-white/10 active:scale-95 disabled:opacity-30 disabled:active:scale-100 transition-all shrink-0 mb-1.5 z-20 cursor-pointer"
-                                                      >
-                                                          <ChevronUp size={14} className="text-white pointer-events-none" />
-                                                      </button>
-                                                  )}
-                                                  
-                                                  <div className="flex flex-wrap gap-2.5 content-start flex-1 px-1">
-                                                      {assignedTools.length === 0 && (
-                                                          <div className="w-full flex justify-center mt-2">
-                                                              <span className="text-[10px] text-gray-500 italic">Sin hallazgos</span>
-                                                          </div>
-                                                      )}
-                                                      {currentFindings.map((tData, idx) => {
-                                                          const toolDef = TOOLS_MAP[tData.id];
-                                                          if(!toolDef) return null;
-                                                          const TIcon = toolDef.icon;
-                                                          const isDraw = tData.type === 'draw';
-                                                          return (
-                                                              <div key={`${tData.id}-${isDraw ? tData.drawIndex : idx}`} className="relative flex flex-col items-center justify-center gap-1 p-1.5 rounded-md border bg-black/20 w-[46%]" style={{ borderColor: THEME.border }} title={toolDef.name}>
-                                                                  <TIcon size={12} className="w-3 h-3 shrink-0" style={{ color: toolDef.hex }} />
-                                                                  <span className="text-[9px] text-white font-medium text-center leading-tight">
-                                                                      {toolDef.name} {isDraw ? `#${tData.drawIndex + 1}` : ''}
-                                                                  </span>
-                                                                  <button 
-                                                                    onClick={(e) => {
-                                                                        e.stopPropagation();
-                                                                        if (isDraw) {
-                                                                            actions.setFreehandDrawings(prev => ({
-                                                                                ...prev,
-                                                                                [state.leg]: (prev[state.leg] || []).filter((_, i) => i !== tData.drawIndex)
-                                                                            }));
-                                                                        } else {
-                                                                            setGlobalExamStates(prev => {
-                                                                                const legState = { ...prev[state.leg] };
-                                                                                targetElementIds.forEach(tid => {
-                                                                                    if (legState[tid] && legState[tid][tData.cat]) {
-                                                                                        const newArr = getArray(legState[tid][tData.cat]).filter(x => x !== tData.id);
-                                                                                        legState[tid] = { ...legState[tid], [tData.cat]: newArr };
-                                                                                    }
-                                                                                });
-                                                                                return { ...prev, [state.leg]: legState };
-                                                                            });
-                                                                        }
-                                                                    }}
-                                                                    className="absolute -top-1.5 -right-1.5 w-4 h-4 bg-black rounded-full flex items-center justify-center hover:scale-110 transition-transform shadow-md border border-white/20 z-10"
-                                                                  >
-                                                                    <X size={10} className="text-white font-bold" />
-                                                                  </button>
-                                                              </div>
-                                                          );
-                                                      })}
-                                                  </div>
-
-                                                  {totalPages > 1 && (
-                                                      <button 
-                                                          onClick={(e) => { e.preventDefault(); e.stopPropagation(); setFindingsPage(prev => Math.min(totalPages - 1, prev + 1)); }}
-                                                          onPointerDown={(e) => { e.preventDefault(); e.stopPropagation(); setFindingsPage(prev => Math.min(totalPages - 1, prev + 1)); }}
-                                                          disabled={safePage === totalPages - 1}
-                                                          className="w-full py-1 bg-white/5 rounded-md flex justify-center hover:bg-white/10 active:scale-95 disabled:opacity-30 disabled:active:scale-100 transition-all shrink-0 mt-auto z-20 cursor-pointer"
-                                                      >
-                                                          <ChevronDown size={14} className="text-white pointer-events-none" />
-                                                      </button>
-                                                  )}
-                                              </>
-                                          );
-                                      })()}
-                                  </div>
-                              ) : (
-                                  <div className="flex items-center justify-center h-full opacity-50">
-                                      <span className="text-[10px] text-gray-500 font-bold uppercase tracking-widest text-center">Seleccione un Diagnóstico<br/>para la Zona Facial</span>
-                                  </div>
-                              )}
-                          </div>
-                      );
-                  })()}
               </div>
-              );
-          })()}
-      </div>
 
-      <div className="relative shrink-0 w-full pointer-events-auto" style={{ height: `${320 + thumbOffset}px` }}>
-        <div className="absolute w-full px-4 transition-all duration-300 ease-out" style={{ bottom: `${20 + thumbOffset}px` }}>
-          {(() => {
-              let hasAnyGlobalTool = false;
-              if (examStates) {
-                  Object.values(examStates).forEach(legState => {
-                      if (legState) {
-                          Object.values(legState).forEach(nodeState => {
-                              if (nodeState && (
-                                  (nodeState.pulso && nodeState.pulso.length > 0) || 
-                                  (nodeState.piel && nodeState.piel.length > 0) || 
-                                  (nodeState.lesion && nodeState.lesion.length > 0) || 
-                                  (nodeState.intervencion && nodeState.intervencion.length > 0)
-                              )) {
-                                  hasAnyGlobalTool = true;
-                              }
-                          });
-                      }
-                  });
-              }
-              
-              if (hasAnyGlobalTool || (state.activeToolIds && state.activeToolIds.length > 0)) {
-                  return null;
-              }
-              
-              return (
-                  <div className="flex justify-between items-center mb-2 px-2 opacity-50">
-                      <span className="text-[9px] uppercase tracking-widest font-bold" style={{ color: THEME.textMain }}>Herramientas Topográficas</span>
+              {/* Lado Derecho */}
+              <div className="fixed right-2 md:right-6 top-1/2 -translate-y-1/2 flex flex-col gap-2 md:gap-4 z-[140] pointer-events-none">
+                  <div className="flex flex-col gap-2 md:gap-4 pointer-events-auto">
+                      {rightTools.map(toolId => renderToolButton(toolId))}
                   </div>
-              );
-          })()}
-
-          <div className="flex flex-col gap-2 p-2 rounded-xl shadow-lg border transition-all" style={{ backgroundColor: THEME.bgApp, borderColor: THEME.border }}>
-              <div className="grid grid-cols-2 gap-1.5 items-start">
-                  {displaySlots.map((slot, index) => {
-                      if (!slot) return <div key={`empty-${index}`} className="h-[60px] rounded-xl border border-dashed border-white/10" />;
-                      
-                      if (slot.type === 'UTILITY') {
-                          const isActive = slot.active;
-                          const UtilIcon = slot.icon;
-                          return (
-                              <button 
-                                key={`util-${slot.id}`} onClick={slot.action} 
-                                className={`flex flex-col items-center justify-center h-[60px] rounded-xl transition-all ${isActive ? 'bg-[#262626] border shadow-inner shadow-black/50' : 'bg-black/20 border hover:bg-white/5 active:scale-95'}`}
-                                style={{ borderColor: isActive ? slot.hex : THEME.border }}
-                              >
-                                  <div className="relative flex items-center justify-center mb-1">
-                                      <UtilIcon className="w-6 h-6" style={{ color: isActive ? slot.hex : THEME.textMuted }} />
-                                  </div>
-                                  <span className="text-[8px] uppercase tracking-widest font-bold" style={{ color: isActive ? THEME.textMain : THEME.textMuted }}>{slot.name}</span>
-                              </button>
-                          );
-                      }
-
-                      if (slot.type === 'VIEW_CAT') {
-                          const isActiveCat = slot.active;
-                          const CatIcon = slot.icon;
-                          return (
-                              <button 
-                                key={`view-cat-${slot.id}`} onClick={slot.action} 
-                                className={`flex flex-col items-center justify-center h-[60px] rounded-xl transition-all ${isActiveCat ? 'bg-[#262626] border shadow-inner shadow-black/50' : 'bg-black/20 border hover:bg-white/5 active:scale-95'}`}
-                                style={{ borderColor: isActiveCat ? slot.hex : THEME.border }}
-                              >
-                                  <div className="relative flex items-center justify-center mb-1">
-                                      <CatIcon className="w-6 h-6" style={{ color: isActiveCat ? slot.hex : THEME.textMuted }} />
-                                  </div>
-                                  <span className="text-[8px] uppercase tracking-widest font-bold" style={{ color: isActiveCat ? THEME.textMain : THEME.textMuted }}>{slot.name}</span>
-                              </button>
-                          );
-                      }
-
-                      if (slot.type === 'VIEW_TOOL') {
-                          const isActive = slot.active;
-                          const ToolIcon = slot.icon;
-                          const colorRender = THEME.yellow;
-                          let btnStyle = { backgroundColor: isActive ? THEME.bgHover : THEME.bgSurface, borderColor: isActive ? colorRender : THEME.border };
-                          
-                          return (
-                              <button 
-                                  key={`view-tool-${slot.id}`} onClick={slot.action}
-                                  className={`flex flex-col items-center justify-center h-[60px] rounded-xl border transition-all touch-none active:scale-95 shadow-[0_4px_10px_rgba(0,0,0,0.3)]`} 
-                                  style={btnStyle}
-                              >
-                                  <ToolIcon 
-                                      className="w-7 h-7 pointer-events-none transition-opacity" 
-                                      style={{ color: isActive ? colorRender : THEME.textMuted, opacity: (!isActive) ? 0.5 : 1, transform: slot.transform || 'none' }} 
-                                  />
-                                  <span className="text-[8px] uppercase tracking-widest font-bold mt-1" style={{ color: isActive ? THEME.textMain : THEME.textMuted }}>{slot.name}</span>
-                              </button>
-                          );
-                      }
-
-                      // It's a TOOL
-                      if (state.leftPanelMode === 'tools') return null; // Renderizado movido a los paneles flotantes laterales
-                      return renderToolButton(slot.id);
-                  })}
-                  </div>
-
-              {/* Utilidades (Reubicadas a la barra inferior) */}
               </div>
-          </div>
-        </div>
-    </aside>
-
-    {/* PANELES LATERALES FLOTANTES DE HERRAMIENTAS (AMBOS LADOS) */}
-    {state.leftPanelMode === 'tools' && (
-        <>
-            {/* Lado Izquierdo */}
-            <div className="fixed left-2 md:left-6 top-1/2 -translate-y-1/2 flex flex-col gap-4 z-[140] pointer-events-none">
-                <div className="flex flex-col gap-4 pointer-events-auto">
-                    {leftTools.map(toolId => renderToolButton(toolId))}
-                </div>
-            </div>
-
-            {/* Lado Derecho */}
-            <div className="fixed right-2 md:right-6 top-1/2 -translate-y-1/2 flex flex-col gap-4 z-[140] pointer-events-none">
-                <div className="flex flex-col gap-4 pointer-events-auto">
-                    {rightTools.map(toolId => renderToolButton(toolId))}
-                </div>
-            </div>
-        </>
-    )}
+          </>
+      )}
     </>
   );
 };
@@ -2445,25 +2146,27 @@ const HistoricalStudiesModal = ({ isOpen, onClose, onLoadStudy }) => {
               <Radio className="w-5 h-5 mb-0.5" style={{ filter: state.toolFilter === 'sintoma' && state.leftPanelMode === 'tools' ? 'drop-shadow(0 0 8px rgba(59,130,246,0.8))' : 'none' }} />
               <span className="text-[8px] md:text-[9px] font-bold uppercase tracking-wider">Síntomas</span>
           </button>
-
-          <div className="w-[1px] h-8 bg-white/10 mx-1"></div>
-
-          {/* Botón Vascular (Venas + Arterial) */}
-          <button onClick={() => { actions.setIsMobilePanelOpen(true); if(state.toolFilter === 'vascular' && state.leftPanelMode === 'tools') actions.setLeftPanelMode('views'); else { actions.setLeftPanelMode('tools'); setToolFilter('vascular'); } }} className={`flex flex-col items-center justify-center w-12 h-12 md:w-14 md:h-14 rounded-full transition-all duration-300 ${state.toolFilter === 'vascular' && state.leftPanelMode === 'tools' ? 'bg-white/10 text-red-400 scale-110 shadow-[inset_0_1px_4px_rgba(255,255,255,0.2),0_4px_12px_rgba(239,68,68,0.2)]' : 'text-gray-400 hover:text-white hover:bg-white/5'}`} title="Signos Vasculares (Arterial y Venoso)">
-              <Activity className="w-5 h-5 mb-0.5" style={{ filter: state.toolFilter === 'vascular' && state.leftPanelMode === 'tools' ? 'drop-shadow(0 0 8px rgba(239,68,68,0.8))' : 'none' }} />
-              <span className="text-[8px] md:text-[9px] font-bold uppercase tracking-wider">Vascular</span>
+          
+          {/* Botón Venoso */}
+          <button onClick={() => { actions.setIsMobilePanelOpen(true); if(state.toolFilter === 'venas' && state.leftPanelMode === 'tools') actions.setLeftPanelMode('views'); else { actions.setLeftPanelMode('tools'); setToolFilter('venas'); } }} className={`flex flex-col items-center justify-center w-12 h-12 md:w-14 md:h-14 rounded-full transition-all duration-300 ${state.toolFilter === 'venas' && state.leftPanelMode === 'tools' ? 'bg-white/10 text-blue-400 scale-110 shadow-[inset_0_1px_4px_rgba(255,255,255,0.2),0_4px_12px_rgba(59,130,246,0.2)]' : 'text-gray-400 hover:text-white hover:bg-white/5'}`} title="Signos Venosos">
+              <Droplets className="w-5 h-5 mb-0.5" style={{ filter: state.toolFilter === 'venas' && state.leftPanelMode === 'tools' ? 'drop-shadow(0 0 8px rgba(59,130,246,0.8))' : 'none' }} />
+              <span className="text-[8px] md:text-[9px] font-bold uppercase tracking-wider">Venoso</span>
           </button>
+          
+          <div className="w-[1px] h-8 bg-white/10 mx-1"></div>
 
           {/* Botón Cutáneo (Piel + Úlceras/Lesiones) */}
           <button onClick={() => { actions.setIsMobilePanelOpen(true); if(state.toolFilter === 'cutaneo' && state.leftPanelMode === 'tools') actions.setLeftPanelMode('views'); else { actions.setLeftPanelMode('tools'); setToolFilter('cutaneo'); } }} className={`flex flex-col items-center justify-center w-12 h-12 md:w-14 md:h-14 rounded-full transition-all duration-300 ${state.toolFilter === 'cutaneo' && state.leftPanelMode === 'tools' ? 'bg-white/10 text-green-400 scale-110 shadow-[inset_0_1px_4px_rgba(255,255,255,0.2),0_4px_12px_rgba(34,197,94,0.2)]' : 'text-gray-400 hover:text-white hover:bg-white/5'}`} title="Cambios Cutáneos y Lesiones">
               <Layers className="w-5 h-5 mb-0.5" style={{ filter: state.toolFilter === 'cutaneo' && state.leftPanelMode === 'tools' ? 'drop-shadow(0 0 8px rgba(34,197,94,0.8))' : 'none' }} />
               <span className="text-[8px] md:text-[9px] font-bold uppercase tracking-wider">Cutáneo</span>
           </button>
+          
+          <div className="w-[1px] h-8 bg-white/10 mx-1"></div>
 
-          {/* Botón Quirúrgico */}
-          <button onClick={() => { actions.setIsMobilePanelOpen(true); if(state.toolFilter === 'quirurgico' && state.leftPanelMode === 'tools') actions.setLeftPanelMode('views'); else { actions.setLeftPanelMode('tools'); setToolFilter('quirurgico'); } }} className={`flex flex-col items-center justify-center w-12 h-12 md:w-14 md:h-14 rounded-full transition-all duration-300 ${state.toolFilter === 'quirurgico' && state.leftPanelMode === 'tools' ? 'bg-white/10 text-purple-400 scale-110 shadow-[inset_0_1px_4px_rgba(255,255,255,0.2),0_4px_12px_rgba(168,85,247,0.2)]' : 'text-gray-400 hover:text-white hover:bg-white/5'}`} title="Quirúrgico e Intervenciones">
-              <Plus className="w-5 h-5 mb-0.5" style={{ filter: state.toolFilter === 'quirurgico' && state.leftPanelMode === 'tools' ? 'drop-shadow(0 0 8px rgba(168,85,247,0.8))' : 'none' }} />
-              <span className="text-[8px] md:text-[9px] font-bold uppercase tracking-wider">Qx</span>
+          {/* Botón Arterial */}
+          <button onClick={() => { actions.setIsMobilePanelOpen(true); if(state.toolFilter === 'arterial' && state.leftPanelMode === 'tools') actions.setLeftPanelMode('views'); else { actions.setLeftPanelMode('tools'); setToolFilter('arterial'); } }} className={`flex flex-col items-center justify-center w-12 h-12 md:w-14 md:h-14 rounded-full transition-all duration-300 ${state.toolFilter === 'arterial' && state.leftPanelMode === 'tools' ? 'bg-white/10 text-red-400 scale-110 shadow-[inset_0_1px_4px_rgba(255,255,255,0.2),0_4px_12px_rgba(239,68,68,0.2)]' : 'text-gray-400 hover:text-white hover:bg-white/5'}`} title="Signos Arteriales">
+              <Activity className="w-5 h-5 mb-0.5" style={{ filter: state.toolFilter === 'arterial' && state.leftPanelMode === 'tools' ? 'drop-shadow(0 0 8px rgba(239,68,68,0.8))' : 'none' }} />
+              <span className="text-[8px] md:text-[9px] font-bold uppercase tracking-wider">Arterial</span>
           </button>
 
           <div className="w-[1px] h-8 bg-white/10 mx-1"></div>
