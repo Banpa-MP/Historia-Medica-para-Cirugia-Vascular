@@ -2186,7 +2186,7 @@ const HistoricalStudiesModal = ({ isOpen, onClose, onLoadStudy }) => {
           {/* Botón Síntomas */}
           <button onClick={() => { actions.setIsMobilePanelOpen(true); if(state.toolFilter === 'sintoma' && state.leftPanelMode === 'tools') actions.setLeftPanelMode('views'); else { actions.setLeftPanelMode('tools'); setToolFilter('sintoma'); } }} className={`flex flex-col items-center justify-center w-12 h-12 md:w-14 md:h-14 rounded-full transition-all duration-300 ${state.toolFilter === 'sintoma' && state.leftPanelMode === 'tools' ? 'bg-white/10 text-blue-400 scale-110 shadow-[inset_0_1px_4px_rgba(255,255,255,0.2),0_4px_12px_rgba(59,130,246,0.2)]' : 'text-gray-400 hover:text-white hover:bg-white/5'}`} title="Todos los Síntomas">
               <Radio className="w-5 h-5 mb-0.5" style={{ filter: state.toolFilter === 'sintoma' && state.leftPanelMode === 'tools' ? 'drop-shadow(0 0 8px rgba(59,130,246,0.8))' : 'none' }} />
-              <span className="text-[8px] md:text-[9px] font-bold uppercase tracking-wider">Síntomas</span>
+              <span className="text-[7px] md:text-[8px] font-bold uppercase tracking-wide">Síntomas</span>
           </button>
           
           <div className="w-[1px] h-8 bg-white/10 mx-1"></div>
@@ -2194,7 +2194,7 @@ const HistoricalStudiesModal = ({ isOpen, onClose, onLoadStudy }) => {
           {/* Botón Venoso */}
           <button onClick={() => { actions.setIsMobilePanelOpen(true); if(state.toolFilter === 'venas' && state.leftPanelMode === 'tools') actions.setLeftPanelMode('views'); else { actions.setLeftPanelMode('tools'); setToolFilter('venas'); } }} className={`flex flex-col items-center justify-center w-12 h-12 md:w-14 md:h-14 rounded-full transition-all duration-300 ${state.toolFilter === 'venas' && state.leftPanelMode === 'tools' ? 'bg-white/10 text-blue-400 scale-110 shadow-[inset_0_1px_4px_rgba(255,255,255,0.2),0_4px_12px_rgba(59,130,246,0.2)]' : 'text-gray-400 hover:text-white hover:bg-white/5'}`} title="Signos Venosos">
               <Droplets className="w-5 h-5 mb-0.5" style={{ filter: state.toolFilter === 'venas' && state.leftPanelMode === 'tools' ? 'drop-shadow(0 0 8px rgba(59,130,246,0.8))' : 'none' }} />
-              <span className="text-[8px] md:text-[9px] font-bold uppercase tracking-wider">Venoso</span>
+              <span className="text-[7px] md:text-[8px] font-bold uppercase tracking-wide">Venoso</span>
           </button>
           
           <div className="w-[1px] h-8 bg-white/10 mx-1"></div>
@@ -2202,7 +2202,7 @@ const HistoricalStudiesModal = ({ isOpen, onClose, onLoadStudy }) => {
           {/* Botón Cutáneo (Piel + Úlceras/Lesiones) */}
           <button onClick={() => { actions.setIsMobilePanelOpen(true); if(state.toolFilter === 'cutaneo' && state.leftPanelMode === 'tools') actions.setLeftPanelMode('views'); else { actions.setLeftPanelMode('tools'); setToolFilter('cutaneo'); } }} className={`flex flex-col items-center justify-center w-12 h-12 md:w-14 md:h-14 rounded-full transition-all duration-300 ${state.toolFilter === 'cutaneo' && state.leftPanelMode === 'tools' ? 'bg-white/10 text-green-400 scale-110 shadow-[inset_0_1px_4px_rgba(255,255,255,0.2),0_4px_12px_rgba(34,197,94,0.2)]' : 'text-gray-400 hover:text-white hover:bg-white/5'}`} title="Cambios Cutáneos y Lesiones">
               <Layers className="w-5 h-5 mb-0.5" style={{ filter: state.toolFilter === 'cutaneo' && state.leftPanelMode === 'tools' ? 'drop-shadow(0 0 8px rgba(34,197,94,0.8))' : 'none' }} />
-              <span className="text-[8px] md:text-[9px] font-bold uppercase tracking-wider">Cutáneo</span>
+              <span className="text-[7px] md:text-[8px] font-bold uppercase tracking-wide">Cutáneo</span>
           </button>
           
           <div className="w-[1px] h-8 bg-white/10 mx-1"></div>
@@ -2210,7 +2210,7 @@ const HistoricalStudiesModal = ({ isOpen, onClose, onLoadStudy }) => {
           {/* Botón Arterial */}
           <button onClick={() => { actions.setIsMobilePanelOpen(true); if(state.toolFilter === 'arterial' && state.leftPanelMode === 'tools') actions.setLeftPanelMode('views'); else { actions.setLeftPanelMode('tools'); setToolFilter('arterial'); } }} className={`flex flex-col items-center justify-center w-12 h-12 md:w-14 md:h-14 rounded-full transition-all duration-300 ${state.toolFilter === 'arterial' && state.leftPanelMode === 'tools' ? 'bg-white/10 text-red-400 scale-110 shadow-[inset_0_1px_4px_rgba(255,255,255,0.2),0_4px_12px_rgba(239,68,68,0.2)]' : 'text-gray-400 hover:text-white hover:bg-white/5'}`} title="Signos Arteriales">
               <Activity className="w-5 h-5 mb-0.5" style={{ filter: state.toolFilter === 'arterial' && state.leftPanelMode === 'tools' ? 'drop-shadow(0 0 8px rgba(239,68,68,0.8))' : 'none' }} />
-              <span className="text-[8px] md:text-[9px] font-bold uppercase tracking-wider">Arterial</span>
+              <span className="text-[7px] md:text-[8px] font-bold uppercase tracking-wide">Arterial</span>
           </button>
 
           <div className="w-[1px] h-8 bg-white/10 mx-1"></div>
@@ -2218,7 +2218,7 @@ const HistoricalStudiesModal = ({ isOpen, onClose, onLoadStudy }) => {
           {/* Botón Cámara */}
           <button onClick={() => fileInputRef.current && fileInputRef.current.click()} className="flex flex-col items-center justify-center w-12 h-12 md:w-14 md:h-14 rounded-full transition-all hover:bg-white/5 hover:scale-110 text-gray-400 hover:text-cyan-400" title="Cámara">
               <Camera className="w-5 h-5 mb-0.5" />
-              <span className="text-[8px] md:text-[9px] font-bold uppercase tracking-wider">Imagen</span>
+              <span className="text-[7px] md:text-[8px] font-bold uppercase tracking-wide">Imagen</span>
           </button>
       </div>
 
