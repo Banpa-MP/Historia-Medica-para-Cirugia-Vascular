@@ -592,16 +592,28 @@ const DynamicPointLayer = React.memo(({ pointData, coordinates, isPulseNode, nod
     const pulseToolsToHide = ['pulse_normal', 'pulse_dim', 'pulse_absent'];
     const pulso = getArray(pointData.pulso).filter(id => !pulseToolsToHide.includes(id)).map(id => TOOLS_MAP[id]).filter(Boolean);
     
-    const piel = getArray(pointData.piel).filter(id => !ZONAL_TOOLS.includes(id)).map(id => TOOLS_MAP[id]).filter(Boolean);
+    const piel = getArray(pointData.piel).map(id => TOOLS_MAP[id]).filter(Boolean);
     const lesion = getArray(pointData.lesion).map(id => TOOLS_MAP[id]).filter(Boolean);
     const intervencion = getArray(pointData.intervencion).filter(id => id !== 'amputation').map(id => TOOLS_MAP[id]).filter(Boolean);
+    const sintoma = getArray(pointData.sintoma).map(id => TOOLS_MAP[id]).filter(Boolean);
 
-    const allFindings = [...pulso, ...piel, ...lesion, ...intervencion].filter(tool => {
+    const allFindings = [...pulso, ...piel, ...lesion, ...intervencion, ...sintoma].filter(tool => {
         if (!toolFilter || toolFilter === 'ssr') return true;
         if (visibleTools && visibleTools.includes(tool.id)) return true;
         return false;
     });
-    if (allFindings.length === 0) return null;
+    
+    // Garantizar que no se repitan iconos del mismo hallazgo en el mismo nodo
+    const uniqueFindings = [];
+    const seenIds = new Set();
+    for (const f of allFindings) {
+        if (!seenIds.has(f.id)) {
+            uniqueFindings.push(f);
+            seenIds.add(f.id);
+        }
+    }
+    
+    if (uniqueFindings.length === 0) return null;
     
     // REGLA CLÍNICA: Ahora se pintan tanto las franjas anatómicas como los íconos superpuestos.
     // La regla anterior que ocultaba los iconos (return null) fue eliminada según la solicitud del usuario.
@@ -610,7 +622,7 @@ const DynamicPointLayer = React.memo(({ pointData, coordinates, isPulseNode, nod
         return (
             <g className="pointer-events-auto cursor-pointer" 
                transform={`translate(${coordinates.x}, ${coordinates.y})`}
-               onPointerEnter={(e) => setHoveredElement && setHoveredElement({ element: { nombre: allFindings.map(f => f.name).join(', ') }, e })}
+               onPointerEnter={(e) => setHoveredElement && setHoveredElement({ element: { nombre: uniqueFindings.map(f => f.name).join(', ') }, e })}
                onPointerLeave={() => setHoveredElement && setHoveredElement(null)}
                onPointerDown={(e) => {
                    e.stopPropagation(); // Evitar que el path padre lo capture si se hace clic directo
@@ -619,11 +631,11 @@ const DynamicPointLayer = React.memo(({ pointData, coordinates, isPulseNode, nod
             >
                 <circle 
                     cx={0} cy={0} r={4} 
-                    fill={baseColor || allFindings[0]?.hex || '#fff'} 
+                    fill={baseColor || uniqueFindings[0]?.hex || '#fff'} 
                     stroke="rgba(0,0,0,0.5)" 
                     strokeWidth={1}
                     className="transition-transform hover:scale-150 duration-200"
-                    style={{ filter: `drop-shadow(0px 2px 4px ${baseColor || allFindings[0]?.hex || 'rgba(0,0,0,0.5)'})` }}
+                    style={{ filter: `drop-shadow(0px 2px 4px ${baseColor || uniqueFindings[0]?.hex || 'rgba(0,0,0,0.5)'})` }}
                 />
             </g>
         );
@@ -634,7 +646,7 @@ const DynamicPointLayer = React.memo(({ pointData, coordinates, isPulseNode, nod
     
     return (
       <g className="pointer-events-none" transform={`translate(${coordinates.x}, ${coordinates.y})`}>
-          {allFindings.map((tool, idx) => {
+          {uniqueFindings.map((tool, idx) => {
               let ox = 0, oy = 0;
               if (isDorsalToe) { ox = -12 - (idx * 14); oy = 0; } 
               else if (isPlantarToe) { ox = 12 + (idx * 14); oy = 0; } 
