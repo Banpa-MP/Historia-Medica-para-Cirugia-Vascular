@@ -77,6 +77,7 @@ const SidebarLeft = ({ state, actions }) => {
   
   const [pressedTool, setPressedTool] = useState(null);
   const [showSettings, setShowSettings] = useState(false); 
+  const [findingsPage, setFindingsPage] = useState(0);
   const fileInputRef = useRef(null);
 
   // Auto-cambiar el filtro de herramientas basado en la anatomía seleccionada
