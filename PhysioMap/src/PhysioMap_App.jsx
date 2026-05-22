@@ -2478,7 +2478,7 @@ const HistoricalStudiesModal = ({ isOpen, onClose, onLoadStudy }) => {
           {/* Botón General (Antes SSR) */}
           <button onClick={() => { if(state.toolFilter === 'ssr' && state.leftPanelMode === 'tools') actions.setLeftPanelMode('views'); else { actions.setLeftPanelMode('tools'); setToolFilter('ssr'); } }} className={`flex flex-col items-center justify-center w-12 h-12 md:w-14 md:h-14 rounded-full transition-all duration-300 ${state.toolFilter === 'ssr' && state.leftPanelMode === 'tools' ? 'bg-white/10 text-yellow-400 scale-110 shadow-[inset_0_1px_4px_rgba(255,255,255,0.2),0_4px_12px_rgba(234,179,8,0.2)]' : 'text-gray-400 hover:text-white hover:bg-white/5'}`} title="Todos los Hallazgos">
               <Activity className="w-5 h-5 mb-0.5" style={{ filter: state.toolFilter === 'ssr' && state.leftPanelMode === 'tools' ? 'drop-shadow(0 0 8px rgba(234,179,8,0.8))' : 'none' }} />
-              <span className="text-[8px] md:text-[9px] font-bold uppercase tracking-wider">General</span>
+              <span className="text-[8px] md:text-[9px] font-bold uppercase tracking-wider">Dx</span>
           </button>
           
           {/* Botón Síntomas */}
@@ -2504,7 +2504,7 @@ const HistoricalStudiesModal = ({ isOpen, onClose, onLoadStudy }) => {
           {/* Botón Úlcera */}
           <button onClick={() => { if(state.toolFilter === 'ulcera' && state.leftPanelMode === 'tools') actions.setLeftPanelMode('views'); else { actions.setLeftPanelMode('tools'); setToolFilter('ulcera'); } }} className={`flex flex-col items-center justify-center w-12 h-12 md:w-14 md:h-14 rounded-full transition-all duration-300 ${state.toolFilter === 'ulcera' && state.leftPanelMode === 'tools' ? 'bg-white/10 text-orange-400 scale-110 shadow-[inset_0_1px_4px_rgba(255,255,255,0.2),0_4px_12px_rgba(249,115,22,0.2)]' : 'text-gray-400 hover:text-white hover:bg-white/5'}`} title="Úlceras">
               <Target className="w-5 h-5 mb-0.5" style={{ filter: state.toolFilter === 'ulcera' && state.leftPanelMode === 'tools' ? 'drop-shadow(0 0 8px rgba(249,115,22,0.8))' : 'none' }} />
-              <span className="text-[8px] md:text-[9px] font-bold uppercase tracking-wider">Úlceras</span>
+              <span className="text-[8px] md:text-[9px] font-bold uppercase tracking-wider">Úlcera</span>
           </button>
 
           {/* Botón Arterial */}
@@ -2524,7 +2524,7 @@ const HistoricalStudiesModal = ({ isOpen, onClose, onLoadStudy }) => {
           {/* Botón Cámara */}
           <button onClick={() => fileInputRef.current && fileInputRef.current.click()} className="flex flex-col items-center justify-center w-12 h-12 md:w-14 md:h-14 rounded-full transition-all hover:bg-white/5 hover:scale-110 text-gray-400 hover:text-cyan-400" title="Cámara">
               <Camera className="w-5 h-5 mb-0.5" />
-              <span className="text-[8px] md:text-[9px] font-bold uppercase tracking-wider">Cámara</span>
+              <span className="text-[8px] md:text-[9px] font-bold uppercase tracking-wider">Imagen</span>
           </button>
       </div>
 
