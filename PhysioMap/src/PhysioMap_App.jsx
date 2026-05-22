@@ -277,14 +277,14 @@ const SidebarLeft = ({ state, actions }) => {
       {state.leftPanelMode === 'tools' && state.isMobilePanelOpen && (
           <>
               {/* Lado Izquierdo */}
-              <div className="fixed left-2 md:left-6 top-[45%] -translate-y-1/2 flex flex-col gap-2 md:gap-4 z-[140] pointer-events-none max-h-[85vh] overflow-y-auto hide-scrollbar">
+              <div className="fixed left-2 md:left-6 top-[45%] -translate-y-1/2 flex flex-col gap-2 md:gap-4 z-[140] pointer-events-none">
                   <div className="flex flex-col gap-2 md:gap-4 pointer-events-auto">
                       {leftTools.map(toolId => renderToolButton(toolId))}
                   </div>
               </div>
 
               {/* Lado Derecho */}
-              <div className="fixed right-2 md:right-6 top-[45%] -translate-y-1/2 flex flex-col gap-2 md:gap-4 z-[140] pointer-events-none max-h-[85vh] overflow-y-auto hide-scrollbar">
+              <div className="fixed right-2 md:right-6 top-[45%] -translate-y-1/2 flex flex-col gap-2 md:gap-4 z-[140] pointer-events-none">
                   <div className="flex flex-col gap-2 md:gap-4 pointer-events-auto">
                       {rightTools.map(toolId => renderToolButton(toolId))}
                       
