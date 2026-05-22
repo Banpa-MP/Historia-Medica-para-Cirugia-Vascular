@@ -1,5 +1,5 @@
 import React, { useState, useEffect, useRef } from 'react';
-import { Activity, MousePointerClick, AlertTriangle, ChevronLeft, ChevronRight, ChevronUp, ChevronDown, Droplet, Sparkles, Copy, X, Plus, CornerUpLeft, Settings2, Save, Flame, Snowflake, ActivitySquare, Trash2, Edit2, Camera, Waves, Info, ShieldAlert, CheckCircle2, Circle, ListChecks, Stethoscope, Power, User, History, Check, Bug, ClipboardList, Eye, Zap, TrendingDown, Ban, Minimize2, Radio, Target, GitCommit, CircleDot, Droplets, Layers, SplitSquareHorizontal, Wind, Menu, Hand, Search } from 'lucide-react';
+import { Activity, MousePointerClick, AlertTriangle, ChevronLeft, ChevronRight, ChevronUp, ChevronDown, Droplet, Sparkles, Copy, X, Plus, Minus, CornerUpLeft, Settings2, Save, Flame, Snowflake, ActivitySquare, Trash2, Edit2, Camera, Waves, Info, ShieldAlert, CheckCircle2, Circle, ListChecks, Stethoscope, Power, User, History, Check, Bug, ClipboardList, Eye, Zap, TrendingDown, Ban, Minimize2, Radio, Target, GitCommit, CircleDot, Droplets, Layers, SplitSquareHorizontal, Wind, Menu, Hand, Search } from 'lucide-react';
 
 /* =========================================================================================
    GLOSARIO Y TERMINOLOGÍA OFICIAL (NO CAMBIAR)
@@ -78,7 +78,13 @@ const SidebarLeft = ({ state, actions }) => {
   const [pressedTool, setPressedTool] = useState(null);
   const [showSettings, setShowSettings] = useState(false); 
   const [findingsPage, setFindingsPage] = useState(0);
+  const [showAllTools, setShowAllTools] = useState(false);
   const fileInputRef = useRef(null);
+
+  // Reiniciar showAllTools al cambiar de filtro
+  useEffect(() => {
+      setShowAllTools(false);
+  }, [toolFilter]);
 
   // Auto-cambiar el filtro de herramientas basado en la anatomía seleccionada
   useEffect(() => {
@@ -160,10 +166,20 @@ const SidebarLeft = ({ state, actions }) => {
 
   const leftTools = [];
   const rightTools = [];
+  let hasMoreTools = false;
+  
   if (state.leftPanelMode === 'tools') {
-      const half = Math.ceil(currentCategoryToolsFiltered.length / 2);
-      leftTools.push(...currentCategoryToolsFiltered.slice(0, half));
-      rightTools.push(...currentCategoryToolsFiltered.slice(half));
+      let toolsToRender = currentCategoryToolsFiltered;
+      const MAX_VISIBLE = 12; // 6 izquierda, 6 derecha
+      hasMoreTools = toolsToRender.length > MAX_VISIBLE;
+      
+      if (!showAllTools && hasMoreTools) {
+          toolsToRender = toolsToRender.slice(0, MAX_VISIBLE);
+      }
+      
+      const half = Math.ceil(toolsToRender.length / 2);
+      leftTools.push(...toolsToRender.slice(0, half));
+      rightTools.push(...toolsToRender.slice(half));
   }
 
   const renderToolButton = (toolId) => {
@@ -261,16 +277,30 @@ const SidebarLeft = ({ state, actions }) => {
       {state.leftPanelMode === 'tools' && state.isMobilePanelOpen && (
           <>
               {/* Lado Izquierdo */}
-              <div className="fixed left-2 md:left-6 top-1/2 -translate-y-1/2 flex flex-col gap-2 md:gap-4 z-[140] pointer-events-none">
+              <div className="fixed left-2 md:left-6 top-[45%] -translate-y-1/2 flex flex-col gap-2 md:gap-4 z-[140] pointer-events-none max-h-[85vh] overflow-y-auto hide-scrollbar">
                   <div className="flex flex-col gap-2 md:gap-4 pointer-events-auto">
                       {leftTools.map(toolId => renderToolButton(toolId))}
                   </div>
               </div>
 
               {/* Lado Derecho */}
-              <div className="fixed right-2 md:right-6 top-1/2 -translate-y-1/2 flex flex-col gap-2 md:gap-4 z-[140] pointer-events-none">
+              <div className="fixed right-2 md:right-6 top-[45%] -translate-y-1/2 flex flex-col gap-2 md:gap-4 z-[140] pointer-events-none max-h-[85vh] overflow-y-auto hide-scrollbar">
                   <div className="flex flex-col gap-2 md:gap-4 pointer-events-auto">
                       {rightTools.map(toolId => renderToolButton(toolId))}
+                      
+                      {/* Botón PLUS/MINUS si hay más herramientas */}
+                      {hasMoreTools && (
+                          <button 
+                              onClick={() => setShowAllTools(!showAllTools)} 
+                              className="flex flex-col items-center justify-center w-12 h-12 md:w-14 md:h-14 rounded-full bg-white/5 border border-white/10 text-gray-400 hover:text-white hover:bg-white/20 hover:scale-110 transition-all shadow-[0_0_15px_rgba(255,255,255,0.05)]"
+                              title={showAllTools ? "Ver Menos" : "Ver Más"}
+                          >
+                              {showAllTools ? <Minus size={20} /> : <Plus size={20} />}
+                              <span className="text-[8px] md:text-[9px] font-bold uppercase mt-1">
+                                  {showAllTools ? 'Menos' : 'Más'}
+                              </span>
+                          </button>
+                      )}
                   </div>
               </div>
           </>
