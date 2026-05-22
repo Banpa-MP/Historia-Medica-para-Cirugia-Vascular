@@ -2424,8 +2424,8 @@ const HistoricalStudiesModal = ({ isOpen, onClose, onLoadStudy }) => {
       
       {/* Overlay removido a petición del usuario para permitir interacción con el mapa */}
       
-      {/* 1. BOTONERA DE HALLAZGOS (Panel Lateral con Herramientas Clínicas) REMOVIDO POR SOLICITUD DEL USUARIO */}
-      {/* <SidebarLeft state={state} actions={actions} /> */}
+      {/* 1. BOTONERA DE HALLAZGOS (Panel Lateral con Herramientas Clínicas) */}
+      <SidebarLeft state={state} actions={actions} />
       
       <div className={`flex-1 h-full relative z-10 flex flex-col transition-all duration-300 translate-x-0`}>
           <MapCanvas state={state} actions={actions} />
@@ -2441,7 +2441,7 @@ const HistoricalStudiesModal = ({ isOpen, onClose, onLoadStudy }) => {
       <div className="fixed bottom-0 left-0 w-full flex items-center justify-center gap-2 sm:gap-4 md:gap-8 px-2 py-3 md:py-4 pb-safe rounded-t-[24px] backdrop-blur-3xl bg-[#0a0a0a]/85 border-t border-white/10 shadow-[0_-15px_40px_rgba(0,0,0,0.8)] z-[150] pointer-events-auto">
           
           {/* Botón Síntomas */}
-          <button onClick={() => { if(state.toolFilter === 'sintoma' && state.leftPanelMode === 'tools') actions.setLeftPanelMode('views'); else { actions.setLeftPanelMode('tools'); setToolFilter('sintoma'); } }} className={`flex flex-col items-center justify-center w-12 h-12 md:w-14 md:h-14 rounded-full transition-all duration-300 ${state.toolFilter === 'sintoma' && state.leftPanelMode === 'tools' ? 'bg-white/10 text-blue-400 scale-110 shadow-[inset_0_1px_4px_rgba(255,255,255,0.2),0_4px_12px_rgba(59,130,246,0.2)]' : 'text-gray-400 hover:text-white hover:bg-white/5'}`} title="Todos los Síntomas">
+          <button onClick={() => { actions.setIsMobilePanelOpen(true); if(state.toolFilter === 'sintoma' && state.leftPanelMode === 'tools') actions.setLeftPanelMode('views'); else { actions.setLeftPanelMode('tools'); setToolFilter('sintoma'); } }} className={`flex flex-col items-center justify-center w-12 h-12 md:w-14 md:h-14 rounded-full transition-all duration-300 ${state.toolFilter === 'sintoma' && state.leftPanelMode === 'tools' ? 'bg-white/10 text-blue-400 scale-110 shadow-[inset_0_1px_4px_rgba(255,255,255,0.2),0_4px_12px_rgba(59,130,246,0.2)]' : 'text-gray-400 hover:text-white hover:bg-white/5'}`} title="Todos los Síntomas">
               <Radio className="w-5 h-5 mb-0.5" style={{ filter: state.toolFilter === 'sintoma' && state.leftPanelMode === 'tools' ? 'drop-shadow(0 0 8px rgba(59,130,246,0.8))' : 'none' }} />
               <span className="text-[8px] md:text-[9px] font-bold uppercase tracking-wider">Síntomas</span>
           </button>
@@ -2449,19 +2449,19 @@ const HistoricalStudiesModal = ({ isOpen, onClose, onLoadStudy }) => {
           <div className="w-[1px] h-8 bg-white/10 mx-1"></div>
 
           {/* Botón Vascular (Venas + Arterial) */}
-          <button onClick={() => { if(state.toolFilter === 'vascular' && state.leftPanelMode === 'tools') actions.setLeftPanelMode('views'); else { actions.setLeftPanelMode('tools'); setToolFilter('vascular'); } }} className={`flex flex-col items-center justify-center w-12 h-12 md:w-14 md:h-14 rounded-full transition-all duration-300 ${state.toolFilter === 'vascular' && state.leftPanelMode === 'tools' ? 'bg-white/10 text-red-400 scale-110 shadow-[inset_0_1px_4px_rgba(255,255,255,0.2),0_4px_12px_rgba(239,68,68,0.2)]' : 'text-gray-400 hover:text-white hover:bg-white/5'}`} title="Signos Vasculares (Arterial y Venoso)">
+          <button onClick={() => { actions.setIsMobilePanelOpen(true); if(state.toolFilter === 'vascular' && state.leftPanelMode === 'tools') actions.setLeftPanelMode('views'); else { actions.setLeftPanelMode('tools'); setToolFilter('vascular'); } }} className={`flex flex-col items-center justify-center w-12 h-12 md:w-14 md:h-14 rounded-full transition-all duration-300 ${state.toolFilter === 'vascular' && state.leftPanelMode === 'tools' ? 'bg-white/10 text-red-400 scale-110 shadow-[inset_0_1px_4px_rgba(255,255,255,0.2),0_4px_12px_rgba(239,68,68,0.2)]' : 'text-gray-400 hover:text-white hover:bg-white/5'}`} title="Signos Vasculares (Arterial y Venoso)">
               <Activity className="w-5 h-5 mb-0.5" style={{ filter: state.toolFilter === 'vascular' && state.leftPanelMode === 'tools' ? 'drop-shadow(0 0 8px rgba(239,68,68,0.8))' : 'none' }} />
               <span className="text-[8px] md:text-[9px] font-bold uppercase tracking-wider">Vascular</span>
           </button>
 
           {/* Botón Cutáneo (Piel + Úlceras/Lesiones) */}
-          <button onClick={() => { if(state.toolFilter === 'cutaneo' && state.leftPanelMode === 'tools') actions.setLeftPanelMode('views'); else { actions.setLeftPanelMode('tools'); setToolFilter('cutaneo'); } }} className={`flex flex-col items-center justify-center w-12 h-12 md:w-14 md:h-14 rounded-full transition-all duration-300 ${state.toolFilter === 'cutaneo' && state.leftPanelMode === 'tools' ? 'bg-white/10 text-green-400 scale-110 shadow-[inset_0_1px_4px_rgba(255,255,255,0.2),0_4px_12px_rgba(34,197,94,0.2)]' : 'text-gray-400 hover:text-white hover:bg-white/5'}`} title="Cambios Cutáneos y Lesiones">
+          <button onClick={() => { actions.setIsMobilePanelOpen(true); if(state.toolFilter === 'cutaneo' && state.leftPanelMode === 'tools') actions.setLeftPanelMode('views'); else { actions.setLeftPanelMode('tools'); setToolFilter('cutaneo'); } }} className={`flex flex-col items-center justify-center w-12 h-12 md:w-14 md:h-14 rounded-full transition-all duration-300 ${state.toolFilter === 'cutaneo' && state.leftPanelMode === 'tools' ? 'bg-white/10 text-green-400 scale-110 shadow-[inset_0_1px_4px_rgba(255,255,255,0.2),0_4px_12px_rgba(34,197,94,0.2)]' : 'text-gray-400 hover:text-white hover:bg-white/5'}`} title="Cambios Cutáneos y Lesiones">
               <Layers className="w-5 h-5 mb-0.5" style={{ filter: state.toolFilter === 'cutaneo' && state.leftPanelMode === 'tools' ? 'drop-shadow(0 0 8px rgba(34,197,94,0.8))' : 'none' }} />
               <span className="text-[8px] md:text-[9px] font-bold uppercase tracking-wider">Cutáneo</span>
           </button>
 
           {/* Botón Quirúrgico */}
-          <button onClick={() => { if(state.toolFilter === 'quirurgico' && state.leftPanelMode === 'tools') actions.setLeftPanelMode('views'); else { actions.setLeftPanelMode('tools'); setToolFilter('quirurgico'); } }} className={`flex flex-col items-center justify-center w-12 h-12 md:w-14 md:h-14 rounded-full transition-all duration-300 ${state.toolFilter === 'quirurgico' && state.leftPanelMode === 'tools' ? 'bg-white/10 text-purple-400 scale-110 shadow-[inset_0_1px_4px_rgba(255,255,255,0.2),0_4px_12px_rgba(168,85,247,0.2)]' : 'text-gray-400 hover:text-white hover:bg-white/5'}`} title="Quirúrgico e Intervenciones">
+          <button onClick={() => { actions.setIsMobilePanelOpen(true); if(state.toolFilter === 'quirurgico' && state.leftPanelMode === 'tools') actions.setLeftPanelMode('views'); else { actions.setLeftPanelMode('tools'); setToolFilter('quirurgico'); } }} className={`flex flex-col items-center justify-center w-12 h-12 md:w-14 md:h-14 rounded-full transition-all duration-300 ${state.toolFilter === 'quirurgico' && state.leftPanelMode === 'tools' ? 'bg-white/10 text-purple-400 scale-110 shadow-[inset_0_1px_4px_rgba(255,255,255,0.2),0_4px_12px_rgba(168,85,247,0.2)]' : 'text-gray-400 hover:text-white hover:bg-white/5'}`} title="Quirúrgico e Intervenciones">
               <Plus className="w-5 h-5 mb-0.5" style={{ filter: state.toolFilter === 'quirurgico' && state.leftPanelMode === 'tools' ? 'drop-shadow(0 0 8px rgba(168,85,247,0.8))' : 'none' }} />
               <span className="text-[8px] md:text-[9px] font-bold uppercase tracking-wider">Qx</span>
           </button>
