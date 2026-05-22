@@ -639,6 +639,11 @@ const ModularSvgViewerCore = ({ viewKey, state, actions, THEME, DynamicPointLaye
             view: exactViewKey, 
             targetIds: targetIds 
         });
+        
+        // Habilitar automáticamente el panel de herramientas al seleccionar una región
+        if (actions.setLeftPanelMode) {
+            actions.setLeftPanelMode('tools');
+        }
 
         // Timer para Efecto Lupa (Long-Press de 400ms)
         if (pressTimerRef.current) clearTimeout(pressTimerRef.current);
@@ -998,6 +1003,12 @@ const ModularSvgViewerCore = ({ viewKey, state, actions, THEME, DynamicPointLaye
                     // 2. Consolidación de VMP o COD Central / SSR / DX
                     const isConsolidated = (activeLayer === null) && (cleanBaseId.startsWith('COA-') || cleanBaseId.startsWith('DX-') || cleanBaseId.startsWith('COD-') || cleanBaseId.startsWith('VMP-'));
                     if (isConsolidated) {
+                        // REGLA DEL USUARIO: "Solo dibújalos una sola vez"
+                        // Evita pintar el mismo icono múltiple veces cuando COA, DX y BASE existen en el mismo render
+                        if (activeLayer === null && !cleanBaseId.startsWith('COA-')) {
+                            return null;
+                        }
+                        
                         const prefixMatch = cleanBaseId.match(/^(COA-|COB-|COC-|COD-|DX-|SIN-|ORI-|VMP-)/);
                         const baseSuffix = prefixMatch ? cleanBaseId.substring(prefixMatch[0].length) : cleanBaseId;
                         let nodeState = state.examStates[cleanBaseId] ? JSON.parse(JSON.stringify(state.examStates[cleanBaseId])) : null;
@@ -1467,15 +1478,20 @@ export const ModularSvgViewer = (props) => {
                 {/* VISTA MÓVIL: 3 Dashboards (Resumen Izq, Resumen Der, Vista Diagnóstica) */}
                 <div 
                     className={`w-full h-full md:hidden flex flex-col items-center justify-center overflow-x-auto gap-2 px-4 snap-x ${!isDxMode ? 'cursor-pointer' : ''}`}
-                    onClick={() => !isDxMode && props.actions.setLeg(props.state.leg === 'DERECHA' ? 'IZQUIERDA' : 'DERECHA')}
-                    title={!isDxMode ? "Tocar para cambiar de pierna" : ""}
+                    onPointerDown={(e) => {
+                        // Solo cambiar de pierna si el clic fue directamente en el fondo
+                        if (!isDxMode && e.target === e.currentTarget) {
+                            props.actions.setLeg(props.state.leg === 'DERECHA' ? 'IZQUIERDA' : 'DERECHA');
+                        }
+                    }}
+                    title={!isDxMode ? "Tocar fuera de la pierna para cambiar de lado" : ""}
                 >
                     {isDxMode ? (
-                        <div className="flex flex-col items-center justify-center w-full h-full">
-                            <div className="absolute top-4 bg-red-500/20 border border-red-500/50 text-red-400 font-bold px-4 py-1 rounded-full text-xs uppercase tracking-widest backdrop-blur z-10">
+                        <div className="flex flex-col items-center justify-center w-full h-full pointer-events-none">
+                            <div className="absolute top-4 bg-red-500/20 border border-red-500/50 text-red-400 font-bold px-4 py-1 rounded-full text-xs uppercase tracking-widest backdrop-blur z-10 pointer-events-auto">
                                 Vista Diagnóstica
                             </div>
-                            <div className="w-full h-full flex items-center justify-center pointer-events-none p-4 mt-8">
+                            <div className="w-full h-full flex items-center justify-center p-4 mt-8 pointer-events-auto">
                                 <ModularSvgViewerCore 
                                     {...props} 
                                     viewKey="dashboard-dx" 
@@ -1486,8 +1502,8 @@ export const ModularSvgViewer = (props) => {
                             </div>
                         </div>
                     ) : (
-                        <div className="flex flex-col items-center justify-center w-full h-full">
-                            <div className="w-full h-full flex items-center justify-center pointer-events-none p-4 mt-8">
+                        <div className="flex flex-col items-center justify-center w-full h-full pointer-events-none">
+                            <div className="w-full h-full flex items-center justify-center p-4 mt-8 pointer-events-auto">
                                 <ModularSvgViewerCore 
                                     {...props} 
                                     forcedLeg={props.state.leg} 
