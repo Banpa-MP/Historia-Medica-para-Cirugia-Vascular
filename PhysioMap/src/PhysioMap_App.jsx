@@ -2434,10 +2434,10 @@ const HistoricalStudiesModal = ({ isOpen, onClose, onLoadStudy }) => {
       
       {/* Overlay removido a petición del usuario para permitir interacción con el mapa */}
       
-      {/* 1. BOTONERA DE HALLAZGOS (Panel Lateral con Herramientas Clínicas) */}
-      <SidebarLeft state={state} actions={actions} />
+      {/* 1. BOTONERA DE HALLAZGOS (Panel Lateral con Herramientas Clínicas) REMOVIDO POR SOLICITUD DEL USUARIO */}
+      {/* <SidebarLeft state={state} actions={actions} /> */}
       
-      <div className={`flex-1 h-full relative z-10 flex flex-col transition-all duration-300 ${state.isMobilePanelOpen ? (isLeftHanded ? '-translate-x-[100px]' : 'translate-x-[100px]') : 'translate-x-0'}`}>
+      <div className={`flex-1 h-full relative z-10 flex flex-col transition-all duration-300 translate-x-0`}>
           <MapCanvas state={state} actions={actions} />
       </div>
       
