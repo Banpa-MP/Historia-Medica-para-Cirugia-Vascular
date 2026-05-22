@@ -91,8 +91,10 @@ const SidebarLeft = ({ state, actions }) => {
       if (activeElement && activeElement.id) {
           if (activeElement.id.startsWith('SIN-')) {
               if (toolFilter !== 'sintoma') setToolFilter('sintoma');
-          } else if (activeElement.id.startsWith('COA-')) {
-              if (toolFilter !== 'vascular') setToolFilter('vascular');
+          } else if (activeElement.id.startsWith('COA-') || activeElement.id.startsWith('PER-')) {
+              if (toolFilter !== 'venas') setToolFilter('venas');
+          } else if (activeElement.id.startsWith('ART-') || activeElement.id.startsWith('PUL-')) {
+              if (toolFilter !== 'arterial') setToolFilter('arterial');
           }
       }
   }, [activeElement, toolFilter, setToolFilter]);
