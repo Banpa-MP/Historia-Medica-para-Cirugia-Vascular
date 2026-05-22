@@ -170,7 +170,9 @@ const SidebarLeft = ({ state, actions }) => {
   let hasPrevPage = false;
   
   if (state.leftPanelMode === 'tools') {
-      const MAX_VISIBLE = 14; // 7 izquierda, 7 derecha
+      const totalTools = currentCategoryToolsFiltered.length;
+      // Si hay más de 14 iconos, dividimos equitativamente en exactamente 2 páginas.
+      const MAX_VISIBLE = totalTools > 14 ? Math.ceil(totalTools / 2) : totalTools; 
       const startIndex = localToolPage * MAX_VISIBLE;
       
       let toolsToRender = currentCategoryToolsFiltered.slice(startIndex, startIndex + MAX_VISIBLE);
