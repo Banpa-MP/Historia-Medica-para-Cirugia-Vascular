@@ -122,14 +122,10 @@ const SidebarLeft = ({ state, actions }) => {
           return assignedToolIds.has(toolId);
       } else if (state.toolFilter === 'sintoma') {
           return tool.type === 'sintoma';
-      } else if (state.toolFilter === 'ulcera') {
-          return ULCERA_TOOLS.includes(toolId);
-      } else if (state.toolFilter === 'venas') {
-          return tool.type === 'signo' && tool.system === 'venoso' && !ULCERA_TOOLS.includes(toolId);
-      } else if (state.toolFilter === 'piel') {
-          return tool.type === 'signo' && (tool.system === 'linfatico' || tool.category === 'piel') && tool.system !== 'venoso' && !ULCERA_TOOLS.includes(toolId);
-      } else if (state.toolFilter === 'arterial') {
-          return tool.type === 'signo' && (tool.system === 'arterial' || tool.category === 'pulso') && !ULCERA_TOOLS.includes(toolId);
+      } else if (state.toolFilter === 'vascular') {
+          return tool.type === 'signo' && (tool.system === 'venoso' || tool.system === 'arterial' || tool.category === 'pulso');
+      } else if (state.toolFilter === 'cutaneo') {
+          return tool.type === 'signo' && (tool.system === 'linfatico' || tool.category === 'piel' || ULCERA_TOOLS.includes(toolId));
       } else if (state.toolFilter === 'quirurgico') {
           return tool.category === 'intervencion' || tool.category === 'otro' || toolId.startsWith('draw_');
       } else if (state.toolFilter === 'antecedente') {
@@ -198,14 +194,10 @@ const SidebarLeft = ({ state, actions }) => {
           
           if (state.toolFilter === 'sintoma') {
               isToolDisabled = tool.type !== 'sintoma' && toolId !== 'photo';
-          } else if (state.toolFilter === 'ulcera') {
-              isToolDisabled = !ULCERA_TOOLS.includes(toolId) && toolId !== 'photo';
-          } else if (state.toolFilter === 'venas') {
-              isToolDisabled = !(tool.system === 'venoso' && tool.type === 'signo') && !['draw_varice', 'draw_telangiectasia', 'photo'].includes(toolId);
-          } else if (state.toolFilter === 'piel') {
-              isToolDisabled = !(tool.category === 'piel' && tool.type === 'signo') && toolId !== 'photo';
-          } else if (state.toolFilter === 'arterial') {
-              isToolDisabled = !(tool.system === 'arterial' && tool.type === 'signo') && toolId !== 'photo';
+          } else if (state.toolFilter === 'vascular') {
+              isToolDisabled = !(tool.type === 'signo' && (tool.system === 'venoso' || tool.system === 'arterial' || tool.category === 'pulso')) && !['draw_varice', 'draw_telangiectasia', 'photo'].includes(toolId);
+          } else if (state.toolFilter === 'cutaneo') {
+              isToolDisabled = !(tool.type === 'signo' && (tool.system === 'linfatico' || tool.category === 'piel' || ULCERA_TOOLS.includes(toolId))) && toolId !== 'photo';
           } else if (state.toolFilter === 'quirurgico') {
               isToolDisabled = !QUIRURGICO_TOOLS.includes(toolId) && !['draw_green', 'draw_yellow', 'photo'].includes(toolId);
           } else if (state.toolFilter === 'ssr') {
@@ -751,10 +743,8 @@ const MapCanvas = ({ state, actions }) => {
           
           if (state.toolFilter === 'ssr') return assignedToolIds.has(toolId);
           if (state.toolFilter === 'sintoma') return tool.type === 'sintoma';
-          if (state.toolFilter === 'ulcera') return ULCERA_TOOLS.includes(toolId);
-          if (state.toolFilter === 'venas') return tool.type === 'signo' && tool.system === 'venoso' && !ULCERA_TOOLS.includes(toolId);
-          if (state.toolFilter === 'piel') return tool.type === 'signo' && (tool.system === 'linfatico' || tool.category === 'piel') && tool.system !== 'venoso' && !ULCERA_TOOLS.includes(toolId);
-          if (state.toolFilter === 'arterial') return tool.type === 'signo' && (tool.system === 'arterial' || tool.category === 'pulso') && !ULCERA_TOOLS.includes(toolId);
+          if (state.toolFilter === 'vascular') return tool.type === 'signo' && (tool.system === 'venoso' || tool.system === 'arterial' || tool.category === 'pulso');
+          if (state.toolFilter === 'cutaneo') return tool.type === 'signo' && (tool.system === 'linfatico' || tool.category === 'piel' || ULCERA_TOOLS.includes(toolId));
           if (state.toolFilter === 'quirurgico') return tool.category === 'intervencion' || tool.category === 'otro' || toolId.startsWith('draw_');
           if (state.toolFilter === 'antecedente') return tool.type === 'antecedente';
           return false;
@@ -2449,11 +2439,6 @@ const HistoricalStudiesModal = ({ isOpen, onClose, onLoadStudy }) => {
       
       {/* MENÚ INFERIOR EDGE-TO-EDGE (Full Width) */}
       <div className="fixed bottom-0 left-0 w-full flex items-center justify-center gap-2 sm:gap-4 md:gap-8 px-2 py-3 md:py-4 pb-safe rounded-t-[24px] backdrop-blur-3xl bg-[#0a0a0a]/85 border-t border-white/10 shadow-[0_-15px_40px_rgba(0,0,0,0.8)] z-[150] pointer-events-auto">
-          {/* Botón General (Antes SSR) */}
-          <button onClick={() => { if(state.toolFilter === 'ssr' && state.leftPanelMode === 'tools') actions.setLeftPanelMode('views'); else { actions.setLeftPanelMode('tools'); setToolFilter('ssr'); } }} className={`flex flex-col items-center justify-center w-12 h-12 md:w-14 md:h-14 rounded-full transition-all duration-300 ${state.toolFilter === 'ssr' && state.leftPanelMode === 'tools' ? 'bg-white/10 text-yellow-400 scale-110 shadow-[inset_0_1px_4px_rgba(255,255,255,0.2),0_4px_12px_rgba(234,179,8,0.2)]' : 'text-gray-400 hover:text-white hover:bg-white/5'}`} title="Todos los Hallazgos">
-              <Activity className="w-5 h-5 mb-0.5" style={{ filter: state.toolFilter === 'ssr' && state.leftPanelMode === 'tools' ? 'drop-shadow(0 0 8px rgba(234,179,8,0.8))' : 'none' }} />
-              <span className="text-[8px] md:text-[9px] font-bold uppercase tracking-wider">Dx</span>
-          </button>
           
           {/* Botón Síntomas */}
           <button onClick={() => { if(state.toolFilter === 'sintoma' && state.leftPanelMode === 'tools') actions.setLeftPanelMode('views'); else { actions.setLeftPanelMode('tools'); setToolFilter('sintoma'); } }} className={`flex flex-col items-center justify-center w-12 h-12 md:w-14 md:h-14 rounded-full transition-all duration-300 ${state.toolFilter === 'sintoma' && state.leftPanelMode === 'tools' ? 'bg-white/10 text-blue-400 scale-110 shadow-[inset_0_1px_4px_rgba(255,255,255,0.2),0_4px_12px_rgba(59,130,246,0.2)]' : 'text-gray-400 hover:text-white hover:bg-white/5'}`} title="Todos los Síntomas">
@@ -2463,28 +2448,16 @@ const HistoricalStudiesModal = ({ isOpen, onClose, onLoadStudy }) => {
 
           <div className="w-[1px] h-8 bg-white/10 mx-1"></div>
 
-          {/* Botón Venas */}
-          <button onClick={() => { if(state.toolFilter === 'venas' && state.leftPanelMode === 'tools') actions.setLeftPanelMode('views'); else { actions.setLeftPanelMode('tools'); setToolFilter('venas'); } }} className={`flex flex-col items-center justify-center w-12 h-12 md:w-14 md:h-14 rounded-full transition-all duration-300 ${state.toolFilter === 'venas' && state.leftPanelMode === 'tools' ? 'bg-white/10 text-red-400 scale-110 shadow-[inset_0_1px_4px_rgba(255,255,255,0.2),0_4px_12px_rgba(239,68,68,0.2)]' : 'text-gray-400 hover:text-white hover:bg-white/5'}`} title="Signos Venosos">
-              <Droplets className="w-5 h-5 mb-0.5" style={{ filter: state.toolFilter === 'venas' && state.leftPanelMode === 'tools' ? 'drop-shadow(0 0 8px rgba(239,68,68,0.8))' : 'none' }} />
-              <span className="text-[8px] md:text-[9px] font-bold uppercase tracking-wider">Venas</span>
+          {/* Botón Vascular (Venas + Arterial) */}
+          <button onClick={() => { if(state.toolFilter === 'vascular' && state.leftPanelMode === 'tools') actions.setLeftPanelMode('views'); else { actions.setLeftPanelMode('tools'); setToolFilter('vascular'); } }} className={`flex flex-col items-center justify-center w-12 h-12 md:w-14 md:h-14 rounded-full transition-all duration-300 ${state.toolFilter === 'vascular' && state.leftPanelMode === 'tools' ? 'bg-white/10 text-red-400 scale-110 shadow-[inset_0_1px_4px_rgba(255,255,255,0.2),0_4px_12px_rgba(239,68,68,0.2)]' : 'text-gray-400 hover:text-white hover:bg-white/5'}`} title="Signos Vasculares (Arterial y Venoso)">
+              <Activity className="w-5 h-5 mb-0.5" style={{ filter: state.toolFilter === 'vascular' && state.leftPanelMode === 'tools' ? 'drop-shadow(0 0 8px rgba(239,68,68,0.8))' : 'none' }} />
+              <span className="text-[8px] md:text-[9px] font-bold uppercase tracking-wider">Vascular</span>
           </button>
 
-          {/* Botón Piel */}
-          <button onClick={() => { if(state.toolFilter === 'piel' && state.leftPanelMode === 'tools') actions.setLeftPanelMode('views'); else { actions.setLeftPanelMode('tools'); setToolFilter('piel'); } }} className={`flex flex-col items-center justify-center w-12 h-12 md:w-14 md:h-14 rounded-full transition-all duration-300 ${state.toolFilter === 'piel' && state.leftPanelMode === 'tools' ? 'bg-white/10 text-green-400 scale-110 shadow-[inset_0_1px_4px_rgba(255,255,255,0.2),0_4px_12px_rgba(34,197,94,0.2)]' : 'text-gray-400 hover:text-white hover:bg-white/5'}`} title="Cambios Cutáneos">
-              <Layers className="w-5 h-5 mb-0.5" style={{ filter: state.toolFilter === 'piel' && state.leftPanelMode === 'tools' ? 'drop-shadow(0 0 8px rgba(34,197,94,0.8))' : 'none' }} />
-              <span className="text-[8px] md:text-[9px] font-bold uppercase tracking-wider">Piel</span>
-          </button>
-
-          {/* Botón Lesiones */}
-          <button onClick={() => { if(state.toolFilter === 'ulcera' && state.leftPanelMode === 'tools') actions.setLeftPanelMode('views'); else { actions.setLeftPanelMode('tools'); setToolFilter('ulcera'); } }} className={`flex flex-col items-center justify-center w-12 h-12 md:w-14 md:h-14 rounded-full transition-all duration-300 ${state.toolFilter === 'ulcera' && state.leftPanelMode === 'tools' ? 'bg-white/10 text-orange-400 scale-110 shadow-[inset_0_1px_4px_rgba(255,255,255,0.2),0_4px_12px_rgba(249,115,22,0.2)]' : 'text-gray-400 hover:text-white hover:bg-white/5'}`} title="Lesiones">
-              <Target className="w-5 h-5 mb-0.5" style={{ filter: state.toolFilter === 'ulcera' && state.leftPanelMode === 'tools' ? 'drop-shadow(0 0 8px rgba(249,115,22,0.8))' : 'none' }} />
-              <span className="text-[8px] md:text-[9px] font-bold uppercase tracking-wider">LESIONES</span>
-          </button>
-
-          {/* Botón Arterial */}
-          <button onClick={() => { if(state.toolFilter === 'arterial' && state.leftPanelMode === 'tools') actions.setLeftPanelMode('views'); else { actions.setLeftPanelMode('tools'); setToolFilter('arterial'); } }} className={`flex flex-col items-center justify-center w-12 h-12 md:w-14 md:h-14 rounded-full transition-all duration-300 ${state.toolFilter === 'arterial' && state.leftPanelMode === 'tools' ? 'bg-white/10 text-cyan-400 scale-110 shadow-[inset_0_1px_4px_rgba(255,255,255,0.2),0_4px_12px_rgba(34,211,238,0.2)]' : 'text-gray-400 hover:text-white hover:bg-white/5'}`} title="Signos Arteriales">
-              <ActivitySquare className="w-5 h-5 mb-0.5" style={{ filter: state.toolFilter === 'arterial' && state.leftPanelMode === 'tools' ? 'drop-shadow(0 0 8px rgba(34,211,238,0.8))' : 'none' }} />
-              <span className="text-[8px] md:text-[9px] font-bold uppercase tracking-wider">Arterial</span>
+          {/* Botón Cutáneo (Piel + Úlceras/Lesiones) */}
+          <button onClick={() => { if(state.toolFilter === 'cutaneo' && state.leftPanelMode === 'tools') actions.setLeftPanelMode('views'); else { actions.setLeftPanelMode('tools'); setToolFilter('cutaneo'); } }} className={`flex flex-col items-center justify-center w-12 h-12 md:w-14 md:h-14 rounded-full transition-all duration-300 ${state.toolFilter === 'cutaneo' && state.leftPanelMode === 'tools' ? 'bg-white/10 text-green-400 scale-110 shadow-[inset_0_1px_4px_rgba(255,255,255,0.2),0_4px_12px_rgba(34,197,94,0.2)]' : 'text-gray-400 hover:text-white hover:bg-white/5'}`} title="Cambios Cutáneos y Lesiones">
+              <Layers className="w-5 h-5 mb-0.5" style={{ filter: state.toolFilter === 'cutaneo' && state.leftPanelMode === 'tools' ? 'drop-shadow(0 0 8px rgba(34,197,94,0.8))' : 'none' }} />
+              <span className="text-[8px] md:text-[9px] font-bold uppercase tracking-wider">Cutáneo</span>
           </button>
 
           {/* Botón Quirúrgico */}
