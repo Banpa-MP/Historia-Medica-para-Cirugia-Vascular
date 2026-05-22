@@ -1,5 +1,5 @@
 import React, { useState, useEffect, useRef } from 'react';
-import { Activity, MousePointerClick, AlertTriangle, ChevronLeft, ChevronRight, ChevronUp, ChevronDown, Droplet, Sparkles, Copy, X, Plus, Minus, CornerUpLeft, Settings2, Save, Flame, Snowflake, ActivitySquare, Trash2, Edit2, Camera, Waves, Info, ShieldAlert, CheckCircle2, Circle, ListChecks, Stethoscope, Power, User, History, Check, Bug, ClipboardList, Eye, Zap, TrendingDown, Ban, Minimize2, Radio, Target, GitCommit, CircleDot, Droplets, Layers, SplitSquareHorizontal, Wind, Menu, Hand, Search } from 'lucide-react';
+import { Activity, MousePointerClick, AlertTriangle, ChevronLeft, ChevronRight, ChevronUp, ChevronDown, Droplet, Sparkles, Copy, X, Plus, Minus, RefreshCw, CornerUpLeft, Settings2, Save, Flame, Snowflake, ActivitySquare, Trash2, Edit2, Camera, Waves, Info, ShieldAlert, CheckCircle2, Circle, ListChecks, Stethoscope, Power, User, History, Check, Bug, ClipboardList, Eye, Zap, TrendingDown, Ban, Minimize2, Radio, Target, GitCommit, CircleDot, Droplets, Layers, SplitSquareHorizontal, Wind, Menu, Hand, Search } from 'lucide-react';
 
 /* =========================================================================================
    GLOSARIO Y TERMINOLOGÍA OFICIAL (NO CAMBIAR)
@@ -289,23 +289,14 @@ const SidebarLeft = ({ state, actions }) => {
                   <div className="flex flex-col gap-2 md:gap-4 pointer-events-auto">
                       {rightTools.map(toolId => renderToolButton(toolId))}
                       
-                      {/* Botones de Paginación */}
-                      {hasNextPage && (
+                      {/* Botón Conmutador de Páginas */}
+                      {(hasNextPage || hasPrevPage) && (
                           <button 
-                              onClick={() => setLocalToolPage(p => p + 1)} 
+                              onClick={() => setLocalToolPage(p => hasNextPage ? p + 1 : 0)} 
                               className="flex flex-col items-center justify-center w-12 h-12 md:w-14 md:h-14 rounded-full bg-white/5 border border-white/10 text-gray-400 hover:text-white hover:bg-white/20 hover:scale-110 transition-all shadow-[0_0_15px_rgba(255,255,255,0.05)]"
-                              title="Página Siguiente"
+                              title="Siguientes Herramientas"
                           >
-                              <Plus size={20} />
-                          </button>
-                      )}
-                      {hasPrevPage && (
-                          <button 
-                              onClick={() => setLocalToolPage(p => p - 1)} 
-                              className="flex flex-col items-center justify-center w-12 h-12 md:w-14 md:h-14 rounded-full bg-white/5 border border-white/10 text-gray-400 hover:text-white hover:bg-white/20 hover:scale-110 transition-all shadow-[0_0_15px_rgba(255,255,255,0.05)]"
-                              title="Página Anterior"
-                          >
-                              <Minus size={20} />
+                              <RefreshCw size={20} />
                           </button>
                       )}
                   </div>
