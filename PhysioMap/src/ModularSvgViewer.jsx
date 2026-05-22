@@ -1524,7 +1524,9 @@ export const ModularSvgViewer = (props) => {
                         const targetTag = e.target.tagName.toLowerCase();
                         if (props.state.activeElement) {
                             props.actions.setActiveElement(null);
-                        } else if (!isDxMode && (targetTag === 'svg' || targetTag === 'div' || targetTag === 'main')) {
+                        } else if (!isDxMode && props.isMobile && (targetTag === 'svg' || targetTag === 'div' || targetTag === 'main')) {
+                            // Solo alternar pierna en la vista de dos piernas si estamos en una tablet (isMobile = true). 
+                            // En PC reales (pantallas anchas sin tacto), no alternar.
                             props.actions.setLeg(props.state.leg === 'DERECHA' ? 'IZQUIERDA' : 'DERECHA');
                         }
                     }}
