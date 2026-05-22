@@ -1518,7 +1518,17 @@ export const ModularSvgViewer = (props) => {
                 </div>
                 
                 {/* VISTA PC: 2 Piernas (Derecha e Izquierda) con Pestañas */}
-                <div className="w-full h-full hidden md:flex flex-row items-center justify-center gap-12 p-8 overflow-hidden">
+                <div 
+                    className="w-full h-full hidden md:flex flex-row items-center justify-center gap-12 p-8 overflow-hidden"
+                    onPointerDown={(e) => {
+                        const targetTag = e.target.tagName.toLowerCase();
+                        if (props.state.activeElement) {
+                            props.actions.setActiveElement(null);
+                        } else if (!isDxMode && (targetTag === 'svg' || targetTag === 'div' || targetTag === 'main')) {
+                            props.actions.setLeg(props.state.leg === 'DERECHA' ? 'IZQUIERDA' : 'DERECHA');
+                        }
+                    }}
+                >
                     {isDxMode ? (
                         <div className="w-full h-full flex items-center justify-center">
                             <ModularSvgViewerCore 
