@@ -78,12 +78,12 @@ const SidebarLeft = ({ state, actions }) => {
   const [pressedTool, setPressedTool] = useState(null);
   const [showSettings, setShowSettings] = useState(false); 
   const [findingsPage, setFindingsPage] = useState(0);
-  const [showAllTools, setShowAllTools] = useState(false);
+  const [localToolPage, setLocalToolPage] = useState(0);
   const fileInputRef = useRef(null);
 
-  // Reiniciar showAllTools al cambiar de filtro
+  // Reiniciar página al cambiar de filtro
   useEffect(() => {
-      setShowAllTools(false);
+      setLocalToolPage(0);
   }, [toolFilter]);
 
   // Auto-cambiar el filtro de herramientas basado en la anatomía seleccionada
@@ -166,16 +166,17 @@ const SidebarLeft = ({ state, actions }) => {
 
   const leftTools = [];
   const rightTools = [];
-  let hasMoreTools = false;
+  let hasNextPage = false;
+  let hasPrevPage = false;
   
   if (state.leftPanelMode === 'tools') {
-      let toolsToRender = currentCategoryToolsFiltered;
       const MAX_VISIBLE = 12; // 6 izquierda, 6 derecha
-      hasMoreTools = toolsToRender.length > MAX_VISIBLE;
+      const startIndex = localToolPage * MAX_VISIBLE;
       
-      if (!showAllTools && hasMoreTools) {
-          toolsToRender = toolsToRender.slice(0, MAX_VISIBLE);
-      }
+      let toolsToRender = currentCategoryToolsFiltered.slice(startIndex, startIndex + MAX_VISIBLE);
+      
+      hasNextPage = (startIndex + MAX_VISIBLE) < currentCategoryToolsFiltered.length;
+      hasPrevPage = localToolPage > 0;
       
       const half = Math.ceil(toolsToRender.length / 2);
       leftTools.push(...toolsToRender.slice(0, half));
@@ -288,17 +289,23 @@ const SidebarLeft = ({ state, actions }) => {
                   <div className="flex flex-col gap-2 md:gap-4 pointer-events-auto">
                       {rightTools.map(toolId => renderToolButton(toolId))}
                       
-                      {/* Botón PLUS/MINUS si hay más herramientas */}
-                      {hasMoreTools && (
+                      {/* Botones de Paginación */}
+                      {hasNextPage && (
                           <button 
-                              onClick={() => setShowAllTools(!showAllTools)} 
+                              onClick={() => setLocalToolPage(p => p + 1)} 
                               className="flex flex-col items-center justify-center w-12 h-12 md:w-14 md:h-14 rounded-full bg-white/5 border border-white/10 text-gray-400 hover:text-white hover:bg-white/20 hover:scale-110 transition-all shadow-[0_0_15px_rgba(255,255,255,0.05)]"
-                              title={showAllTools ? "Ver Menos" : "Ver Más"}
+                              title="Página Siguiente"
                           >
-                              {showAllTools ? <Minus size={20} /> : <Plus size={20} />}
-                              <span className="text-[8px] md:text-[9px] font-bold uppercase mt-1">
-                                  {showAllTools ? 'Menos' : 'Más'}
-                              </span>
+                              <Plus size={20} />
+                          </button>
+                      )}
+                      {hasPrevPage && (
+                          <button 
+                              onClick={() => setLocalToolPage(p => p - 1)} 
+                              className="flex flex-col items-center justify-center w-12 h-12 md:w-14 md:h-14 rounded-full bg-white/5 border border-white/10 text-gray-400 hover:text-white hover:bg-white/20 hover:scale-110 transition-all shadow-[0_0_15px_rgba(255,255,255,0.05)]"
+                              title="Página Anterior"
+                          >
+                              <Minus size={20} />
                           </button>
                       )}
                   </div>
