@@ -259,7 +259,7 @@ const SidebarLeft = ({ state, actions }) => {
 
   return (
     <>
-    <aside className={`w-[210px] flex flex-col z-[100] shrink-0 h-full transition-transform duration-300 md:-translate-y-[30px] max-md:fixed max-md:top-0 max-md:bottom-[30px] max-md:pb-[30px] pointer-events-none ${isLeftHanded ? 'max-md:right-0' : 'max-md:left-0'} ${!state.isMobilePanelOpen ? (isLeftHanded ? 'max-md:translate-x-full' : 'max-md:-translate-x-full') : 'max-md:translate-x-0'}`} style={{ backgroundColor: 'transparent' }}>
+    <aside className={`w-[210px] flex flex-col z-[100] shrink-0 h-full transition-transform duration-300 fixed top-0 bottom-[30px] pb-[30px] pointer-events-none ${isLeftHanded ? 'right-0' : 'left-0'} ${!state.isMobilePanelOpen ? (isLeftHanded ? 'translate-x-full' : '-translate-x-full') : 'translate-x-0'}`} style={{ backgroundColor: 'transparent' }}>
       
       <input type="file" ref={fileInputRef} hidden onChange={handlePhotoUpload} accept="image/*" id="global-camera-input" />
 
@@ -2437,7 +2437,7 @@ const HistoricalStudiesModal = ({ isOpen, onClose, onLoadStudy }) => {
       {/* 1. BOTONERA DE HALLAZGOS (Panel Lateral con Herramientas Clínicas) */}
       <SidebarLeft state={state} actions={actions} />
       
-      <div className={`flex-1 h-full relative z-10 flex flex-col transition-all duration-300 ${state.isMobilePanelOpen ? (isLeftHanded ? 'max-md:-translate-x-[100px]' : 'max-md:translate-x-[100px]') : 'max-md:translate-x-0'}`}>
+      <div className={`flex-1 h-full relative z-10 flex flex-col transition-all duration-300 ${state.isMobilePanelOpen ? (isLeftHanded ? '-translate-x-[100px]' : 'translate-x-[100px]') : 'translate-x-0'}`}>
           <MapCanvas state={state} actions={actions} />
       </div>
       
