@@ -2147,7 +2147,7 @@ const HistoricalStudiesModal = ({ isOpen, onClose, onLoadStudy }) => {
 
       
       {/* MENÚ INFERIOR EDGE-TO-EDGE (Full Width) */}
-      <div className="fixed bottom-0 left-0 w-full flex items-center justify-center gap-2 sm:gap-4 md:gap-8 px-2 py-3 md:py-4 pb-safe rounded-t-[24px] backdrop-blur-3xl bg-[#0a0a0a]/85 border-t border-white/10 shadow-[0_-15px_40px_rgba(0,0,0,0.8)] z-[150] pointer-events-auto">
+      <div className="fixed bottom-0 left-0 w-full flex items-center justify-between px-6 sm:px-10 md:px-20 py-3 md:py-4 pb-safe rounded-t-[24px] backdrop-blur-3xl bg-[#0a0a0a]/85 border-t border-white/10 shadow-[0_-15px_40px_rgba(0,0,0,0.8)] z-[150] pointer-events-auto">
           
           {/* Botón Síntomas */}
           <button onClick={() => { actions.setIsMobilePanelOpen(true); if(state.toolFilter === 'sintoma' && state.leftPanelMode === 'tools') actions.setLeftPanelMode('views'); else { actions.setLeftPanelMode('tools'); setToolFilter('sintoma'); } }} className={`flex flex-col items-center justify-center w-12 h-12 md:w-14 md:h-14 rounded-full transition-all duration-300 ${state.toolFilter === 'sintoma' && state.leftPanelMode === 'tools' ? 'bg-white/10 text-blue-400 scale-110 shadow-[inset_0_1px_4px_rgba(255,255,255,0.2),0_4px_12px_rgba(59,130,246,0.2)]' : 'text-gray-400 hover:text-white hover:bg-white/5'}`} title="Todos los Síntomas">
