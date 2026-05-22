@@ -2155,6 +2155,8 @@ const HistoricalStudiesModal = ({ isOpen, onClose, onLoadStudy }) => {
               <span className="text-[8px] md:text-[9px] font-bold uppercase tracking-wider">Síntomas</span>
           </button>
           
+          <div className="w-[1px] h-8 bg-white/10 mx-1"></div>
+
           {/* Botón Venoso */}
           <button onClick={() => { actions.setIsMobilePanelOpen(true); if(state.toolFilter === 'venas' && state.leftPanelMode === 'tools') actions.setLeftPanelMode('views'); else { actions.setLeftPanelMode('tools'); setToolFilter('venas'); } }} className={`flex flex-col items-center justify-center w-12 h-12 md:w-14 md:h-14 rounded-full transition-all duration-300 ${state.toolFilter === 'venas' && state.leftPanelMode === 'tools' ? 'bg-white/10 text-blue-400 scale-110 shadow-[inset_0_1px_4px_rgba(255,255,255,0.2),0_4px_12px_rgba(59,130,246,0.2)]' : 'text-gray-400 hover:text-white hover:bg-white/5'}`} title="Signos Venosos">
               <Droplets className="w-5 h-5 mb-0.5" style={{ filter: state.toolFilter === 'venas' && state.leftPanelMode === 'tools' ? 'drop-shadow(0 0 8px rgba(59,130,246,0.8))' : 'none' }} />
