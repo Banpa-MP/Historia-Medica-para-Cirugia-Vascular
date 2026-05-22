@@ -170,7 +170,7 @@ const SidebarLeft = ({ state, actions }) => {
   let hasPrevPage = false;
   
   if (state.leftPanelMode === 'tools') {
-      const MAX_VISIBLE = 12; // 6 izquierda, 6 derecha
+      const MAX_VISIBLE = 14; // 7 izquierda, 7 derecha
       const startIndex = localToolPage * MAX_VISIBLE;
       
       let toolsToRender = currentCategoryToolsFiltered.slice(startIndex, startIndex + MAX_VISIBLE);
