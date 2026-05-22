@@ -86,20 +86,7 @@ const SidebarLeft = ({ state, actions }) => {
       setLocalToolPage(0);
   }, [toolFilter]);
 
-  // Auto-cambiar el filtro de herramientas basado en la anatomía seleccionada
-  const prevActiveElementRef = useRef(null);
-  useEffect(() => {
-      if (activeElement && activeElement.id && activeElement.id !== prevActiveElementRef.current) {
-          if (activeElement.id.startsWith('SIN-')) {
-              setToolFilter('sintoma');
-          } else if (activeElement.id.startsWith('COA-') || activeElement.id.startsWith('PER-')) {
-              setToolFilter('venas');
-          } else if (activeElement.id.startsWith('ART-') || activeElement.id.startsWith('PUL-')) {
-              setToolFilter('arterial');
-          }
-      }
-      prevActiveElementRef.current = activeElement ? activeElement.id : null;
-  }, [activeElement, setToolFilter]);
+  // Auto-cambiar el filtro de herramientas: ELIMINADO para mantener el filtro seleccionado por el usuario.
 
   // Pre-computar los hallazgos asignados si estamos en modo General (ssr)
   const assignedToolIds = React.useMemo(() => {
@@ -137,7 +124,7 @@ const SidebarLeft = ({ state, actions }) => {
       } else if (state.toolFilter === 'arterial') {
           return tool.type === 'signo' && (tool.system === 'arterial' || tool.category === 'pulso');
       } else if (state.toolFilter === 'cutaneo') {
-          return tool.type === 'signo' && (tool.system === 'linfatico' || tool.category === 'piel' || ULCERA_TOOLS.includes(toolId));
+          return tool.type === 'signo' && ((tool.category === 'piel' && tool.system !== 'venoso') || tool.system === 'linfatico' || ULCERA_TOOLS.includes(toolId));
       } else if (state.toolFilter === 'quirurgico') {
           return tool.category === 'intervencion' || tool.category === 'otro' || toolId.startsWith('draw_');
       } else if (state.toolFilter === 'antecedente') {
@@ -426,6 +413,17 @@ const DynamicPointLayer = React.memo(({ pointData, coordinates, isPulseNode, nod
                   oy = tempY;
               }
               const ToolIcon = tool.icon;
+              
+              let dynamicScale = isSintomaMode ? 0.7 : 0.58;
+              if (nodeId) {
+                  const idUpper = nodeId.toUpperCase();
+                  if (idUpper.includes('TOB') || idUpper.includes('PTD') || idUpper.includes('PITD')) {
+                      dynamicScale = isSintomaMode ? 0.55 : 0.42;
+                  } else if (idUpper.includes('PIE') || idUpper.includes('ORTEJO') || idUpper.includes('PO')) {
+                      dynamicScale = isSintomaMode ? 0.45 : 0.35;
+                  }
+              }
+
               return (
                   <g 
                       key={tool.id} 
@@ -436,7 +434,7 @@ const DynamicPointLayer = React.memo(({ pointData, coordinates, isPulseNode, nod
                           e.stopPropagation();
                           if (onIconClick) onIconClick();
                       }}
-                      transform={`translate(${ox}, ${oy}) scale(0.58)`} 
+                      transform={`translate(${ox}, ${oy}) scale(${dynamicScale})`} 
                       filter="drop-shadow(0 1px 1px rgba(0,0,0,0.8))"
                   >
                       <circle cx="0" cy="0" r="12" fill={THEME.bgSurface} stroke={tool.hex} strokeWidth="1.5" opacity="0.9" />

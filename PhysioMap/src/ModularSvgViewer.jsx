@@ -567,10 +567,7 @@ const ModularSvgViewerCore = ({ viewKey, state, actions, THEME, DynamicPointLaye
         let targetIds = [p.id];
         let semanticNombre = p.label;
 
-        // Asignación automática de filtros en la botonera
-        if (isCopiaA && actions.setToolFilter) actions.setToolFilter('sintoma');
-        if (isCopiaB && actions.setToolFilter) actions.setToolFilter('vascular');
-        if (isCopiaC && actions.setToolFilter) actions.setToolFilter('dermatologico');
+        // Asignación automática de filtros eliminada para no forzar al usuario a cambiar de categoría.
 
         // Búsqueda rápida por agrupación semántica
         if (isCopiaA || isCopiaB || isCopiaC) {
@@ -965,8 +962,8 @@ const ModularSvgViewerCore = ({ viewKey, state, actions, THEME, DynamicPointLaye
                         const baseView = parts.length >= 4 ? `${parts[0]}-${parts[1]}-${parts[2]}-${parts[3]}` : renderId;
                         const groupKey = `${baseView}_${(p.label||'').toUpperCase().includes('MUSLO')||(p.label||'').toUpperCase().includes('RODILLA')?'THIGH_KNEE':'LEG_FOOT'}`;
                         if (!isCoaOrSin || !showStripes || !coaGroupColors[groupKey]?.size) {
-                            fill = THEME.yellow;
-                            fillOpacity = 0.3;
+                            fill = '#FFE600'; // Brighter Neon Yellow
+                            fillOpacity = 0.6; // Increased from 0.3 for better visibility
                         }
                         className += ' active-anatomical-region';
                     }
