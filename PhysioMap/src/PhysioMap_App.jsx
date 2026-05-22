@@ -603,9 +603,8 @@ const DynamicPointLayer = React.memo(({ pointData, coordinates, isPulseNode, nod
     });
     if (allFindings.length === 0) return null;
     
-    // REGLA CLÍNICA: En modo Síntomas (COA), los síntomas se representan EXCLUSIVAMENTE con franjas de colores sobre la anatomía.
-    // No pintamos íconos encima para mantener la estética "vibrante" y "wow". (En VMP sí se verán los íconos).
-    if (isSintomaMode && !nodeId.startsWith('ORI-') && !nodeId.startsWith('trans_')) return null;
+    // REGLA CLÍNICA: Ahora se pintan tanto las franjas anatómicas como los íconos superpuestos.
+    // La regla anterior que ocultaba los iconos (return null) fue eliminada según la solicitud del usuario.
 
     if (isMiniature) {
         return (
@@ -768,18 +767,31 @@ const MapCanvas = ({ state, actions }) => {
                       <ChevronLeft size={20} /> <span className="text-xs font-bold uppercase tracking-widest">Volver al Menú Principal</span>
                   </button>
               </div>
-              <div className="absolute top-4 right-4 z-50 flex flex-col items-end gap-2">
-                  <button 
-                      onClick={() => actions.setIsRightSidebarOpen(!state.isRightSidebarOpen)} 
-                      className={`flex items-center justify-center w-10 h-10 md:w-12 md:h-12 rounded-full backdrop-blur-md transition-all border ${
-                          state.isRightSidebarOpen 
-                              ? 'bg-white/10 text-yellow-400 border-white/20 shadow-[0_0_15px_rgba(255,255,255,0.1)]' 
-                              : 'bg-black/40 text-gray-300 border-white/5 hover:bg-black/60 hover:text-white'
-                      }`}
-                      title="Panel Clínico"
-                  >
-                      <ClipboardList size={20} />
-                  </button>
+              <div className="absolute top-4 right-4 z-50 flex flex-col items-end gap-2 pointer-events-none">
+                  <div className="flex flex-row gap-2 pointer-events-auto">
+                      <button 
+                          onClick={() => actions.setIsRightSidebarOpen(!state.isRightSidebarOpen)} 
+                          className={`flex items-center justify-center w-10 h-10 md:w-12 md:h-12 rounded-full backdrop-blur-md transition-all border ${
+                              state.isRightSidebarOpen 
+                                  ? 'bg-white/10 text-yellow-400 border-white/20 shadow-[0_0_15px_rgba(255,255,255,0.1)]' 
+                                  : 'bg-black/40 text-gray-300 border-white/5 hover:bg-black/60 hover:text-white'
+                          }`}
+                          title="Panel Clínico"
+                      >
+                          <ClipboardList size={20} />
+                      </button>
+                      <button 
+                          onClick={() => setShowLegend(!showLegend)} 
+                          className={`flex items-center justify-center w-10 h-10 md:w-12 md:h-12 rounded-full backdrop-blur-md transition-all border ${
+                              showLegend 
+                                  ? 'bg-white/10 text-yellow-400 border-white/20 shadow-[0_0_15px_rgba(255,255,255,0.1)]' 
+                                  : 'bg-black/40 text-gray-300 border-white/5 hover:bg-black/60 hover:text-white'
+                          }`}
+                          title="Leyenda Clínica"
+                      >
+                          <Settings2 size={20} />
+                      </button>
+                  </div>
               </div>
               <ModularSvgViewer 
                   viewKey={currentDetailedView} 
@@ -913,16 +925,18 @@ const MapCanvas = ({ state, actions }) => {
       </div>
 
       {/* Header Right: Legend Modal & Button */}
-      <div className="absolute right-4 top-4 z-50 flex flex-col items-end gap-2">
-          <button onClick={() => actions.setIsRightSidebarOpen(!state.isRightSidebarOpen)} className={`flex items-center justify-center w-10 h-10 md:w-12 md:h-12 rounded-full backdrop-blur-md transition-all border ${state.isRightSidebarOpen ? 'bg-white/10 text-yellow-400 border-white/20 shadow-[0_0_15px_rgba(255,255,255,0.1)]' : 'bg-black/40 text-gray-300 border-white/5 hover:bg-black/60 hover:text-white'}`} title="Panel Clínico">
-              <ClipboardList size={20} />
-          </button>
-          <button onClick={() => setShowLegend(!showLegend)} className={`flex items-center justify-center w-10 h-10 md:w-12 md:h-12 rounded-full backdrop-blur-md transition-all border ${showLegend ? 'bg-white/10 text-yellow-400 border-white/20 shadow-[0_0_15px_rgba(255,255,255,0.1)]' : 'bg-black/40 text-gray-300 border-white/5 hover:bg-black/60 hover:text-white'}`} title="Leyenda Clínica">
-              <Settings2 size={20} />
-          </button>
+      <div className="absolute right-4 top-4 z-50 flex flex-col items-end gap-2 pointer-events-none">
+          <div className="flex flex-row gap-2 pointer-events-auto">
+              <button onClick={() => actions.setIsRightSidebarOpen(!state.isRightSidebarOpen)} className={`flex items-center justify-center w-10 h-10 md:w-12 md:h-12 rounded-full backdrop-blur-md transition-all border ${state.isRightSidebarOpen ? 'bg-white/10 text-yellow-400 border-white/20 shadow-[0_0_15px_rgba(255,255,255,0.1)]' : 'bg-black/40 text-gray-300 border-white/5 hover:bg-black/60 hover:text-white'}`} title="Panel Clínico">
+                  <ClipboardList size={20} />
+              </button>
+              <button onClick={() => setShowLegend(!showLegend)} className={`flex items-center justify-center w-10 h-10 md:w-12 md:h-12 rounded-full backdrop-blur-md transition-all border ${showLegend ? 'bg-white/10 text-yellow-400 border-white/20 shadow-[0_0_15px_rgba(255,255,255,0.1)]' : 'bg-black/40 text-gray-300 border-white/5 hover:bg-black/60 hover:text-white'}`} title="Leyenda Clínica">
+                  <Settings2 size={20} />
+              </button>
+          </div>
 
           {showLegend && (
-            <div className="relative w-64 bg-[#111111]/80 backdrop-blur-3xl border border-white/5 rounded-[20px] shadow-[0_20px_50px_rgba(0,0,0,0.8)] p-4 flex flex-col gap-3 max-h-[70vh] overflow-y-auto hide-scrollbar animate-in slide-in-from-top-4 fade-in">
+            <div className="relative w-64 pointer-events-auto bg-[#111111]/80 backdrop-blur-3xl border border-white/5 rounded-[20px] shadow-[0_20px_50px_rgba(0,0,0,0.8)] p-4 flex flex-col gap-3 max-h-[70vh] overflow-y-auto hide-scrollbar animate-in slide-in-from-top-4 fade-in">
                    <div className="flex justify-between items-center mb-1 border-b border-white/10 pb-2 sticky top-0 bg-[#111111]/90 backdrop-blur-xl z-10 -mx-4 px-4 pt-2 -mt-4">
                      <span className="text-[10px] font-bold uppercase tracking-widest text-yellow-400 drop-shadow-md">Leyenda Clínica</span>
                      <button onClick={() => setShowLegend(false)} className="hover:bg-white/10 hover:scale-110 p-1 rounded-full transition-all"><X size={14} className="text-gray-400 hover:text-white"/></button>

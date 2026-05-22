@@ -202,17 +202,10 @@ const ModularSvgViewerCore = ({ viewKey, state, actions, THEME, DynamicPointLaye
                         ...(Array.isArray(nodeState.sintoma) ? nodeState.sintoma : [])
                     ];
 
-                    if (state.activePage === 0) {
-                        allTools = allTools.filter(toolId => SSR_TOOLS.includes(toolId));
-                    } else if (state.activePage === 1) {
-                        allTools = allTools.filter(toolId => TOOLS_MAP[toolId]?.type === 'sintoma' && !SSR_TOOLS.includes(toolId));
-                    } else if (state.activePage === 2) {
-                        allTools = allTools.filter(toolId => ((TOOLS_MAP[toolId]?.type === 'signo' && TOOLS_MAP[toolId]?.category !== 'piel') || TOOLS_MAP[toolId]?.category === 'pulso') && !SSR_TOOLS.includes(toolId) && !OTROS_TOOLS.includes(toolId));
-                    } else if (state.activePage === 3) {
-                        allTools = allTools.filter(toolId => TOOLS_MAP[toolId]?.type === 'signo' && TOOLS_MAP[toolId]?.category === 'piel' && !SSR_TOOLS.includes(toolId) && !OTROS_TOOLS.includes(toolId));
-                    } else if (state.activePage === 4) {
-                        allTools = allTools.filter(toolId => TOOLS_MAP[toolId]?.type === 'signo' && OTROS_TOOLS.includes(toolId));
-                    }
+                    allTools = allTools.filter(toolId => {
+                        if (!state.toolFilter || state.toolFilter === 'ssr') return true;
+                        return visibleTools && visibleTools.includes(toolId);
+                    });
 
                     allTools.forEach(toolId => {
                         const color = getToolColor(toolId);
@@ -222,7 +215,7 @@ const ModularSvgViewerCore = ({ viewKey, state, actions, THEME, DynamicPointLaye
             });
         });
         return groups;
-    }, [pathsData, state.examStates, state.activePage, MASTER_TOOLS]);
+    }, [pathsData, state.examStates, MASTER_TOOLS, visibleTools, state.toolFilter]);
 
     // Calcular colisiones/densidad para COB (Miniaturización)
     const cobDensity = useMemo(() => {
@@ -938,7 +931,7 @@ const ModularSvgViewerCore = ({ viewKey, state, actions, THEME, DynamicPointLaye
                     
                     // Aplicar Franjas de Color para COA, COB, COC, COD y DX
                     const isMulticaraActive = (viewKey === 'todas-las-vistas') || (state.currentDetailedView?.startsWith('multicara'));
-                    const showStripes = isMulticaraActive && (state.activePage !== null);
+                    const showStripes = isMulticaraActive;
                     if (showStripes && (renderId.startsWith('COA-') || renderId.startsWith('COB-') || renderId.startsWith('COC-') || renderId.startsWith('COD-') || renderId.startsWith('DX-'))) {
                         const isThighKnee = (p.label||'').toUpperCase().includes('MUSLO') || (p.label||'').toUpperCase().includes('RODILLA');
                         const groupKey = isThighKnee ? 'THIGH_KNEE' : 'LEG_FOOT';
@@ -1337,7 +1330,14 @@ const ModularSvgViewerCore = ({ viewKey, state, actions, THEME, DynamicPointLaye
                         const rcy = y1 + pulse.dy;
 
                         const nodeState = state.examStates[pulse.id] || {};
-                        const pulseArray = Array.isArray(nodeState.pulso) ? nodeState.pulso : (nodeState.pulso ? [nodeState.pulso] : []);
+                        let pulseArray = Array.isArray(nodeState.pulso) ? nodeState.pulso : (nodeState.pulso ? [nodeState.pulso] : []);
+                        
+                        pulseArray = pulseArray.filter(toolId => {
+                            if (!state.toolFilter || state.toolFilter === 'ssr') return true;
+                            // Las herramientas de pulso ocultas de la botonera siempre deben mostrarse si estamos en modo arterial
+                            if (state.toolFilter === 'arterial' && ['pulse_normal', 'pulse_dim', 'pulse_absent'].includes(toolId)) return true;
+                            return visibleTools && visibleTools.includes(toolId);
+                        });
                         
                         let auraColor = null;
                         let nodeFill = 'transparent';
