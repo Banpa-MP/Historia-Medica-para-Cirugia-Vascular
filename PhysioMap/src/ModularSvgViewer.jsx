@@ -1479,9 +1479,10 @@ export const ModularSvgViewer = (props) => {
                 <div 
                     className={`w-full h-full md:hidden flex flex-col items-center justify-center overflow-x-auto gap-2 px-4 snap-x ${!isDxMode ? 'cursor-pointer' : ''}`}
                     onPointerDown={(e) => {
+                        const targetTag = e.target.tagName.toLowerCase();
                         if (props.state.activeElement) {
                             props.actions.setActiveElement(null);
-                        } else if (!isDxMode) {
+                        } else if (!isDxMode && (targetTag === 'svg' || targetTag === 'div')) {
                             props.actions.setLeg(props.state.leg === 'DERECHA' ? 'IZQUIERDA' : 'DERECHA');
                         }
                     }}
