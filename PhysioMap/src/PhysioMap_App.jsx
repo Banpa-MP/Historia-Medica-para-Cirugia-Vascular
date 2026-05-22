@@ -1034,33 +1034,6 @@ const MapCanvas = ({ state, actions }) => {
                  MASTER_TOOLS={MASTER_TOOLS}
                  isMobile={isTouchOrMobile}
                  visibleTools={currentCategoryToolsFiltered}
-                 onRegionClick={(id, label, path) => {
-                     if (!id || id.length < 8) return;
-                     
-                     const ladoCode = id.substring(4, 6);
-                     const side = ladoCode === 'LI' ? 'IZQUIERDA' : 'DERECHA';
-                     
-                     const caraCode = id.substring(6, 8);
-                     let viewType = '';
-                     if (caraCode === 'CA') viewType = 'anterior';
-                     if (caraCode === 'CP') viewType = 'posterior';
-                     if (caraCode === 'CL') viewType = 'lateral';
-                     if (caraCode === 'CM') viewType = 'medial';
-                     
-                     const isFoot = label.toLowerCase().includes('tobillo') || 
-                                    label.toLowerCase().includes('ortejo') || 
-                                    label.toLowerCase().includes('dorso') || 
-                                    label.toLowerCase().includes('metatarsiana') || 
-                                    (label.toLowerCase().includes('pie') && !label.toLowerCase().includes('pierna'));
-
-                     if (!viewType) return;
-                     
-                     actions.setLeg(side);
-                     if (viewType === 'anterior') actions.setCurrentDetailedView(isFoot ? 'anterior-pie' : 'anterior-mmii');
-                     else if (viewType === 'lateral') actions.setCurrentDetailedView(isFoot ? 'lateral-pie' : 'lateral-mmii');
-                     else if (viewType === 'medial') actions.setCurrentDetailedView(isFoot ? 'medial-pie' : 'medial-mmii');
-                     else if (viewType === 'posterior') actions.setCurrentDetailedView('posterior-mmii');
-                 }}
               />
       </div>
           </>
