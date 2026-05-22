@@ -65,7 +65,7 @@ const getDashboardFaceTransform = (exactViewKey, renderId, pLabel, originalTrans
     return originalTransform ? `${addTransform} ${originalTransform}` : addTransform;
 };
 
-const ModularSvgViewerCore = ({ viewKey, state, actions, THEME, DynamicPointLayer, MASTER_TOOLS, isMobile, onRegionClick, forcedLeg, dashboardLayer, flipX: propFlipX }) => {
+const ModularSvgViewerCore = ({ viewKey, state, actions, THEME, DynamicPointLayer, MASTER_TOOLS, isMobile, onRegionClick, forcedLeg, dashboardLayer, flipX: propFlipX, visibleTools }) => {
     const svgRef = useRef(null);
     const pressTimerRef = useRef(null);
     const [pathCentersState, setPathCentersState] = useState({ view: null, data: {} });
@@ -1059,8 +1059,8 @@ const ModularSvgViewerCore = ({ viewKey, state, actions, THEME, DynamicPointLaye
                                 setHoveredElement={actions.setHoveredElement}
                                 onIconClick={activeLayer === null ? () => actions.setActiveElement({ id: `COA-${baseSuffix}`, nombre: center.label, tipo: 'region', view: exactViewKey }) : null}
                                 isMulticaraActive={(viewKey === 'todas-las-vistas') || (state.currentDetailedView?.startsWith('multicara'))}
-                                visibleTools={props.visibleTools}
-                                toolFilter={props.state?.toolFilter}
+                                visibleTools={visibleTools}
+                                toolFilter={state?.toolFilter}
                             />
                         );
                     }
@@ -1115,8 +1115,8 @@ const ModularSvgViewerCore = ({ viewKey, state, actions, THEME, DynamicPointLaye
                                 setHoveredElement={actions.setHoveredElement}
                                 onIconClick={() => actions.setActiveElement({ id: cleanBaseId, nombre: center.label, tipo: 'region', view: exactViewKey })}
                                 isMulticaraActive={(viewKey === 'todas-las-vistas') || (state.currentDetailedView?.startsWith('multicara'))}
-                                visibleTools={props.visibleTools}
-                                toolFilter={props.state?.toolFilter}
+                                visibleTools={visibleTools}
+                                toolFilter={state?.toolFilter}
                             />
                         );
                     });
