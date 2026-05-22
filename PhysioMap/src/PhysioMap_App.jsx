@@ -87,17 +87,19 @@ const SidebarLeft = ({ state, actions }) => {
   }, [toolFilter]);
 
   // Auto-cambiar el filtro de herramientas basado en la anatomía seleccionada
+  const prevActiveElementRef = useRef(null);
   useEffect(() => {
-      if (activeElement && activeElement.id) {
+      if (activeElement && activeElement.id && activeElement.id !== prevActiveElementRef.current) {
           if (activeElement.id.startsWith('SIN-')) {
-              if (toolFilter !== 'sintoma') setToolFilter('sintoma');
+              setToolFilter('sintoma');
           } else if (activeElement.id.startsWith('COA-') || activeElement.id.startsWith('PER-')) {
-              if (toolFilter !== 'venas') setToolFilter('venas');
+              setToolFilter('venas');
           } else if (activeElement.id.startsWith('ART-') || activeElement.id.startsWith('PUL-')) {
-              if (toolFilter !== 'arterial') setToolFilter('arterial');
+              setToolFilter('arterial');
           }
       }
-  }, [activeElement, toolFilter, setToolFilter]);
+      prevActiveElementRef.current = activeElement ? activeElement.id : null;
+  }, [activeElement, setToolFilter]);
 
   // Pre-computar los hallazgos asignados si estamos en modo General (ssr)
   const assignedToolIds = React.useMemo(() => {
