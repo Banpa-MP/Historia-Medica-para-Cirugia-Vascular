@@ -536,7 +536,15 @@ const MapCanvas = ({ state, actions }) => {
           if (clientY !== undefined) dragStartRef.current = clientY;
       }
       
-      actions.setActiveElement(null);
+      if (!state.activeDrawingTool && isExamStarted) {
+          if (activeElement) {
+              actions.setActiveElement(null);
+          } else {
+              setLeg(leg === 'IZQUIERDA' ? 'DERECHA' : 'IZQUIERDA');
+          }
+      } else {
+          actions.setActiveElement(null);
+      }
       
       if (!state.activeDrawingTool || !isExamStarted) return;
       e.preventDefault();
