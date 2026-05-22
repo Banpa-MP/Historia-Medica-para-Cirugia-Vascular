@@ -114,6 +114,10 @@ const SidebarLeft = ({ state, actions }) => {
       
       const PULSOS_TOOLS = ['pulse_normal', 'pulse_dim', 'pulse_absent', 'bruit'];
       
+      if (PULSOS_TOOLS.includes(toolId)) {
+          return state.activeElement && state.activeElement.id && state.activeElement.id.startsWith('pulso_');
+      }
+      
       // Filtros semánticos de la aplicación
       if (state.toolFilter === 'ssr') {
           return assignedToolIds.has(toolId);
@@ -124,7 +128,9 @@ const SidebarLeft = ({ state, actions }) => {
       } else if (state.toolFilter === 'arterial') {
           return tool.type === 'signo' && (tool.system === 'arterial' || tool.category === 'pulso') && !ULCERA_TOOLS.includes(toolId) && toolId !== 'necrosis';
       } else if (state.toolFilter === 'cutaneo') {
-          return tool.type === 'signo' && ((tool.category === 'piel' && tool.system !== 'venoso') || tool.system === 'linfatico' || ULCERA_TOOLS.includes(toolId) || toolId === 'necrosis');
+          return tool.type === 'signo' && ((tool.category === 'piel' && tool.system !== 'venoso' && tool.system !== 'linfatico') || ULCERA_TOOLS.includes(toolId) || toolId === 'necrosis');
+      } else if (state.toolFilter === 'linfatico') {
+          return tool.type === 'signo' && tool.system === 'linfatico';
       } else if (state.toolFilter === 'quirurgico') {
           return tool.category === 'intervencion' || tool.category === 'otro' || toolId.startsWith('draw_');
       } else if (state.toolFilter === 'antecedente') {
@@ -211,7 +217,9 @@ const SidebarLeft = ({ state, actions }) => {
           } else if (state.toolFilter === 'arterial') {
               isToolDisabled = !(tool.type === 'signo' && (tool.system === 'arterial' || tool.category === 'pulso')) && toolId !== 'photo';
           } else if (state.toolFilter === 'cutaneo') {
-              isToolDisabled = !(tool.type === 'signo' && (tool.system === 'linfatico' || tool.category === 'piel' || ULCERA_TOOLS.includes(toolId))) && toolId !== 'photo';
+              isToolDisabled = !(tool.type === 'signo' && (tool.category === 'piel' || ULCERA_TOOLS.includes(toolId) || toolId === 'necrosis')) && toolId !== 'photo';
+          } else if (state.toolFilter === 'linfatico') {
+              isToolDisabled = !(tool.type === 'signo' && tool.system === 'linfatico') && toolId !== 'photo';
           } else if (state.toolFilter === 'quirurgico') {
               isToolDisabled = !QUIRURGICO_TOOLS.includes(toolId) && !['draw_green', 'draw_yellow', 'photo'].includes(toolId);
           } else if (state.toolFilter === 'ssr') {
@@ -318,9 +326,20 @@ const DynamicPointLayer = React.memo(({ pointData, coordinates, isPulseNode, nod
     const sintoma = getArray(pointData.sintoma).map(id => TOOLS_MAP[id]).filter(Boolean);
 
     const allFindings = [...pulso, ...piel, ...lesion, ...intervencion, ...sintoma].filter(tool => {
+        // 1. Oculto globalmente por la leyenda?
+        if (visibleTools && !visibleTools.includes(tool.id)) return false;
+        
+        // 2. Filtrar visualmente por la pestaña activa
         if (!toolFilter || toolFilter === 'ssr') return true;
-        if (visibleTools && visibleTools.includes(tool.id)) return true;
-        return false;
+        
+        const ULCERA_TOOLS = ['ulcer_venous', 'ulcer_arterial', 'ulcer_neuro'];
+        if (toolFilter === 'sintoma') return tool.type === 'sintoma' || tool.id === 'foto';
+        if (toolFilter === 'venas') return (tool.type === 'signo' && tool.system === 'venoso' && !ULCERA_TOOLS.includes(tool.id)) || ['draw_varice', 'draw_telangiectasia', 'foto'].includes(tool.id);
+        if (toolFilter === 'cutaneo') return (tool.type === 'signo' && ((tool.category === 'piel' && tool.system !== 'venoso' && tool.system !== 'linfatico') || ULCERA_TOOLS.includes(tool.id) || tool.id === 'necrosis')) || tool.id === 'foto';
+        if (toolFilter === 'arterial') return (tool.type === 'signo' && (tool.system === 'arterial' || tool.category === 'pulso') && !ULCERA_TOOLS.includes(tool.id) && tool.id !== 'necrosis') || tool.id === 'foto';
+        if (toolFilter === 'linfatico') return (tool.type === 'signo' && tool.system === 'linfatico') || tool.id === 'foto';
+        
+        return true;
     });
     
     if (pointData.foto) {
@@ -683,6 +702,9 @@ const MapCanvas = ({ state, actions }) => {
               <button onClick={() => actions.setIsRightSidebarOpen(!state.isRightSidebarOpen)} className={`flex items-center justify-center w-10 h-10 md:w-12 md:h-12 rounded-full backdrop-blur-md transition-all border ${state.isRightSidebarOpen ? 'bg-white/10 text-yellow-400 border-white/20 shadow-[0_0_15px_rgba(255,255,255,0.1)]' : 'bg-black/40 text-gray-300 border-white/5 hover:bg-black/60 hover:text-white'}`} title="Panel Clínico">
                   <ClipboardList size={20} />
               </button>
+              <button onClick={() => fileInputRef.current && fileInputRef.current.click()} className="flex items-center justify-center w-10 h-10 md:w-12 md:h-12 rounded-full backdrop-blur-md transition-all border bg-black/40 text-gray-300 border-white/5 hover:bg-black/60 hover:text-cyan-400" title="Cámara">
+                  <Camera size={20} />
+              </button>
               <button onClick={() => setShowLegend(!showLegend)} className={`flex items-center justify-center w-10 h-10 md:w-12 md:h-12 rounded-full backdrop-blur-md transition-all border ${showLegend ? 'bg-white/10 text-yellow-400 border-white/20 shadow-[0_0_15px_rgba(255,255,255,0.1)]' : 'bg-black/40 text-gray-300 border-white/5 hover:bg-black/60 hover:text-white'}`} title="Signos y Síntomas">
                   <Settings2 size={20} />
               </button>
@@ -694,13 +716,14 @@ const MapCanvas = ({ state, actions }) => {
                      <span className="text-[10px] font-bold uppercase tracking-widest text-yellow-400 drop-shadow-md">Signos y Síntomas</span>
                      <button onClick={() => setShowLegend(false)} className="hover:bg-white/10 hover:scale-110 p-1 rounded-full transition-all"><X size={14} className="text-gray-400 hover:text-white"/></button>
                    </div>
-                   {['Síntomas', 'Venoso', 'Cutáneo', 'Arterial'].map(grupo => {
+                   {['Síntomas', 'Venoso', 'Cutáneo', 'Arterial', 'Linfático'].map(grupo => {
                        const groupTools = MASTER_TOOLS.filter(tool => {
                            if (tool.id === 'photo') return false;
                            if (grupo === 'Síntomas') return tool.type === 'sintoma';
                            if (grupo === 'Venoso') return tool.type === 'signo' && tool.system === 'venoso' && !ULCERA_TOOLS.includes(tool.id);
-                           if (grupo === 'Cutáneo') return tool.type === 'signo' && ((tool.category === 'piel' && tool.system !== 'venoso') || tool.system === 'linfatico' || ULCERA_TOOLS.includes(tool.id) || tool.id === 'necrosis');
+                           if (grupo === 'Cutáneo') return tool.type === 'signo' && ((tool.category === 'piel' && tool.system !== 'venoso' && tool.system !== 'linfatico') || ULCERA_TOOLS.includes(tool.id) || tool.id === 'necrosis');
                            if (grupo === 'Arterial') return tool.type === 'signo' && (tool.system === 'arterial' || tool.category === 'pulso') && !ULCERA_TOOLS.includes(tool.id) && tool.id !== 'necrosis';
+                           if (grupo === 'Linfático') return tool.type === 'signo' && tool.system === 'linfatico';
                            return false;
                        });
                        if (groupTools.length === 0) return null;
@@ -2224,10 +2247,10 @@ const HistoricalStudiesModal = ({ isOpen, onClose, onLoadStudy }) => {
 
           <div className="w-[1px] h-8 bg-white/10 mx-1"></div>
 
-          {/* Botón Cámara */}
-          <button onClick={() => fileInputRef.current && fileInputRef.current.click()} className="flex flex-col items-center justify-center w-12 h-12 md:w-14 md:h-14 rounded-full transition-all hover:bg-white/5 hover:scale-110 text-gray-400 hover:text-cyan-400" title="Cámara">
-              <Camera className="w-5 h-5 mb-0.5" />
-              <span className="text-[7px] md:text-[8px] font-bold uppercase tracking-wide">Imagen</span>
+          {/* Botón Linfático */}
+          <button onClick={() => { actions.setIsMobilePanelOpen(true); if(state.toolFilter === 'linfatico' && state.leftPanelMode === 'tools') actions.setLeftPanelMode('views'); else { actions.setLeftPanelMode('tools'); setToolFilter('linfatico'); } }} className={`flex flex-col items-center justify-center w-12 h-12 md:w-14 md:h-14 rounded-full transition-all duration-300 ${state.toolFilter === 'linfatico' && state.leftPanelMode === 'tools' ? 'bg-white/10 text-cyan-400 scale-110 shadow-[inset_0_1px_4px_rgba(255,255,255,0.2),0_4px_12px_rgba(6,182,212,0.2)]' : 'text-gray-400 hover:text-white hover:bg-white/5'}`} title="Signos Linfáticos">
+              <Waves className="w-5 h-5 mb-0.5" style={{ filter: state.toolFilter === 'linfatico' && state.leftPanelMode === 'tools' ? 'drop-shadow(0 0 8px rgba(6,182,212,0.8))' : 'none' }} />
+              <span className="text-[7px] md:text-[8px] font-bold uppercase tracking-wide">Linfático</span>
           </button>
       </div>
 
