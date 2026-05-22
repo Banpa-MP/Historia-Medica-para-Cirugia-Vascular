@@ -193,26 +193,27 @@ const SidebarLeft = ({ state, actions }) => {
       let isToolDisabled = !activeElement || !isExamStarted;
       if (!isToolDisabled) {
           const ULCERA_TOOLS = ['ulcer_venous', 'ulcer_arterial', 'ulcer_neuro', 'necrosis', 'infection', 'amputation'];
+          const QUIRURGICO_TOOLS = ['ablacion', 'safenectomia', 'bypass', 'angioplastia'];
+          
           if (state.toolFilter === 'sintoma') {
-              isToolDisabled = tool.type !== 'sintoma' && toolId !== 'photo' && !toolId.startsWith('draw_');
+              isToolDisabled = tool.type !== 'sintoma' && toolId !== 'photo';
           } else if (state.toolFilter === 'ulcera') {
-              isToolDisabled = !ULCERA_TOOLS.includes(toolId) && toolId !== 'photo' && !toolId.startsWith('draw_');
-          } else if (state.toolFilter === 'vascular') {
-              const isVascular = tool.type === 'signo' && (tool.system === 'arterial' || tool.system === 'venoso') && (tool.category !== 'piel' || toolId === 'varices' || toolId === 'telangiectasia' || toolId === 'edema');
-              isToolDisabled = (!isVascular || ULCERA_TOOLS.includes(toolId)) && toolId !== 'photo' && !toolId.startsWith('draw_');
-          } else if (state.toolFilter === 'dermatologico') {
-              const isDerma = tool.type === 'signo' && (tool.system === 'linfatico' || tool.category === 'piel');
-              isToolDisabled = (!isDerma || ULCERA_TOOLS.includes(toolId)) && toolId !== 'photo' && !toolId.startsWith('draw_');
-          } else if (state.toolFilter === 'antecedente') {
-              isToolDisabled = tool.type !== 'antecedente' && toolId !== 'photo' && !toolId.startsWith('draw_');
-          } else if (state.toolFilter === 'otros') {
-              isToolDisabled = ULCERA_TOOLS.includes(toolId) && toolId !== 'photo' && !toolId.startsWith('draw_');
+              isToolDisabled = !ULCERA_TOOLS.includes(toolId) && toolId !== 'photo';
+          } else if (state.toolFilter === 'venas') {
+              isToolDisabled = !(tool.system === 'venoso' && tool.type === 'signo') && !['draw_varice', 'draw_telangiectasia', 'photo'].includes(toolId);
+          } else if (state.toolFilter === 'piel') {
+              isToolDisabled = !(tool.category === 'piel' && tool.type === 'signo') && toolId !== 'photo';
+          } else if (state.toolFilter === 'arterial') {
+              isToolDisabled = !(tool.system === 'arterial' && tool.type === 'signo') && toolId !== 'photo';
+          } else if (state.toolFilter === 'quirurgico') {
+              isToolDisabled = !QUIRURGICO_TOOLS.includes(toolId) && !['draw_green', 'draw_yellow', 'photo'].includes(toolId);
+          } else if (state.toolFilter === 'ssr') {
+              isToolDisabled = false;
           } else {
-              isToolDisabled = (tool.type === 'sintoma' || tool.category === 'pulso') && toolId !== 'photo' && !toolId.startsWith('draw_');
+              isToolDisabled = tool.type !== 'signo' && toolId !== 'photo';
           }
       }
       
-      if (tool.type === 'dibujo') isToolDisabled = false;
       const ToolIcon = tool.icon;
 
       return (
@@ -2515,7 +2516,7 @@ const HistoricalStudiesModal = ({ isOpen, onClose, onLoadStudy }) => {
           {/* Botón Quirúrgico */}
           <button onClick={() => { if(state.toolFilter === 'quirurgico' && state.leftPanelMode === 'tools') actions.setLeftPanelMode('views'); else { actions.setLeftPanelMode('tools'); setToolFilter('quirurgico'); } }} className={`flex flex-col items-center justify-center w-12 h-12 md:w-14 md:h-14 rounded-full transition-all duration-300 ${state.toolFilter === 'quirurgico' && state.leftPanelMode === 'tools' ? 'bg-white/10 text-purple-400 scale-110 shadow-[inset_0_1px_4px_rgba(255,255,255,0.2),0_4px_12px_rgba(168,85,247,0.2)]' : 'text-gray-400 hover:text-white hover:bg-white/5'}`} title="Quirúrgico e Intervenciones">
               <Plus className="w-5 h-5 mb-0.5" style={{ filter: state.toolFilter === 'quirurgico' && state.leftPanelMode === 'tools' ? 'drop-shadow(0 0 8px rgba(168,85,247,0.8))' : 'none' }} />
-              <span className="text-[8px] md:text-[9px] font-bold uppercase tracking-wider">Quirúrgico</span>
+              <span className="text-[8px] md:text-[9px] font-bold uppercase tracking-wider">Qx</span>
           </button>
 
           <div className="w-[1px] h-8 bg-white/10 mx-1"></div>

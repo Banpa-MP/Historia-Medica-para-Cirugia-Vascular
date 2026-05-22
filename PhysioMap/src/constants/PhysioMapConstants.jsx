@@ -534,6 +534,12 @@ export const MASTER_TOOLS = [
   { id: 'foul_smell', name: 'Mal Olor', icon: Wind, hex: THEME.green, category: 'lesion', protocols: ['WIFI'], system: 'arterial', type: 'signo' },
   { id: 'bone_exposure', name: 'Exp. Ósea', icon: IconBone, hex: THEME.textMain, category: 'lesion', protocols: ['WIFI'], system: 'arterial', type: 'signo' },
   { id: 'crepitus', name: 'Crepitación', icon: IconCrepitus, hex: THEME.purple, category: 'lesion', protocols: ['WIFI'], system: 'arterial', type: 'signo' },
+  
+  // HERRAMIENTAS QUIRÚRGICAS (Nuevas)
+  { id: 'ablacion', name: 'Ablación', icon: Zap, hex: THEME.red, category: 'intervencion', protocols: [], system: 'venoso', type: 'quirurgico' },
+  { id: 'safenectomia', name: 'Safenectomía', icon: IconScalpel, hex: THEME.blue, category: 'intervencion', protocols: [], system: 'venoso', type: 'quirurgico' },
+  { id: 'bypass', name: 'Bypass', icon: GitCommit, hex: THEME.cyan, category: 'intervencion', protocols: [], system: 'arterial', type: 'quirurgico' },
+  { id: 'angioplastia', name: 'Angioplastia', icon: Target, hex: THEME.purple, category: 'intervencion', protocols: [], system: 'arterial', type: 'quirurgico' },
 ];
 
 export const PROTOCOLS_DEF = [
