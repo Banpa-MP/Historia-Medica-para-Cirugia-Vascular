@@ -122,9 +122,9 @@ const SidebarLeft = ({ state, actions }) => {
       } else if (state.toolFilter === 'venas') {
           return (tool.type === 'signo' && tool.system === 'venoso') || ['draw_varice', 'draw_telangiectasia'].includes(toolId);
       } else if (state.toolFilter === 'arterial') {
-          return tool.type === 'signo' && (tool.system === 'arterial' || tool.category === 'pulso');
+          return tool.type === 'signo' && (tool.system === 'arterial' || tool.category === 'pulso') && !ULCERA_TOOLS.includes(toolId) && toolId !== 'necrosis';
       } else if (state.toolFilter === 'cutaneo') {
-          return tool.type === 'signo' && ((tool.category === 'piel' && tool.system !== 'venoso') || tool.system === 'linfatico' || ULCERA_TOOLS.includes(toolId));
+          return tool.type === 'signo' && ((tool.category === 'piel' && tool.system !== 'venoso') || tool.system === 'linfatico' || ULCERA_TOOLS.includes(toolId) || toolId === 'necrosis');
       } else if (state.toolFilter === 'quirurgico') {
           return tool.category === 'intervencion' || tool.category === 'otro' || toolId.startsWith('draw_');
       } else if (state.toolFilter === 'antecedente') {
@@ -245,8 +245,12 @@ const SidebarLeft = ({ state, actions }) => {
   };
 
   const handlePhotoUpload = (e) => {
-      const file = e.target.files[0];
-      if (file && activeElement) {
+      const file = e.target.files?.[0];
+      if (!activeElement) {
+          setToastMessage("Seleccione primero la zona anatómica a la cual le asignará la fotografía.");
+          return;
+      }
+      if (file) {
           const reader = new FileReader();
           reader.onload = (event) => {
               setGlobalExamStates(prev => ({
@@ -318,6 +322,10 @@ const DynamicPointLayer = React.memo(({ pointData, coordinates, isPulseNode, nod
         if (visibleTools && visibleTools.includes(tool.id)) return true;
         return false;
     });
+    
+    if (pointData.foto) {
+        allFindings.push({ id: 'foto', name: 'Fotografía', icon: Camera, hex: '#06b6d4' });
+    }
     
     // Garantizar que no se repitan iconos del mismo hallazgo en el mismo nodo
     const uniqueFindings = [];
@@ -524,7 +532,7 @@ const MapCanvas = ({ state, actions }) => {
                                   ? 'bg-white/10 text-yellow-400 border-white/20 shadow-[0_0_15px_rgba(255,255,255,0.1)]' 
                                   : 'bg-black/40 text-gray-300 border-white/5 hover:bg-black/60 hover:text-white'
                           }`}
-                          title="Leyenda Clínica"
+                          title="Signos y Síntomas"
                       >
                           <Settings2 size={20} />
                       </button>
@@ -675,59 +683,62 @@ const MapCanvas = ({ state, actions }) => {
               <button onClick={() => actions.setIsRightSidebarOpen(!state.isRightSidebarOpen)} className={`flex items-center justify-center w-10 h-10 md:w-12 md:h-12 rounded-full backdrop-blur-md transition-all border ${state.isRightSidebarOpen ? 'bg-white/10 text-yellow-400 border-white/20 shadow-[0_0_15px_rgba(255,255,255,0.1)]' : 'bg-black/40 text-gray-300 border-white/5 hover:bg-black/60 hover:text-white'}`} title="Panel Clínico">
                   <ClipboardList size={20} />
               </button>
-              <button onClick={() => setShowLegend(!showLegend)} className={`flex items-center justify-center w-10 h-10 md:w-12 md:h-12 rounded-full backdrop-blur-md transition-all border ${showLegend ? 'bg-white/10 text-yellow-400 border-white/20 shadow-[0_0_15px_rgba(255,255,255,0.1)]' : 'bg-black/40 text-gray-300 border-white/5 hover:bg-black/60 hover:text-white'}`} title="Leyenda Clínica">
+              <button onClick={() => setShowLegend(!showLegend)} className={`flex items-center justify-center w-10 h-10 md:w-12 md:h-12 rounded-full backdrop-blur-md transition-all border ${showLegend ? 'bg-white/10 text-yellow-400 border-white/20 shadow-[0_0_15px_rgba(255,255,255,0.1)]' : 'bg-black/40 text-gray-300 border-white/5 hover:bg-black/60 hover:text-white'}`} title="Signos y Síntomas">
                   <Settings2 size={20} />
               </button>
           </div>
 
           {showLegend && (
-            <div className="relative w-64 pointer-events-auto bg-[#111111]/80 backdrop-blur-3xl border border-white/5 rounded-[20px] shadow-[0_20px_50px_rgba(0,0,0,0.8)] p-4 flex flex-col gap-3 max-h-[70vh] overflow-y-auto hide-scrollbar animate-in slide-in-from-top-4 fade-in">
+            <div className="relative w-[300px] pointer-events-auto bg-[#111111]/80 backdrop-blur-3xl border border-white/5 rounded-[20px] shadow-[0_20px_50px_rgba(0,0,0,0.8)] p-4 flex flex-col gap-3 max-h-[70vh] overflow-y-auto hide-scrollbar animate-in slide-in-from-top-4 fade-in">
                    <div className="flex justify-between items-center mb-1 border-b border-white/10 pb-2 sticky top-0 bg-[#111111]/90 backdrop-blur-xl z-10 -mx-4 px-4 pt-2 -mt-4">
-                     <span className="text-[10px] font-bold uppercase tracking-widest text-yellow-400 drop-shadow-md">Leyenda Clínica</span>
+                     <span className="text-[10px] font-bold uppercase tracking-widest text-yellow-400 drop-shadow-md">Signos y Síntomas</span>
                      <button onClick={() => setShowLegend(false)} className="hover:bg-white/10 hover:scale-110 p-1 rounded-full transition-all"><X size={14} className="text-gray-400 hover:text-white"/></button>
                    </div>
-                   {['sintoma', 'signo'].map(tipo => {
-                       const typeTools = MASTER_TOOLS.filter(t => t.type === tipo && t.id !== 'photo');
-                       if (typeTools.length === 0) return null;
+                   {['Síntomas', 'Venoso', 'Cutáneo', 'Arterial'].map(grupo => {
+                       const groupTools = MASTER_TOOLS.filter(tool => {
+                           if (tool.id === 'photo') return false;
+                           if (grupo === 'Síntomas') return tool.type === 'sintoma';
+                           if (grupo === 'Venoso') return tool.type === 'signo' && tool.system === 'venoso' && !ULCERA_TOOLS.includes(tool.id);
+                           if (grupo === 'Cutáneo') return tool.type === 'signo' && ((tool.category === 'piel' && tool.system !== 'venoso') || tool.system === 'linfatico' || ULCERA_TOOLS.includes(tool.id) || tool.id === 'necrosis');
+                           if (grupo === 'Arterial') return tool.type === 'signo' && (tool.system === 'arterial' || tool.category === 'pulso') && !ULCERA_TOOLS.includes(tool.id) && tool.id !== 'necrosis';
+                           return false;
+                       });
+                       if (groupTools.length === 0) return null;
                        return (
-                          <div key={tipo} className="mb-4">
+                          <div key={grupo} className="mb-4">
                              <span className="text-[11px] font-black uppercase tracking-widest text-white/90 border-b border-white/10 pb-1 mb-2 block w-full">
-                                 {tipo === 'sintoma' ? 'Síntomas' : 'Signos Clínicos'}
+                                 {grupo}
                              </span>
-                             {['venoso', 'arterial', 'linfatico', 'otro'].map(sistema => {
-                                 const tools = typeTools.filter(t => t.system === sistema);
-                                 if (tools.length === 0) return null;
-                                 return (
-                                     <div key={sistema} className="flex flex-col gap-1.5 mb-3 ml-1">
-                                         <span className="text-[9px] uppercase tracking-widest text-white/40 font-bold mb-0.5">
-                                             {sistema === 'otro' ? 'Otras Lesiones / Especiales' : `Patología ${sistema.charAt(0).toUpperCase() + sistema.slice(1)}`}
-                                         </span>
-                                         <div className="grid grid-cols-1 gap-1">
-                                             {tools.map(tool => {
-                                                 const ToolIcon = tool.icon;
-                                                 const isZonal = ZONAL_TOOLS.includes(tool.id);
-                                                 return (
-                                                     <div key={tool.id} className="flex items-center justify-between gap-2.5 p-1.5 rounded-md transition-colors cursor-pointer hover:bg-white/5" onClick={() => actions.toggleToolVisibility(tool.id)}>
-                                                         <div className="flex items-center gap-2.5">
-                                                         <div className="relative flex items-center justify-center w-5 h-5 shrink-0">
-                                                             <div className="absolute inset-0 rounded-full border opacity-40" style={{ backgroundColor: THEME.bgSurface, borderColor: tool.hex, borderWidth: '1px' }}></div>
-                                                             <ToolIcon width="14" height="14" style={{color: tool.hex}} className="relative z-10" />
-                                                         </div>
-                                                         <span className="text-[10px] text-gray-300 font-medium leading-tight flex items-center gap-1.5">
-                                                             {tool.name}
-                                                             {isZonal && <span className="text-[8px] uppercase font-bold tracking-widest px-1 py-[1px] rounded-sm bg-black/40 border" style={{ color: tool.hex, borderColor: tool.hex }}>(Zona)</span>}
-                                                         </span>
-                                                      </div>
-                                                      <div className={`w-3.5 h-3.5 rounded-sm flex items-center justify-center border transition-all ${state.activeToolIds.includes(tool.id) ? 'bg-yellow-500 border-yellow-500' : 'bg-transparent border-[#525252]'}`}>
-                                                          {state.activeToolIds.includes(tool.id) && <Check size={10} className="text-black" strokeWidth={3} />}
-                                                      </div>
-                                                   </div>
-                                                 )
-                                             })}
+                             <div className="grid grid-cols-1 gap-1">
+                                 {groupTools.map(tool => {
+                                     const ToolIcon = tool.icon;
+                                     const isZonal = ZONAL_TOOLS.includes(tool.id);
+                                     const isDraw = tool.id.startsWith('draw_');
+                                     const helpText = isDraw ? "Herramienta de dibujo: seleccione en la botonera y trace sobre la zona anatómica." : "Habilite este filtro para visualizar este hallazgo en el mapa anatómico.";
+                                     return (
+                                         <div key={tool.id} className="flex items-center justify-between gap-2.5 p-1.5 rounded-md transition-colors hover:bg-white/5">
+                                             <div className="flex items-center gap-2.5 flex-1 min-w-0">
+                                                 <div className="relative flex items-center justify-center w-5 h-5 shrink-0">
+                                                     <div className="absolute inset-0 rounded-full border opacity-40" style={{ backgroundColor: THEME.bgSurface, borderColor: tool.hex, borderWidth: '1px' }}></div>
+                                                     <ToolIcon width="14" height="14" style={{color: tool.hex}} className="relative z-10" />
+                                                 </div>
+                                                 <span className="text-[10px] text-gray-300 font-medium leading-tight truncate" title={tool.name}>
+                                                     {tool.name}
+                                                     {isZonal && <span className="text-[8px] uppercase font-bold tracking-widest px-1 py-[1px] rounded-sm bg-black/40 border ml-1" style={{ color: tool.hex, borderColor: tool.hex }}>(Zona)</span>}
+                                                 </span>
+                                             </div>
+                                             <div className="flex items-center gap-2 shrink-0">
+                                                 <button onClick={() => setToastMessage(helpText)} className="text-gray-500 hover:text-cyan-400 transition-colors" title="Información">
+                                                     <Info size={12} />
+                                                 </button>
+                                                 <div onClick={() => actions.toggleToolVisibility(tool.id)} className={`w-3.5 h-3.5 rounded-sm flex items-center justify-center border transition-all cursor-pointer ${state.activeToolIds.includes(tool.id) ? 'bg-yellow-500 border-yellow-500' : 'bg-transparent border-[#525252]'}`}>
+                                                     {state.activeToolIds.includes(tool.id) && <Check size={10} className="text-black" strokeWidth={3} />}
+                                                 </div>
+                                             </div>
                                          </div>
-                                     </div>
-                                 );
-                             })}
+                                     )
+                                 })}
+                             </div>
                           </div>
                        )
                    })}
