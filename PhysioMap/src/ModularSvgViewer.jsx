@@ -1479,8 +1479,9 @@ export const ModularSvgViewer = (props) => {
                 <div 
                     className={`w-full h-full md:hidden flex flex-col items-center justify-center overflow-x-auto gap-2 px-4 snap-x ${!isDxMode ? 'cursor-pointer' : ''}`}
                     onPointerDown={(e) => {
-                        // Solo cambiar de pierna si el clic fue directamente en el fondo
-                        if (!isDxMode && e.target === e.currentTarget) {
+                        if (props.state.activeElement) {
+                            props.actions.setActiveElement(null);
+                        } else if (!isDxMode) {
                             props.actions.setLeg(props.state.leg === 'DERECHA' ? 'IZQUIERDA' : 'DERECHA');
                         }
                     }}
