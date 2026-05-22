@@ -579,8 +579,13 @@ export const OTROS_TOOLS = [
   'hematoma'
 ];
 
+export const ULCERA_TOOLS = [
+  'ulcer_venous', 'ulcer_arterial', 'ulcer_neuro', 'healed_ulcer', 'necrosis', 'amputation',
+  'infection', 'cellulitis', 'maceration', 'fissure', 'foul_smell', 'bone_exposure', 'crepitus'
+];
+
 export const DEFAULT_TOOL_GRIDS = {
-  DEFAULT: [ 'pulse_normal', 'pulse_dim', 'pulse_absent', 'bruit', 'edema', 'cyanosis', 'rubor', 'cold', 'hot', 'telangiectasia', 'varices', 'lymphedema', 'hair_loss', 'thick_nails', 'ulcer_venous', 'ulcer_arterial', 'ulcer_neuro', 'necrosis', 'infection', 'amputation', 'healed_ulcer', 'paresthesia', 'weakness', 'active_bleeding' ]
+  DEFAULT: [ 'pulse_normal', 'pulse_dim', 'pulse_absent', 'bruit', 'edema', 'cyanosis', 'rubor', 'cold', 'hot', 'telangiectasia', 'varices', 'lymphedema', 'hair_loss', 'thick_nails', 'ulcer_venous', 'ulcer_arterial', 'ulcer_neuro', 'necrosis', 'infection', 'cellulitis', 'maceration', 'fissure', 'foul_smell', 'bone_exposure', 'crepitus', 'amputation', 'healed_ulcer', 'paresthesia', 'weakness', 'active_bleeding' ]
 };
 
 // ==========================================

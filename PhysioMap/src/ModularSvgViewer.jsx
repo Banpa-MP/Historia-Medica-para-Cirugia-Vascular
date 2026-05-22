@@ -249,16 +249,18 @@ const ModularSvgViewerCore = ({ viewKey, state, actions, THEME, DynamicPointLaye
     const RECALC_VERSION = 4; // Incrementar esto fuerza el recalculo de hitboxes en hot-reload
     // 4. Calcular el centro matemático PERFECTO de cada path (Resuelve el problema de los íconos desplazados)
     useEffect(() => {
-
         if (!svgRef.current || pathsData.length === 0) return;
         
-        // Esperamos un frame para asegurar que el DOM dibujó los transforms
-        const timer = setTimeout(() => {
+        let attempts = 0;
+        let timer;
+        
+        const computeCenters = () => {
             if (!svgRef.current) return;
             const svgElement = svgRef.current;
             const paths = svgElement.querySelectorAll('path.anatomical-path');
             const newCenters = {};
             const pt = svgElement.createSVGPoint();
+            let missing = false;
 
             paths.forEach(path => {
                 const id = path.getAttribute('id');
@@ -268,7 +270,10 @@ const ModularSvgViewerCore = ({ viewKey, state, actions, THEME, DynamicPointLaye
                 
                 try {
                     const rect = path.getBoundingClientRect();
-                    if (rect.width === 0 && rect.height === 0) return;
+                    if (rect.width === 0 && rect.height === 0) {
+                        missing = true;
+                        return;
+                    }
                     
                     // Centro en coordenadas de pantalla
                     pt.x = rect.left + rect.width / 2;
@@ -297,6 +302,13 @@ const ModularSvgViewerCore = ({ viewKey, state, actions, THEME, DynamicPointLaye
                     console.error("Error calculando bounding box de", id, e);
                 }
             });
+
+            // Si el DOM aún no se pinta en móviles (width/height 0), reintentar
+            if (missing && attempts < 10) {
+                attempts++;
+                timer = setTimeout(computeCenters, 150);
+                return;
+            }
 
             // =========================================================================
             // POST-PROCESAMIENTO: ALINEACIÓN VERTICAL Y AJUSTES QUIRÚRGICOS
@@ -534,8 +546,10 @@ const ModularSvgViewerCore = ({ viewKey, state, actions, THEME, DynamicPointLaye
             // =========================================================================
 
             setPathCentersState({ view: exactViewKey, data: newCenters });
-        }, 50); // Mínimo delay para que computeBoundingBox funcione
+        }; // Fin de computeCenters
 
+        // Iniciar cálculo
+        timer = setTimeout(computeCenters, 50);
         return () => clearTimeout(timer);
     }, [pathsData, flipX, exactViewKey, RECALC_VERSION]);
 
@@ -1045,6 +1059,8 @@ const ModularSvgViewerCore = ({ viewKey, state, actions, THEME, DynamicPointLaye
                                 setHoveredElement={actions.setHoveredElement}
                                 onIconClick={activeLayer === null ? () => actions.setActiveElement({ id: `COA-${baseSuffix}`, nombre: center.label, tipo: 'region', view: exactViewKey }) : null}
                                 isMulticaraActive={(viewKey === 'todas-las-vistas') || (state.currentDetailedView?.startsWith('multicara'))}
+                                visibleTools={props.visibleTools}
+                                toolFilter={props.state?.toolFilter}
                             />
                         );
                     }
@@ -1099,6 +1115,8 @@ const ModularSvgViewerCore = ({ viewKey, state, actions, THEME, DynamicPointLaye
                                 setHoveredElement={actions.setHoveredElement}
                                 onIconClick={() => actions.setActiveElement({ id: cleanBaseId, nombre: center.label, tipo: 'region', view: exactViewKey })}
                                 isMulticaraActive={(viewKey === 'todas-las-vistas') || (state.currentDetailedView?.startsWith('multicara'))}
+                                visibleTools={props.visibleTools}
+                                toolFilter={props.state?.toolFilter}
                             />
                         );
                     });
