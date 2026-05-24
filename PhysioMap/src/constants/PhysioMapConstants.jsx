@@ -486,18 +486,18 @@ export const MASTER_TOOLS = [
   { id: 'hair_loss', name: 'Pérdida de Vello', icon: IconHairLoss, hex: '#FD6925', category: 'arterial', protocols: ['RECTA'], system: 'arterial', type: 'signo' },
   { id: 'thick_nails', name: 'Uñas Engrosadas', icon: IconThickNails, hex: '#DD1367', category: 'arterial', protocols: ['RECTA'], system: 'arterial', type: 'signo' },
   { id: 'ulcer_arterial', name: 'Úlcera isquémica', icon: IconUlcerArterial, hex: '#FF9500', category: 'arterial', protocols: ['WIFI', 'RECTA'], system: 'arterial', type: 'signo' },
-  { id: 'ulcer_neuro', name: 'Úlc. Neuropática', icon: IconUlcerNeuro, hex: '#FF9500', category: 'cutaneo', protocols: ['WIFI', 'RECTA'], system: 'arterial', type: 'signo' },
-  { id: 'necrosis', name: 'Gangrena', icon: IconNecrosis, hex: '#FD9D24', category: 'cutaneo', protocols: ['WIFI', 'RECTA'], system: 'arterial', type: 'signo' },
-  { id: 'infection', name: 'Infección / Pus', icon: Bug, hex: '#BF8B2E', category: 'cutaneo', protocols: ['WIFI', 'RECTA', 'CEAP'], system: 'arterial', type: 'signo' },
+  { id: 'ulcer_neuro', name: 'Úlc. Neuropática', icon: IconUlcerNeuro, hex: '#FF9500', category: 'cutaneo', protocols: ['WIFI', 'RECTA'], system: 'cutaneo', type: 'signo' },
+  { id: 'necrosis', name: 'Gangrena', icon: IconNecrosis, hex: '#FD9D24', category: 'cutaneo', protocols: ['WIFI', 'RECTA'], system: 'cutaneo', type: 'signo' },
+  { id: 'infection', name: 'Infección / Pus', icon: Bug, hex: '#BF8B2E', category: 'cutaneo', protocols: ['WIFI', 'RECTA', 'CEAP'], system: 'cutaneo', type: 'signo' },
   { id: 'amputation', name: 'Amputado', icon: IconAmputation, hex: '#3F7E44', category: 'arterial', protocols: ['WIFI', 'RECTA'], system: 'arterial', type: 'signo' },
   { id: 'capillary_refill', name: 'Llenado Lento', icon: IconCapillaryRefill, hex: '#0A97D9', category: 'arterial', protocols: ['WIFI', 'RECTA'], system: 'arterial', type: 'signo' },
   { id: 'dependent_rubor', name: 'Rubor Decúbito', icon: IconBuerger, hex: '#56C02B', category: 'arterial', protocols: ['WIFI', 'RECTA'], system: 'arterial', type: 'signo' },
-  { id: 'deformity', name: 'Pie Charcot', icon: IconBone, hex: '#00689D', category: 'cutaneo', protocols: ['WIFI'], system: 'arterial', type: 'signo' },
-  { id: 'callus', name: 'Callo Plantar', icon: Circle, hex: '#19486A', category: 'cutaneo', protocols: ['WIFI'], system: 'arterial', type: 'signo' },
-  { id: 'fissure', name: 'Fisura / Grieta', icon: SplitSquareHorizontal, hex: '#e03e52', category: 'cutaneo', protocols: ['WIFI'], system: 'arterial', type: 'signo' },
-  { id: 'foul_smell', name: 'Mal Olor', icon: Wind, hex: '#f36d25', category: 'cutaneo', protocols: ['WIFI'], system: 'arterial', type: 'signo' },
-  { id: 'bone_exposure', name: 'Exp. Ósea', icon: IconBone, hex: '#f99d26', category: 'cutaneo', protocols: ['WIFI'], system: 'arterial', type: 'signo' },
-  { id: 'crepitus', name: 'Crepitación', icon: IconCrepitus, hex: '#8c1543', category: 'cutaneo', protocols: ['WIFI'], system: 'arterial', type: 'signo' },
+  { id: 'deformity', name: 'Pie Charcot', icon: IconBone, hex: '#00689D', category: 'cutaneo', protocols: ['WIFI'], system: 'cutaneo', type: 'signo' },
+  { id: 'callus', name: 'Callo Plantar', icon: Circle, hex: '#19486A', category: 'cutaneo', protocols: ['WIFI'], system: 'cutaneo', type: 'signo' },
+  { id: 'fissure', name: 'Fisura / Grieta', icon: SplitSquareHorizontal, hex: '#e03e52', category: 'cutaneo', protocols: ['WIFI'], system: 'cutaneo', type: 'signo' },
+  { id: 'foul_smell', name: 'Mal Olor', icon: Wind, hex: '#f36d25', category: 'cutaneo', protocols: ['WIFI'], system: 'cutaneo', type: 'signo' },
+  { id: 'bone_exposure', name: 'Exp. Ósea', icon: IconBone, hex: '#f99d26', category: 'cutaneo', protocols: ['WIFI'], system: 'cutaneo', type: 'signo' },
+  { id: 'crepitus', name: 'Crepitación', icon: IconCrepitus, hex: '#8c1543', category: 'cutaneo', protocols: ['WIFI'], system: 'cutaneo', type: 'signo' },
 
   // SÍNTOMAS
   { id: 'claudication', name: 'Claudicación', icon: IconClaudication, hex: '#00679e', category: 'sintoma', protocols: ['RECTA'], system: 'arterial', type: 'sintoma' },
@@ -543,14 +543,11 @@ export const MASTER_TOOLS = [
   { id: 'draw_varice', name: 'Trazo Várices', icon: IconDrawVarice, hex: '#FF3B30', category: 'venoso', protocols: [], system: 'venoso', type: 'dibujo' },
   { id: 'draw_telangiectasia', name: 'Trazo Arañas', icon: IconDrawTelangiectasia, hex: '#AF52DE', category: 'venoso', protocols: [], system: 'venoso', type: 'dibujo' },
   { id: 'draw_green', name: 'Trazo Verde', icon: IconDrawGeneric, hex: '#14496b', category: 'linfatico', protocols: [], system: 'linfatico', type: 'dibujo' },
-  { id: 'draw_yellow', name: 'Trazo Amarillo', icon: IconDrawGeneric, hex: '#806c28', category: 'cutaneo', protocols: [], system: 'otro', type: 'dibujo' },
-  { id: 'hematoma', name: 'Hematoma', icon: Circle, hex: '#f3b71c', category: 'cutaneo', protocols: [], system: 'otro', type: 'signo' },
+  { id: 'draw_yellow', name: 'Trazo Amarillo', icon: IconDrawGeneric, hex: '#806c28', category: 'cutaneo', protocols: [], system: 'cutaneo', type: 'dibujo' },
+  { id: 'hematoma', name: 'Hematoma', icon: Circle, hex: '#f3b71c', category: 'cutaneo', protocols: [], system: 'cutaneo', type: 'signo' },
   
   // HERRAMIENTAS QUIRÚRGICAS (Nuevas)
-  { id: 'ablacion', name: 'Ablación', icon: Zap, hex: '#d11241', category: 'quirurgico', protocols: [], system: 'venoso', type: 'quirurgico' },
-  { id: 'safenectomia', name: 'Safenectomía', icon: IconScalpel, hex: '#e84c36', category: 'quirurgico', protocols: [], system: 'venoso', type: 'quirurgico' },
-  { id: 'bypass', name: 'Bypass', icon: GitCommit, hex: '#499f38', category: 'quirurgico', protocols: [], system: 'arterial', type: 'quirurgico' },
-  { id: 'angioplastia', name: 'Angioplastia', icon: Target, hex: '#E5243B', category: 'quirurgico', protocols: [], system: 'arterial', type: 'quirurgico' },
+  { id: 'angioplastia', name: 'Angioplastia', icon: Target, hex: '#E5243B', category: 'arterial', protocols: [], system: 'arterial', type: 'intervencion' },
 ];
 
 export const PROTOCOLS_DEF = [

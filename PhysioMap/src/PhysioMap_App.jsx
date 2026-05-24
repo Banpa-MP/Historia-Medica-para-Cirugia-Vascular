@@ -123,19 +123,15 @@ const SidebarLeft = ({ state, actions }) => {
       if (state.toolFilter === 'ssr') {
           return assignedToolIds.has(toolId);
       } else if (state.toolFilter === 'sintoma') {
-          return tool.type === 'sintoma';
+          return tool.category === 'sintoma' || tool.type === 'sintoma';
       } else if (state.toolFilter === 'venas') {
-          return (tool.type === 'signo' && tool.system === 'venoso') || ['draw_varice', 'draw_telangiectasia'].includes(toolId);
+          return tool.category === 'venoso' || tool.system === 'venoso';
       } else if (state.toolFilter === 'arterial') {
-          return tool.type === 'signo' && (tool.system === 'arterial' || tool.category === 'pulso') && !ULCERA_TOOLS.includes(toolId) && toolId !== 'necrosis';
+          return tool.category === 'arterial' || tool.system === 'arterial';
       } else if (state.toolFilter === 'cutaneo') {
-          return tool.type === 'signo' && ((tool.category === 'piel' && tool.system !== 'venoso' && tool.system !== 'linfatico') || ULCERA_TOOLS.includes(toolId) || toolId === 'necrosis');
+          return tool.category === 'cutaneo' || tool.system === 'cutaneo';
       } else if (state.toolFilter === 'linfatico') {
-          return tool.type === 'signo' && tool.system === 'linfatico';
-      } else if (state.toolFilter === 'quirurgico') {
-          return tool.category === 'intervencion' || tool.category === 'otro' || toolId.startsWith('draw_');
-      } else if (state.toolFilter === 'antecedente') {
-          return tool.type === 'antecedente';
+          return tool.category === 'linfatico' || tool.system === 'linfatico';
       } else {
           return false;
       }
@@ -208,21 +204,16 @@ const SidebarLeft = ({ state, actions }) => {
       
       let isToolDisabled = !activeElement || !isExamStarted;
       if (!isToolDisabled) {
-          const PULSOS_TOOLS = ['pulse_normal', 'pulse_dim', 'pulse_absent', 'bruit'];
-          const QUIRURGICO_TOOLS = ['ablacion', 'safenectomia', 'bypass', 'angioplastia'];
-          
           if (state.toolFilter === 'sintoma') {
-              isToolDisabled = tool.type !== 'sintoma' && toolId !== 'photo';
+              isToolDisabled = !(tool.category === 'sintoma' || tool.type === 'sintoma') && toolId !== 'photo';
           } else if (state.toolFilter === 'venas') {
-              isToolDisabled = !(tool.type === 'signo' && tool.system === 'venoso') && !['draw_varice', 'draw_telangiectasia', 'photo'].includes(toolId);
+              isToolDisabled = !(tool.category === 'venoso' || tool.system === 'venoso') && toolId !== 'photo';
           } else if (state.toolFilter === 'arterial') {
-              isToolDisabled = !(tool.type === 'signo' && (tool.system === 'arterial' || tool.category === 'pulso')) && toolId !== 'photo';
+              isToolDisabled = !(tool.category === 'arterial' || tool.system === 'arterial') && toolId !== 'photo';
           } else if (state.toolFilter === 'cutaneo') {
-              isToolDisabled = !(tool.type === 'signo' && (tool.category === 'piel' || ULCERA_TOOLS.includes(toolId) || toolId === 'necrosis')) && toolId !== 'photo';
+              isToolDisabled = !(tool.category === 'cutaneo' || tool.system === 'cutaneo') && toolId !== 'photo';
           } else if (state.toolFilter === 'linfatico') {
-              isToolDisabled = !(tool.type === 'signo' && tool.system === 'linfatico') && toolId !== 'photo';
-          } else if (state.toolFilter === 'quirurgico') {
-              isToolDisabled = !QUIRURGICO_TOOLS.includes(toolId) && !['draw_green', 'draw_yellow', 'photo'].includes(toolId);
+              isToolDisabled = !(tool.category === 'linfatico' || tool.system === 'linfatico') && toolId !== 'photo';
           } else if (state.toolFilter === 'ssr') {
               isToolDisabled = false;
           } else {
@@ -316,70 +307,83 @@ const SidebarLeft = ({ state, actions }) => {
 // ============================================================================
 // CAPA DE RENDERIZADO DE PUNTOS CLÍNICOS Y MAPA TOPOGRÁFICO
 // ============================================================================
+const describeArc = (x, y, r, startAngle, endAngle) => {
+    const polarToCartesian = (cx, cy, radius, angleInDegrees) => {
+        const angleInRadians = (angleInDegrees - 90) * Math.PI / 180.0;
+        return { x: cx + (radius * Math.cos(angleInRadians)), y: cy + (radius * Math.sin(angleInRadians)) };
+    };
+    const start = polarToCartesian(x, y, r, endAngle - 0.1);
+    const end = polarToCartesian(x, y, r, startAngle);
+    const largeArcFlag = endAngle - startAngle <= 180 ? '0' : '1';
+    return ['M', x, y, 'L', start.x, start.y, 'A', r, r, 0, largeArcFlag, 0, end.x, end.y, 'Z'].join(' ');
+};
 
-const DynamicPointLayer = React.memo(({ pointData, coordinates, isPulseNode, nodeId, isSintomaMode, setHoveredElement, onIconClick, isMiniature, baseColor, toolFilter, visibleTools }) => {
+const DynamicPointLayer = React.memo(({ pointData, coordinates, isPulseNode, nodeId, isSintomaMode, setHoveredElement, onIconClick, isMiniature, baseColor, toolFilter, visibleTools, isAtlasMode }) => {
+    const [isExpanded, setIsExpanded] = React.useState(false);
     const pulseToolsToHide = ['pulse_normal', 'pulse_dim', 'pulse_absent'];
-    const pulso = getArray(pointData.pulso).filter(id => !pulseToolsToHide.includes(id)).map(id => TOOLS_MAP[id]).filter(Boolean);
     
-    const piel = getArray(pointData.piel).map(id => TOOLS_MAP[id]).filter(Boolean);
-    const lesion = getArray(pointData.lesion).map(id => TOOLS_MAP[id]).filter(Boolean);
-    const intervencion = getArray(pointData.intervencion).filter(id => id !== 'amputation').map(id => TOOLS_MAP[id]).filter(Boolean);
-    const sintoma = getArray(pointData.sintoma).map(id => TOOLS_MAP[id]).filter(Boolean);
+    const uniqueFindings = [];
+    if (pointData) {
+        Object.keys(pointData).forEach(key => {
+            if (key === 'foto' || key === 'unmapped') return;
+            getArray(pointData[key]).forEach(id => {
+                if (pulseToolsToHide.includes(id)) return;
+                const tool = TOOLS_MAP[id];
+                if (tool && !uniqueFindings.some(t => t.id === tool.id)) {
+                    uniqueFindings.push(tool);
+                }
+            });
+        });
+    }
 
-    const allFindings = [...pulso, ...piel, ...lesion, ...intervencion, ...sintoma].filter(tool => {
-        // 1. Oculto globalmente por la leyenda?
+    if (uniqueFindings.length === 0) return null;
+    
+    const filteredFindings = uniqueFindings.filter(tool => {
         if (visibleTools && !visibleTools.includes(tool.id)) return false;
-        
-        // 2. Filtrar visualmente por la pestaña activa
         if (!toolFilter || toolFilter === 'ssr') return true;
         
-        const ULCERA_TOOLS = ['ulcer_venous', 'ulcer_arterial', 'ulcer_neuro'];
-        if (toolFilter === 'sintoma') return tool.type === 'sintoma' || tool.id === 'foto';
-        if (toolFilter === 'venas') return (tool.type === 'signo' && tool.system === 'venoso' && !ULCERA_TOOLS.includes(tool.id)) || ['draw_varice', 'draw_telangiectasia', 'foto'].includes(tool.id);
-        if (toolFilter === 'cutaneo') return (tool.type === 'signo' && ((tool.category === 'piel' && tool.system !== 'venoso' && tool.system !== 'linfatico') || ULCERA_TOOLS.includes(tool.id) || tool.id === 'necrosis')) || tool.id === 'foto';
-        if (toolFilter === 'arterial') return (tool.type === 'signo' && (tool.system === 'arterial' || tool.category === 'pulso') && !ULCERA_TOOLS.includes(tool.id) && tool.id !== 'necrosis') || tool.id === 'foto';
-        if (toolFilter === 'linfatico') return (tool.type === 'signo' && tool.system === 'linfatico') || tool.id === 'foto';
+        if (toolFilter === 'sintoma') return tool.category === 'sintoma' || tool.type === 'sintoma' || tool.id === 'foto';
+        if (toolFilter === 'venas') return tool.category === 'venoso' || tool.system === 'venoso' || tool.id === 'foto';
+        if (toolFilter === 'arterial') return tool.category === 'arterial' || tool.system === 'arterial' || tool.id === 'foto';
+        if (toolFilter === 'cutaneo') return tool.category === 'cutaneo' || tool.system === 'cutaneo' || tool.id === 'foto';
+        if (toolFilter === 'linfatico') return tool.category === 'linfatico' || tool.system === 'linfatico' || tool.id === 'foto';
         
         return true;
     });
     
     if (pointData.foto) {
-        allFindings.push({ id: 'foto', name: 'Fotografía', icon: Camera, hex: '#06b6d4' });
+        filteredFindings.push({ id: 'foto', name: 'Fotografía', icon: Camera, hex: '#06b6d4' });
     }
     
-    // Garantizar que no se repitan iconos del mismo hallazgo en el mismo nodo
-    const uniqueFindings = [];
+    const displayFindings = [];
     const seenIds = new Set();
-    for (const f of allFindings) {
+    for (const f of filteredFindings) {
         if (!seenIds.has(f.id)) {
-            uniqueFindings.push(f);
+            displayFindings.push(f);
             seenIds.add(f.id);
         }
     }
     
-    if (uniqueFindings.length === 0) return null;
+    if (displayFindings.length === 0) return null;
     
-    // REGLA CLÍNICA: Ahora se pintan tanto las franjas anatómicas como los íconos superpuestos.
-    // La regla anterior que ocultaba los iconos (return null) fue eliminada según la solicitud del usuario.
-
     if (isMiniature) {
         return (
             <g className="pointer-events-auto cursor-pointer" 
                transform={`translate(${coordinates.x}, ${coordinates.y})`}
-               onPointerEnter={(e) => setHoveredElement && setHoveredElement({ element: { nombre: uniqueFindings.map(f => f.name).join(', ') }, e })}
+               onPointerEnter={(e) => setHoveredElement && setHoveredElement({ element: { nombre: displayFindings.map(f => f.name).join(', ') }, e })}
                onPointerLeave={() => setHoveredElement && setHoveredElement(null)}
                onPointerDown={(e) => {
-                   e.stopPropagation(); // Evitar que el path padre lo capture si se hace clic directo
+                   e.stopPropagation();
                    if (onIconClick) onIconClick();
                }}
             >
                 <circle 
                     cx={0} cy={0} r={4} 
-                    fill={baseColor || uniqueFindings[0]?.hex || '#fff'} 
+                    fill={baseColor || displayFindings[0]?.hex || '#fff'} 
                     stroke="rgba(0,0,0,0.5)" 
                     strokeWidth={1}
                     className="transition-transform hover:scale-150 duration-200"
-                    style={{ filter: `drop-shadow(0px 2px 4px ${baseColor || uniqueFindings[0]?.hex || 'rgba(0,0,0,0.5)'})` }}
+                    style={{ filter: `drop-shadow(0px 2px 4px ${baseColor || displayFindings[0]?.hex || 'rgba(0,0,0,0.5)'})` }}
                 />
             </g>
         );
@@ -388,18 +392,41 @@ const DynamicPointLayer = React.memo(({ pointData, coordinates, isPulseNode, nod
     const isDorsalToe = nodeId.includes('dor_o');
     const isPlantarToe = nodeId.includes('pla_o');
     
+    if (!isAtlasMode && displayFindings.length > 1) {
+        const angleStep = 360 / displayFindings.length;
+        return (
+            <g className="pointer-events-auto cursor-pointer" transform={`translate(${coordinates.x}, ${coordinates.y})`}
+               onPointerDown={(e) => {
+                   e.stopPropagation();
+                   if (onIconClick) onIconClick();
+               }}
+            >
+                <g filter="drop-shadow(0 2px 4px rgba(0,0,0,0.8))" className="transition-transform duration-300 hover:scale-110">
+                    {displayFindings.length === 2 ? (
+                        <React.Fragment>
+                            <path d="M0,0 L0,-12 A12,12 0 0,1 0,12 Z" fill={displayFindings[0].hex} stroke="rgba(0,0,0,0.5)" strokeWidth="0.5" />
+                            <path d="M0,0 L0,12 A12,12 0 0,1 0,-12 Z" fill={displayFindings[1].hex} stroke="rgba(0,0,0,0.5)" strokeWidth="0.5" />
+                        </React.Fragment>
+                    ) : (
+                        displayFindings.map((f, i) => {
+                            const path = describeArc(0, 0, 12, i * angleStep, (i + 1) * angleStep);
+                            return <path key={i} d={path} fill={f.hex} stroke="rgba(0,0,0,0.5)" strokeWidth="0.5" />;
+                        })
+                    )}
+                </g>
+            </g>
+        );
+    }
+
+    if (isAtlasMode) {
+        return null; // En la vista Zoom, los pines se renderizan en una columna central global en AtlasOverlayView
+    }
+
     return (
       <g className="pointer-events-none" transform={`translate(${coordinates.x}, ${coordinates.y})`}>
-          {uniqueFindings.map((tool, idx) => {
+          {displayFindings.map((tool, idx) => {
               let ox = 0, oy = 0;
-              if (isAtlasMode) {
-                  const sign = idx % 2 === 0 ? -1 : 1;
-                  const stepX = Math.floor(idx / 2) * 8;
-                  const stepY = Math.floor(idx / 2) * 20;
-                  ox = sign * (40 + stepX);
-                  oy = stepY * (idx % 2 === 0 ? 1 : -1); 
-              }
-              else if (isDorsalToe) { ox = -12 - (idx * 14); oy = 0; } 
+              if (isDorsalToe) { ox = -12 - (idx * 14); oy = 0; } 
               else if (isPlantarToe) { ox = 12 + (idx * 14); oy = 0; } 
               else if (isPulseNode) { ox = 18 + (idx * 14); oy = 0; } 
               else if (nodeId.includes('trans_')) {
@@ -409,7 +436,7 @@ const DynamicPointLayer = React.memo(({ pointData, coordinates, isPulseNode, nod
                   
                   let centerY = 0;
                   if (isSintomaMode) {
-                      if (nodeId.startsWith('ant_')) centerY = 121 - coordinates.y; // Perfect alignment with Pierna
+                      if (nodeId.startsWith('ant_')) centerY = 121 - coordinates.y;
                       else if (nodeId.startsWith('med_')) centerY = 69 - coordinates.y;
                       else if (nodeId.startsWith('lat_')) centerY = 171 - coordinates.y;
                       else if (nodeId.startsWith('pos_')) centerY = 244 - coordinates.y;
@@ -419,57 +446,37 @@ const DynamicPointLayer = React.memo(({ pointData, coordinates, isPulseNode, nod
                   ox = 0;
               }
               else {
-                  // Calcular altura máxima permitida desde el centro hacia un extremo (con pequeño margen)
                   const maxRadiusY = Math.max(((coordinates.height || 100) / 2) - 10, 0); 
-                  
                   let tempY = 0;
                   let tempCol = 0;
                   
                   for(let i = 0; i < idx; i++) {
-                      // Intentar mover en Y (0, 18, -18, 36, -36...)
-                      if (tempY === 0) {
-                          tempY = 18;
-                      } else if (tempY > 0) {
-                          tempY = -tempY;
-                      } else {
-                          tempY = -tempY + 18;
-                      }
+                      if (tempY === 0) { tempY = 18; }
+                      else if (tempY > 0) { tempY = -tempY; }
+                      else { tempY = -tempY + 18; }
                       
-                      // Si excede la altura permitida de la zona, hacer wrap a la siguiente columna
                       if (Math.abs(tempY) > maxRadiusY && i > 0) {
-                          tempY = 0; // Reiniciar Y al centro
+                          tempY = 0; 
                           if (tempCol === 0) tempCol = 18;
                           else if (tempCol > 0) tempCol = -tempCol;
                           else tempCol = -tempCol + 18;
                       }
                   }
-                  
                   ox = tempCol;
                   oy = tempY;
               }
               const ToolIcon = tool.icon;
               
-              let dynamicScale = isSintomaMode ? 0.7 : 0.58;
+              let dynamicScale = isSintomaMode ? 0.55 : 0.42;
               if (nodeId) {
                   const idUpper = nodeId.toUpperCase();
-                  if (idUpper.includes('TOB') || idUpper.includes('PTD') || idUpper.includes('PITD')) {
-                      dynamicScale = isSintomaMode ? 0.55 : 0.42;
-                  } else if (idUpper.includes('PIE') || idUpper.includes('ORTEJO') || idUpper.includes('PO')) {
+                  if (idUpper.includes('PIE') || idUpper.includes('ORTEJO') || idUpper.includes('PO')) {
                       dynamicScale = isSintomaMode ? 0.45 : 0.35;
                   }
               }
 
               return (
                   <React.Fragment key={tool.id}>
-                      {isAtlasMode && (
-                          <line 
-                              x1="0" y1="0" x2={ox} y2={oy} 
-                              stroke="rgba(255, 255, 255, 0.4)" 
-                              strokeWidth="0.8" 
-                              strokeDasharray="2,2" 
-                              className="pointer-events-none"
-                          />
-                      )}
                       <g 
                           className="pointer-events-auto cursor-pointer transition-transform duration-300"
                           onMouseEnter={() => setHoveredElement && setHoveredElement({ element: tool })}
@@ -514,18 +521,20 @@ const MapCanvas = ({ state, actions }) => {
 
   const currentCategoryToolsFiltered = React.useMemo(() => {
       const PULSOS_TOOLS = ['pulse_normal', 'pulse_dim', 'pulse_absent', 'bruit'];
+      const ULCERA_TOOLS = ['ulcer_venous', 'ulcer_arterial', 'ulcer_neuro'];
       return state.activeToolIds.filter(toolId => {
           const tool = TOOLS_MAP[toolId];
           if (!tool) return false;
           if (['pulse_normal', 'pulse_dim', 'pulse_absent'].includes(toolId)) return false;
           
           if (state.toolFilter === 'ssr') return assignedToolIds.has(toolId);
-          if (state.toolFilter === 'sintoma') return tool.type === 'sintoma';
-          if (state.toolFilter === 'vascular') return tool.type === 'signo' && (tool.system === 'venoso' || tool.system === 'arterial' || tool.category === 'pulso');
-          if (state.toolFilter === 'cutaneo') return tool.type === 'signo' && (tool.system === 'linfatico' || tool.category === 'piel' || ULCERA_TOOLS.includes(toolId));
-          if (state.toolFilter === 'quirurgico') return tool.category === 'intervencion' || tool.category === 'otro' || toolId.startsWith('draw_');
-          if (state.toolFilter === 'antecedente') return tool.type === 'antecedente';
-          return false;
+          if (state.toolFilter === 'sintoma') return tool.category === 'sintoma' || tool.type === 'sintoma';
+          if (state.toolFilter === 'venas') return tool.category === 'venoso' || tool.system === 'venoso';
+          if (state.toolFilter === 'arterial') return tool.category === 'arterial' || tool.system === 'arterial';
+          if (state.toolFilter === 'cutaneo') return tool.category === 'cutaneo' || tool.system === 'cutaneo';
+          if (state.toolFilter === 'linfatico') return tool.category === 'linfatico' || tool.system === 'linfatico';
+          
+          return true; // Fallback for other filters
       });
   }, [state.activeToolIds, state.toolFilter, assignedToolIds]);
   
@@ -700,8 +709,8 @@ const MapCanvas = ({ state, actions }) => {
       `}</style>
 
       {/* Header Left: Logo */}
-      <div className="absolute top-4 left-[32px] z-50 flex flex-col pointer-events-none">
-          <h1 className="text-[18px] md:text-[22px] font-light leading-none tracking-wide text-white pointer-events-auto flex items-center gap-2 drop-shadow-md">
+      <div className="absolute top-4 left-[32px] z-50 flex flex-col pointer-events-none transition-all duration-500">
+          <h1 className="text-[18px] md:text-[22px] font-light leading-none tracking-wide text-white pointer-events-none flex items-center gap-2 drop-shadow-md">
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="w-5 h-5 md:w-6 md:h-6 text-yellow-500">
                   <circle cx="12" cy="12" r="10" />
                   <line x1="7.5" y1="6" x2="7.5" y2="14" />
@@ -809,16 +818,26 @@ const MapCanvas = ({ state, actions }) => {
             </div>
 
             <div className={`absolute inset-0 w-full h-full z-10 transition-all duration-500 ${!isExamStarted ? 'opacity-40 grayscale' : ''}`}>
-              <ModularSvgViewer 
-                 viewKey="todas-las-vistas"
-                 state={state}
-                 actions={actions}
-                 THEME={THEME}
-                 DynamicPointLayer={DynamicPointLayer}
-                 MASTER_TOOLS={MASTER_TOOLS}
-                 isMobile={isTouchOrMobile}
-                 visibleTools={currentCategoryToolsFiltered}
-              />
+              {state.atlasView ? (
+                  <AtlasOverlayView 
+                      atlasState={state.atlasView}
+                      onClose={() => actions.openAtlasView(null)}
+                      state={state}
+                      actions={actions}
+                      DynamicPointLayer={DynamicPointLayer}
+                  />
+              ) : (
+                  <ModularSvgViewer 
+                     viewKey="todas-las-vistas"
+                     state={state}
+                     actions={actions}
+                     THEME={THEME}
+                     DynamicPointLayer={DynamicPointLayer}
+                     MASTER_TOOLS={MASTER_TOOLS}
+                     isMobile={isTouchOrMobile}
+                     visibleTools={currentCategoryToolsFiltered}
+                  />
+              )}
       </div>
           </>
         );
@@ -912,7 +931,7 @@ const SidebarRight = ({ state, actions }) => {
           }
       });
 
-      const aggregatedState = { pulso: [], piel: [], lesion: [], intervencion: [] };
+      const aggregatedState = {};
       let hasData = false;
 
       allVirtualIds.forEach(vid => {
@@ -920,10 +939,10 @@ const SidebarRight = ({ state, actions }) => {
           if (s) {
               hasData = true;
               Object.keys(s).forEach(k => {
-                  if (['pulso', 'piel', 'lesion', 'intervencion'].includes(k)) {
-                      aggregatedState[k] = [...(aggregatedState[k] || []), ...getArray(s[k])];
-                  } else {
+                  if (k === 'foto' || k === 'unmapped') {
                       aggregatedState[k] = s[k];
+                  } else {
+                      aggregatedState[k] = [...(aggregatedState[k] || []), ...getArray(s[k])];
                   }
               });
           }
@@ -931,10 +950,15 @@ const SidebarRight = ({ state, actions }) => {
 
       if (hasData) {
           activeRegionState = aggregatedState;
-          getArray(aggregatedState.pulso).forEach(p => dynamicFindings.push(TOOLS_MAP[p]));
-          getArray(aggregatedState.piel).forEach(p => dynamicFindings.push(TOOLS_MAP[p]));
-          getArray(aggregatedState.lesion).forEach(f => dynamicFindings.push(TOOLS_MAP[f]));
-          getArray(aggregatedState.intervencion).forEach(inv => dynamicFindings.push(TOOLS_MAP[inv]));
+          Object.keys(aggregatedState).forEach(key => {
+              if (key === 'foto' || key === 'unmapped') return;
+              getArray(aggregatedState[key]).forEach(id => {
+                  const tool = TOOLS_MAP[id];
+                  if (tool && !dynamicFindings.some(t => t.id === tool.id)) {
+                      dynamicFindings.push(tool);
+                  }
+              });
+          });
       }
   }
 
@@ -974,7 +998,11 @@ const SidebarRight = ({ state, actions }) => {
 
   Object.entries(examStates).forEach(([regionId, region]) => {
       if(regionId === 'global_general') return;
-      const tools = [...getArray(region.piel), ...getArray(region.lesion), ...getArray(region.pulso), ...getArray(region.intervencion)];
+      const tools = [];
+      Object.keys(region).forEach(key => {
+          if (key === 'foto' || key === 'unmapped') return;
+          getArray(region[key]).forEach(id => tools.push(id));
+      });
       
       if (tools.includes('telangiectasia')) ceapSet.add(1);
       if (tools.includes('varices')) ceapSet.add(2);
@@ -1404,12 +1432,11 @@ const SidebarRight = ({ state, actions }) => {
                                                               const newState = { ...prev };
                                                               const newLegState = { ...newState[leg] };
                                                               const nodeState = { ...newLegState[targetId] };
-                                                              ['piel', 'lesion', 'pulso', 'intervencion'].forEach(cat => {
-                                                                  if (nodeState[cat]) {
-                                                                      const arr = (Array.isArray(nodeState[cat]) ? nodeState[cat] : [nodeState[cat]]).filter(t => t !== tool.id);
-                                                                      if (arr.length > 0) nodeState[cat] = arr;
-                                                                      else delete nodeState[cat];
-                                                                  }
+                                                              Object.keys(nodeState).forEach(cat => {
+                                                                  if (cat === 'foto' || cat === 'unmapped') return;
+                                                                  const arr = getArray(nodeState[cat]).filter(t => t !== tool.id);
+                                                                  if (arr.length > 0) nodeState[cat] = arr;
+                                                                  else delete nodeState[cat];
                                                               });
                                                               newLegState[targetId] = nodeState;
                                                               newState[leg] = newLegState;
@@ -1828,6 +1855,12 @@ export default function App() {
   const examStates = globalExamStates[leg] || {};
   const [activeElement, setActiveElement] = useState(null);
   
+  useEffect(() => {
+      if (!activeElement && isMultiSelectMode) {
+          setIsMultiSelectMode(false);
+      }
+  }, [activeElement, isMultiSelectMode]);
+  
   const setLegAndReset = (newLeg) => {
       setLeg(newLeg);
       setActiveElement(null);
@@ -1886,25 +1919,31 @@ export default function App() {
     if (!tool) return;
 
     let targetElementIds = [];
+    let forceToggleState = null;
     
     if (overrideElementId) {
         targetElementIds = [overrideElementId];
     } else {
-        // LÓGICA DE REUBICACIÓN (VIRTUAL IDs y CONTIGÜIDAD) - Unificada para todas las vistas (COA, COB, COC)
         const clickedId = activeId;
         const groupIds = activeElement?.targetIds || [clickedId];
-            const currentLegStates = globalExamStates[leg] || {};
-            const getArray = (val) => Array.isArray(val) ? val : (val && val !== 'unmapped' ? [val] : []);
+        const currentLegStates = globalExamStates[leg] || {};
+        const getArray = (val) => Array.isArray(val) ? val : (val && val !== 'unmapped' ? [val] : []);
 
-            const isToolInNode = (nodeState, tId) => {
-                if (!nodeState) return false;
-                return getArray(nodeState.piel).includes(tId) || 
-                       getArray(nodeState.lesion).includes(tId) || 
-                       getArray(nodeState.pulso).includes(tId) || 
-                       getArray(nodeState.intervencion).includes(tId);
-            };
+        const isToolInNode = (nodeState, tId) => {
+            if (!nodeState) return false;
+            return Object.keys(nodeState).some(key => {
+                if (key === 'foto' || key === 'unmapped') return false;
+                return getArray(nodeState[key]).includes(tId);
+            });
+        };
 
-            // 1. Verificar si la herramienta YA EXISTE en TODO el grupo
+        if (state.isMultiSelectMode && groupIds.length > 1) {
+            // PINCEL MÁGICO: Aplicar o Quitar a todas las zonas seleccionadas.
+            const existsInFirst = isToolInNode(currentLegStates[groupIds[0]], toolId);
+            forceToggleState = existsInFirst ? 'remove' : 'add';
+            targetElementIds = groupIds;
+        } else {
+            // LÓGICA DE REUBICACIÓN (VIRTUAL IDs y CONTIGÜIDAD)
             let existingId = null;
             for (const gid of groupIds) {
                 let currentId = gid;
@@ -1918,10 +1957,8 @@ export default function App() {
             }
 
             if (existingId) {
-                // Si ya existe, asignamos targetElementIds para que la lógica de abajo lo elimine (Toggle Off)
                 targetElementIds = [existingId];
             } else {
-                // 2. Si NO existe, buscar el PRIMER espacio vacío en el grupo para agregarlo
                 let bestId = null;
                 const isCOA = groupIds.some(g => g.startsWith('COA-'));
                 
@@ -1940,6 +1977,7 @@ export default function App() {
                 targetElementIds = [bestId];
             }
         }
+    }
 
     setLastAppliedTool(toolId);
 
@@ -1960,7 +1998,6 @@ export default function App() {
 
     let hasError = false;
     targetElementIds.forEach(targetElementId => {
-        // Ignorar la vieja validación si estamos en los nuevos mapas COA/COB/COC
         if (targetElementId.startsWith('COA-') || targetElementId.startsWith('COB-') || targetElementId.startsWith('COC-')) {
             return;
         }
@@ -1983,7 +2020,6 @@ export default function App() {
         
         let finalTargetIds = [...targetElementIds];
 
-        // Sincronización Trans-facial para Pulsos (Efecto Anillo)
         if (tool.category === 'pulso') {
              const newTargets = new Set(finalTargetIds);
              targetElementIds.forEach(id => {
@@ -2008,10 +2044,16 @@ export default function App() {
             const isDragEvent = overrideElementId !== null;
             let newArr = currentArr;
             
-            if (isDragEvent) {
+            if (forceToggleState === 'add') {
                 if (!currentArr.includes(toolId)) newArr = [...currentArr, toolId];
+            } else if (forceToggleState === 'remove') {
+                newArr = currentArr.filter(i => i !== toolId);
             } else {
-                newArr = currentArr.includes(toolId) ? currentArr.filter(i => i !== toolId) : [...currentArr, toolId];
+                if (isDragEvent) {
+                    if (!currentArr.includes(toolId)) newArr = [...currentArr, toolId];
+                } else {
+                    newArr = currentArr.includes(toolId) ? currentArr.filter(i => i !== toolId) : [...currentArr, toolId];
+                }
             }
             
             legState[targetElementId] = { ...sState, [propName]: newArr };
@@ -2218,15 +2260,7 @@ const HistoricalStudiesModal = ({ isOpen, onClose, onLoadStudy }) => {
       
       {/* Overlay removido a petición del usuario para permitir interacción con el mapa */}
       
-      {atlasView && (
-          <AtlasOverlayView 
-              atlasState={atlasView}
-              onClose={() => actions.openAtlasView(null)}
-              state={state}
-              actions={actions}
-              DynamicPointLayer={DynamicPointLayer}
-          />
-      )}
+
       
       {/* 1. BOTONERA DE HALLAZGOS (Panel Lateral con Herramientas Clínicas) */}
       <SidebarLeft state={state} actions={actions} />

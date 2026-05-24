@@ -1,0 +1,176 @@
+const DynamicPointLayer = React.memo(({ pointData, coordinates, isPulseNode, nodeId, isSintomaMode, setHoveredElement, onIconClick, isMiniature, baseColor, toolFilter, visibleTools }) => {
+    const pulseToolsToHide = ['pulse_normal', 'pulse_dim', 'pulse_absent'];
+    const pulso = getArray(pointData.pulso).filter(id => !pulseToolsToHide.includes(id)).map(id => TOOLS_MAP[id]).filter(Boolean);
+    
+    const piel = getArray(pointData.piel).map(id => TOOLS_MAP[id]).filter(Boolean);
+    const lesion = getArray(pointData.lesion).map(id => TOOLS_MAP[id]).filter(Boolean);
+    const intervencion = getArray(pointData.intervencion).filter(id => id !== 'amputation').map(id => TOOLS_MAP[id]).filter(Boolean);
+    const sintoma = getArray(pointData.sintoma).map(id => TOOLS_MAP[id]).filter(Boolean);
+
+    const allFindings = [...pulso, ...piel, ...lesion, ...intervencion, ...sintoma].filter(tool => {
+        // 1. Oculto globalmente por la leyenda?
+        if (visibleTools && !visibleTools.includes(tool.id)) return false;
+        
+        // 2. Filtrar visualmente por la pestaña activa
+        if (!toolFilter || toolFilter === 'ssr') return true;
+        
+        const ULCERA_TOOLS = ['ulcer_venous', 'ulcer_arterial', 'ulcer_neuro'];
+        if (toolFilter === 'sintoma') return tool.type === 'sintoma' || tool.id === 'foto';
+        if (toolFilter === 'venas') return (tool.type === 'signo' && tool.system === 'venoso' && !ULCERA_TOOLS.includes(tool.id)) || ['draw_varice', 'draw_telangiectasia', 'foto'].includes(tool.id);
+        if (toolFilter === 'cutaneo') return (tool.type === 'signo' && ((tool.category === 'piel' && tool.system !== 'venoso' && tool.system !== 'linfatico') || ULCERA_TOOLS.includes(tool.id) || tool.id === 'necrosis')) || tool.id === 'foto';
+        if (toolFilter === 'arterial') return (tool.type === 'signo' && (tool.system === 'arterial' || tool.category === 'pulso') && !ULCERA_TOOLS.includes(tool.id) && tool.id !== 'necrosis') || tool.id === 'foto';
+        if (toolFilter === 'linfatico') return (tool.type === 'signo' && tool.system === 'linfatico') || tool.id === 'foto';
+        
+        return true;
+    });
+    
+    if (pointData.foto) {
+        allFindings.push({ id: 'foto', name: 'Fotografía', icon: Camera, hex: '#06b6d4' });
+    }
+    
+    // Garantizar que no se repitan iconos del mismo hallazgo en el mismo nodo
+    const uniqueFindings = [];
+    const seenIds = new Set();
+    for (const f of allFindings) {
+        if (!seenIds.has(f.id)) {
+            uniqueFindings.push(f);
+            seenIds.add(f.id);
+        }
+    }
+    
+    if (uniqueFindings.length === 0) return null;
+    
+    // REGLA CLÍNICA: Ahora se pintan tanto las franjas anatómicas como los íconos superpuestos.
+    // La regla anterior que ocultaba los iconos (return null) fue eliminada según la solicitud del usuario.
+
+    if (isMiniature) {
+        return (
+            <g className="pointer-events-auto cursor-pointer" 
+               transform={`translate(${coordinates.x}, ${coordinates.y})`}
+               onPointerEnter={(e) => setHoveredElement && setHoveredElement({ element: { nombre: uniqueFindings.map(f => f.name).join(', ') }, e })}
+               onPointerLeave={() => setHoveredElement && setHoveredElement(null)}
+               onPointerDown={(e) => {
+                   e.stopPropagation(); // Evitar que el path padre lo capture si se hace clic directo
+                   if (onIconClick) onIconClick();
+               }}
+            >
+                <circle 
+                    cx={0} cy={0} r={4} 
+                    fill={baseColor || uniqueFindings[0]?.hex || '#fff'} 
+                    stroke="rgba(0,0,0,0.5)" 
+                    strokeWidth={1}
+                    className="transition-transform hover:scale-150 duration-200"
+                    style={{ filter: `drop-shadow(0px 2px 4px ${baseColor || uniqueFindings[0]?.hex || 'rgba(0,0,0,0.5)'})` }}
+                />
+            </g>
+        );
+    }
+
+    const isDorsalToe = nodeId.includes('dor_o');
+    const isPlantarToe = nodeId.includes('pla_o');
+    
+    return (
+      <g className="pointer-events-none" transform={`translate(${coordinates.x}, ${coordinates.y})`}>
+          {uniqueFindings.map((tool, idx) => {
+              let ox = 0, oy = 0;
+              if (isAtlasMode) {
+                  const sign = idx % 2 === 0 ? -1 : 1;
+                  const stepX = Math.floor(idx / 2) * 8;
+                  const stepY = Math.floor(idx / 2) * 20;
+                  ox = sign * (40 + stepX);
+                  oy = stepY * (idx % 2 === 0 ? 1 : -1); 
+              }
+              else if (isDorsalToe) { ox = -12 - (idx * 14); oy = 0; } 
+              else if (isPlantarToe) { ox = 12 + (idx * 14); oy = 0; } 
+              else if (isPulseNode) { ox = 18 + (idx * 14); oy = 0; } 
+              else if (nodeId.includes('trans_')) {
+                  const sign = idx % 2 !== 0 ? 1 : -1;
+                  const step = Math.floor((idx + 1) / 2);
+                  let spreadY = idx === 0 ? 0 : sign * (step * 18);
+                  
+                  let centerY = 0;
+                  if (isSintomaMode) {
+                      if (nodeId.startsWith('ant_')) centerY = 121 - coordinates.y; // Perfect alignment with Pierna
+                      else if (nodeId.startsWith('med_')) centerY = 69 - coordinates.y;
+                      else if (nodeId.startsWith('lat_')) centerY = 171 - coordinates.y;
+                      else if (nodeId.startsWith('pos_')) centerY = 244 - coordinates.y;
+                  }
+                  
+                  oy = centerY + spreadY;
+                  ox = 0;
+              }
+              else {
+                  // Calcular altura máxima permitida desde el centro hacia un extremo (con pequeño margen)
+                  const maxRadiusY = Math.max(((coordinates.height || 100) / 2) - 10, 0); 
+                  
+                  let tempY = 0;
+                  let tempCol = 0;
+                  
+                  for(let i = 0; i < idx; i++) {
+                      // Intentar mover en Y (0, 18, -18, 36, -36...)
+                      if (tempY === 0) {
+                          tempY = 18;
+                      } else if (tempY > 0) {
+                          tempY = -tempY;
+                      } else {
+                          tempY = -tempY + 18;
+                      }
+                      
+                      // Si excede la altura permitida de la zona, hacer wrap a la siguiente columna
+                      if (Math.abs(tempY) > maxRadiusY && i > 0) {
+                          tempY = 0; // Reiniciar Y al centro
+                          if (tempCol === 0) tempCol = 18;
+                          else if (tempCol > 0) tempCol = -tempCol;
+                          else tempCol = -tempCol + 18;
+                      }
+                  }
+                  
+                  ox = tempCol;
+                  oy = tempY;
+              }
+              const ToolIcon = tool.icon;
+              
+              let dynamicScale = isSintomaMode ? 0.7 : 0.58;
+              if (nodeId) {
+                  const idUpper = nodeId.toUpperCase();
+                  if (idUpper.includes('TOB') || idUpper.includes('PTD') || idUpper.includes('PITD')) {
+                      dynamicScale = isSintomaMode ? 0.55 : 0.42;
+                  } else if (idUpper.includes('PIE') || idUpper.includes('ORTEJO') || idUpper.includes('PO')) {
+                      dynamicScale = isSintomaMode ? 0.45 : 0.35;
+                  }
+              }
+
+              return (
+                  <React.Fragment key={tool.id}>
+                      {isAtlasMode && (
+                          <line 
+                              x1="0" y1="0" x2={ox} y2={oy} 
+                              stroke="rgba(255, 255, 255, 0.4)" 
+                              strokeWidth="0.8" 
+                              strokeDasharray="2,2" 
+                              className="pointer-events-none"
+                          />
+                      )}
+                      <g 
+                          className="pointer-events-auto cursor-pointer transition-transform duration-300"
+                          onMouseEnter={() => setHoveredElement && setHoveredElement({ element: tool })}
+                          onMouseLeave={() => setHoveredElement && setHoveredElement(null)}
+                          onPointerDown={(e) => {
+                              e.stopPropagation();
+                              if (onIconClick) onIconClick();
+                          }}
+                          transform={`translate(${ox}, ${oy}) scale(${dynamicScale})`} 
+                          filter="drop-shadow(0 2px 4px rgba(0,0,0,0.8))"
+                      >
+                          <circle cx="0" cy="0" r="12" fill={THEME.bgSurface} stroke={tool.hex} strokeWidth="1.5" opacity="0.9" />
+                          <g transform="translate(-12, -12)">
+                              <ToolIcon width="24" height="24" color={tool.hex} stroke={tool.hex} fill="none" style={{ color: tool.hex }} />
+                          </g>
+                      </g>
+                  </React.Fragment>
+              );
+          })}
+      </g>
+    );
+});
+

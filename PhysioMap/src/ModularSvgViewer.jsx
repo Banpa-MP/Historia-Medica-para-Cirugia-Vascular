@@ -547,7 +547,7 @@ export const ModularSvgViewerCore = ({ viewKey, state, actions, THEME, DynamicPo
     }, [pathsData, flipX, exactViewKey, RECALC_VERSION]);
 
     // 5. Lógica de clics semánticos ultra-rápida (Data-driven)
-    const handlePointerDown = (e, p) => {
+    const handlePointerDown = (e, p, isDragSelect = false) => {
         if (state.activeDrawingTool) return;
         e.stopPropagation();
         
@@ -567,19 +567,24 @@ export const ModularSvgViewerCore = ({ viewKey, state, actions, THEME, DynamicPo
         let targetIds = [p.id];
         let semanticNombre = p.label;
 
-        // Asignación automática de filtros eliminada para no forzar al usuario a cambiar de categoría.
-
         // Búsqueda rápida por agrupación semántica
         if (isCopiaA || isCopiaB || isCopiaC) {
             targetIds = [p.id];
             semanticNombre = p.label || p.id;
         }
 
-        // Si el usuario mantiene Shift presionado, o si en el futuro queremos reactivar el botón de multi-select
-        if (e.shiftKey || state.isMultiSelectMode) {
+        // Si el usuario mantiene Shift presionado, o estamos arrastrando (isDragSelect) o en modo multiSelect
+        if (e.shiftKey || state.isMultiSelectMode || isDragSelect) {
+            if (!state.isMultiSelectMode && actions.setIsMultiSelectMode) {
+                actions.setIsMultiSelectMode(true);
+            }
             if (state.activeElement && state.activeElement.targetIds) {
                 if (state.activeElement.targetIds.includes(p.id)) {
-                    targetIds = state.activeElement.targetIds.filter(t => t !== p.id);
+                    if (!isDragSelect) {
+                        targetIds = state.activeElement.targetIds.filter(t => t !== p.id);
+                    } else {
+                        targetIds = state.activeElement.targetIds; // No remover al arrastrar
+                    }
                 } else {
                     targetIds = [...state.activeElement.targetIds, p.id];
                 }
@@ -858,12 +863,12 @@ export const ModularSvgViewerCore = ({ viewKey, state, actions, THEME, DynamicPo
             <style>
                 {`
                 .active-anatomical-region {
-                    fill: rgba(234, 179, 8, 0.5) !important;
+                    fill: rgba(255, 255, 255, 0.4) !important;
                     stroke: none !important;
                     z-index: 10;
                 }
                 .hover-anatomical-region:not(.active-anatomical-region):hover {
-                    fill: rgba(234, 179, 8, 0.3) !important;
+                    fill: rgba(255, 255, 255, 0.2) !important;
                     stroke: none !important;
                 }
                 .magnifier-overlay {
@@ -962,8 +967,8 @@ export const ModularSvgViewerCore = ({ viewKey, state, actions, THEME, DynamicPo
                         const baseView = parts.length >= 4 ? `${parts[0]}-${parts[1]}-${parts[2]}-${parts[3]}` : renderId;
                         const groupKey = `${baseView}_${(p.label||'').toUpperCase().includes('MUSLO')||(p.label||'').toUpperCase().includes('RODILLA')?'THIGH_KNEE':'LEG_FOOT'}`;
                         if (!isCoaOrSin || !showStripes || !coaGroupColors[groupKey]?.size) {
-                            fill = '#FFE600'; // Brighter Neon Yellow
-                            fillOpacity = 0.6; // Increased from 0.3 for better visibility
+                            fill = 'rgba(255, 255, 255, 0.4)'; // Blanco sutil para selección
+                            fillOpacity = 1; 
                         }
                         className += ' active-anatomical-region';
                     }
@@ -986,8 +991,18 @@ export const ModularSvgViewerCore = ({ viewKey, state, actions, THEME, DynamicPo
                             onClick={(e) => e.stopPropagation()}
                             onPointerUp={cancelMagnifier}
                             onPointerLeave={cancelMagnifier}
-                            onPointerEnter={(e) => handlePointerEnter(e, p)}
-                            onMouseEnter={() => actions.setHoveredElement && actions.setHoveredElement({ element: p })}
+                            onPointerEnter={(e) => {
+                                if (e.buttons === 1 && !state.activeDrawingTool) {
+                                    handlePointerDown(e, p, true); // Pincel Mágico: añadir a selección al arrastrar
+                                } else {
+                                    handlePointerEnter(e, p);
+                                }
+                            }}
+                            onMouseEnter={() => {
+                                if (e.buttons !== 1) {
+                                    actions.setHoveredElement && actions.setHoveredElement({ element: p });
+                                }
+                            }}
                             onMouseLeave={() => actions.setHoveredElement && actions.setHoveredElement(null)}
                         />
                     );
@@ -1434,17 +1449,16 @@ export const ModularSvgViewerCore = ({ viewKey, state, actions, THEME, DynamicPo
                 {(() => {
                     const renderedAtlasButtons = new Set();
                     return Object.entries(activeCenters).map(([baseId, center]) => {
-                        if (!baseId.includes('MTP')) return null;
+                        if (!baseId.toUpperCase().includes('MUSLO') || !baseId.toUpperCase().includes('PROXIMAL')) return null;
                         
-                        // Extraer identificador único de la cara (ej. LDCAMMIIMTP)
-                        const faceKey = baseId.split('-').pop();
+                        // Extraer identificador único de la cara (ej. ANTERIOR, POSTERIOR)
+                        const parts = baseId.split('-');
+                        const faceKey = parts.length > 3 ? parts[3] : baseId; // Aproximado para evitar duplicados en la misma cara
                         if (renderedAtlasButtons.has(faceKey)) return null;
                         renderedAtlasButtons.add(faceKey);
 
                         // Esquina superior derecha del Muslo Tercio Proximal
-                        // En la vista Lateral Derecha (LDCLMMII), la derecha puede caer fuera de la pierna, 
-                        // pero un offset fijo funciona bien.
-                        const isLeftLeg = baseId.includes('LI');
+                        const isLeftLeg = baseId.includes('-IZQ-');
                         const cx = center.x + (isLeftLeg ? -14 : 14); 
                         const cy = center.y - (center.height ? center.height / 2.5 : 15);
 
@@ -1458,11 +1472,17 @@ export const ModularSvgViewerCore = ({ viewKey, state, actions, THEME, DynamicPo
                                 }}
                                 onClick={(e) => {
                                     e.stopPropagation();
-                                    if (actions.openAtlasView) {
-                                        // Pasar la cara base para que AtlasOverlayView sepa qué abrir
-                                        const exactFace = getBaseViewFromId(baseId, exactViewKey);
-                                        const legToOpen = baseId.includes('LD') ? 'DERECHA' : 'IZQUIERDA';
-                                        actions.openAtlasView({ face: exactFace, leg: legToOpen, anchorId: baseId });
+                                    if (state.isAtlasMode) {
+                                        if (actions.openAtlasView) {
+                                            actions.openAtlasView(null);
+                                        }
+                                    } else {
+                                        if (actions.openAtlasView) {
+                                            // Pasar la cara base para que AtlasOverlayView sepa qué abrir
+                                            const exactFace = getBaseViewFromId(baseId, exactViewKey);
+                                            const legToOpen = baseId.includes('-DER-') ? 'DERECHA' : 'IZQUIERDA';
+                                            actions.openAtlasView({ face: exactFace, leg: legToOpen, anchorId: baseId });
+                                        }
                                     }
                                 }}
                                 onMouseEnter={(e) => {
@@ -1472,8 +1492,18 @@ export const ModularSvgViewerCore = ({ viewKey, state, actions, THEME, DynamicPo
                                     e.currentTarget.style.transform = `translate(${cx}px, ${cy}px) scale(1)`;
                                 }}
                             >
-                                <rect width="20" height="20" x="-10" y="-10" rx="4" fill="#EAB308" stroke="#CA8A04" strokeWidth="1" />
-                                <path d="M 0 -5 L 0 5 M -5 0 L 5 0" stroke="#000" strokeWidth="2.5" strokeLinecap="round" />
+                                {/* Área de clic invisible pero grande para no perder usabilidad */}
+                                <rect width="30" height="30" x="-15" y="-15" fill="transparent" />
+                                
+                                {/* Elemento visual reducido al 25% (scale 0.5 = 25% de área) */}
+                                <g transform="scale(0.5)">
+                                    <rect width="20" height="20" x="-10" y="-10" rx="4" fill="#EAB308" stroke="#CA8A04" strokeWidth="1" />
+                                    {state.isAtlasMode ? (
+                                        <path d="M 3 -4 L -3 0 L 3 4 M -3 0 L 5 0" fill="none" stroke="#000" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" />
+                                    ) : (
+                                        <path d="M 0 -5 L 0 5 M -5 0 L 5 0" stroke="#000" strokeWidth="2.5" strokeLinecap="round" />
+                                    )}
+                                </g>
                             </g>
                         );
                     });
