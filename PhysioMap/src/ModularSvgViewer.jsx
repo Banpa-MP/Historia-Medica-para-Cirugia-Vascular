@@ -1428,6 +1428,54 @@ const ModularSvgViewerCore = ({ viewKey, state, actions, THEME, DynamicPointLaye
                         );
                     });
                 })()}
+                {/* BOTONES AMARILLOS DE CRUCES (VISTA ATLAS) */}
+                {(() => {
+                    const renderedAtlasButtons = new Set();
+                    return Object.entries(activeCenters).map(([baseId, center]) => {
+                        if (!baseId.includes('MTP')) return null;
+                        
+                        // Extraer identificador único de la cara (ej. LDCAMMIIMTP)
+                        const faceKey = baseId.split('-').pop();
+                        if (renderedAtlasButtons.has(faceKey)) return null;
+                        renderedAtlasButtons.add(faceKey);
+
+                        // Esquina superior derecha del Muslo Tercio Proximal
+                        // En la vista Lateral Derecha (LDCLMMII), la derecha puede caer fuera de la pierna, 
+                        // pero un offset fijo funciona bien.
+                        const isLeftLeg = baseId.includes('LI');
+                        const cx = center.x + (isLeftLeg ? -14 : 14); 
+                        const cy = center.y - (center.height ? center.height / 2.5 : 15);
+
+                        return (
+                            <g 
+                                key={`btn-cross-${faceKey}`}
+                                className="cursor-pointer pointer-events-auto transition-transform duration-200"
+                                transform={`translate(${cx}, ${cy})`}
+                                onPointerDown={(e) => {
+                                    e.stopPropagation();
+                                }}
+                                onClick={(e) => {
+                                    e.stopPropagation();
+                                    if (actions.openAtlasView) {
+                                        // Pasar la cara base para que AtlasOverlayView sepa qué abrir
+                                        const exactFace = getBaseViewFromId(baseId, exactViewKey);
+                                        const legToOpen = baseId.includes('LD') ? 'DERECHA' : 'IZQUIERDA';
+                                        actions.openAtlasView({ face: exactFace, leg: legToOpen, anchorId: baseId });
+                                    }
+                                }}
+                                onMouseEnter={(e) => {
+                                    e.currentTarget.style.transform = `translate(${cx}px, ${cy}px) scale(1.15)`;
+                                }}
+                                onMouseLeave={(e) => {
+                                    e.currentTarget.style.transform = `translate(${cx}px, ${cy}px) scale(1)`;
+                                }}
+                            >
+                                <rect width="20" height="20" x="-10" y="-10" rx="4" fill="#EAB308" stroke="#CA8A04" strokeWidth="1" />
+                                <path d="M 0 -5 L 0 5 M -5 0 L 5 0" stroke="#000" strokeWidth="2.5" strokeLinecap="round" />
+                            </g>
+                        );
+                    });
+                })()}
             </svg>
 
 
