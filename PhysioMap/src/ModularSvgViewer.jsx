@@ -1541,7 +1541,7 @@ export const ModularSvgViewerCore = ({ viewKey, state, actions, THEME, DynamicPo
                         
                         // Extraer identificador único de la cara (ej. ANTERIOR, POSTERIOR)
                         const parts = baseId.split('-');
-                        const faceKey = parts.length > 3 ? parts[3] : baseId; // Aproximado para evitar duplicados en la misma cara
+                        const faceKey = parts.length > 3 ? `${parts[1]}-${parts[3]}` : baseId; // Incluir pierna para evitar duplicados incorrectos entre izquierda y derecha
                         if (renderedAtlasButtons.has(faceKey)) return null;
                         renderedAtlasButtons.add(faceKey);
 
