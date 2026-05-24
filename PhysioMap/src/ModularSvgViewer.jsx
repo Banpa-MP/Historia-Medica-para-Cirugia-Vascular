@@ -1072,9 +1072,6 @@ export const ModularSvgViewerCore = ({ viewKey, state, actions, THEME, DynamicPo
                 })}
                 </g>
                 {/* Puntos Ancla Anatómicos Permanentes */}
-                <text x="0" y="-10" fill="red" fontSize="8" fontWeight="bold">
-                    V:{exactViewKey} S:{pathCentersState.view} | {Object.keys(activeCenters).length} pts | {typeof window !== 'undefined' && window.DEBUG_DOTS ? JSON.stringify(window.DEBUG_DOTS) : 'No diag'}
-                </text>
                 {Object.entries(activeCenters).map(([id, originalCenter]) => {
                     const center = { ...originalCenter };
                     // El formato de p.id es: COA-DER-PIE-ANT-ZONA o BASE-DER-MMII-ANT-ZONA

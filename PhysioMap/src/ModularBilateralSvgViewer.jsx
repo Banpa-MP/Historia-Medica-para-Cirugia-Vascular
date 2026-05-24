@@ -9,7 +9,18 @@ export const ModularBilateralSvgViewer = ({ state, actions, DynamicPointLayer, v
     
 
     return (
-        <div className="w-full h-full flex flex-col items-center justify-center p-0 overflow-hidden bg-transparent">
+        <div 
+            className="w-full h-full flex flex-col items-center justify-center p-0 overflow-hidden bg-transparent"
+            onPointerDown={(e) => {
+                const targetTag = e.target.tagName.toLowerCase();
+                if (state.activeElement) {
+                    actions.setActiveElement(null);
+                } else if (targetTag === 'svg' || targetTag === 'div' || targetTag === 'main') {
+                    // Iterar entre las vistas 1, 2 y 3
+                    actions.setBilateralSwipeState(bilateralSwipeState >= 3 ? 1 : bilateralSwipeState + 1);
+                }
+            }}
+        >
             <div className="flex-1 w-full flex flex-row items-center justify-center p-0 gap-0">
                 <div className="w-full h-full pointer-events-auto flex items-center justify-center transform md:scale-110">
                     <ModularSvgViewer 
