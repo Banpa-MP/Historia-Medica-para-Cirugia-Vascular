@@ -16,8 +16,8 @@ export const ModularBilateralSvgViewer = ({ state, actions, DynamicPointLayer, v
                 if (state.activeElement) {
                     actions.setActiveElement(null);
                 } else if (targetTag === 'svg' || targetTag === 'div' || targetTag === 'main') {
-                    // Iterar entre las vistas 1, 2 y 3
-                    actions.setBilateralSwipeState(bilateralSwipeState >= 3 ? 1 : bilateralSwipeState + 1);
+                    // Iterar entre las vistas 1 y 2 (Se omite la 3 temporalmente por UX)
+                    actions.setBilateralSwipeState(bilateralSwipeState >= 2 ? 1 : bilateralSwipeState + 1);
                 }
             }}
         >

@@ -778,9 +778,9 @@ const MapCanvas = ({ state, actions }) => {
                   
                   if (state.viewMode === 'bilateral') {
                       if (deltaY > 0) {
-                          actions.setBilateralSwipeState(prev => prev < 3 ? prev + 1 : 1);
+                          actions.setBilateralSwipeState(prev => prev < 2 ? prev + 1 : 1);
                       } else {
-                          actions.setBilateralSwipeState(prev => prev > 1 ? prev - 1 : 3);
+                          actions.setBilateralSwipeState(prev => prev > 1 ? prev - 1 : 2);
                       }
                   } else {
                       if (legIndex !== -1) {
