@@ -121,8 +121,58 @@ export const ModularSvgViewerCore = ({ viewKey, state, actions, THEME, DynamicPo
 
     const flipX = propFlipX || exactViewKey.includes('-pos-') || exactViewKey.includes('posterior');
 
-    const activeCenters = pathCentersState.view === exactViewKey ? pathCentersState.data : {};
+    // Se elimina la restricción de vista estricta para resolver el problema de renderizado en vistas dinámicas.
+    const activeCenters = pathCentersState.data || {};
     let mapData = MAPAS_MATRIX[exactViewKey];
+
+    // --- CONSTRUCTOR DE VISTAS BILATERALES DINÁMICAS ---
+    if (viewKey === 'bilateral-swipe-1') {
+        exactViewKey = 'bilateral-swipe-1'; // Override para evitar errores en otras funciones
+        const antData = MAPAS_MATRIX['multicara-ant-der-izq'];
+        const medData = MAPAS_MATRIX['multicara-med-der-izq'];
+        if (antData && medData) {
+            // Orden: Medial Derecha | Anterior Derecha | Anterior Izquierda | Medial Izquierda
+            // Distancia matemática corregida para que el espacio visual sea uniforme (distancia corta)
+            const medDer = medData.paths.filter(p => p.id.includes('-DER-')).map(p => ({ ...p, transform: `translate(10, -30)` }));
+            const antDer = antData.paths.filter(p => p.id.includes('-DER-')).map(p => ({ ...p, transform: `translate(48, -30)` }));
+            const antIzq = antData.paths.filter(p => p.id.includes('-IZQ-')).map(p => ({ ...p, transform: `translate(78, 30)` }));
+            const medIzq = medData.paths.filter(p => p.id.includes('-IZQ-')).map(p => ({ ...p, transform: `translate(100, 30)` }));
+
+            mapData = {
+                viewBox: "-2 -35 160 220", 
+                paths: [ ...medDer, ...medIzq, ...antDer, ...antIzq ]
+            };
+        }
+    } else if (viewKey === 'bilateral-swipe-2') {
+        exactViewKey = 'bilateral-swipe-2';
+        const latData = MAPAS_MATRIX['multicara-lat-der-izq'];
+        const posData = MAPAS_MATRIX['multicara-pos-der-izq'];
+        if (latData && posData) {
+            // Orden: Lateral Derecha | Posterior Derecha | Posterior Izquierda | Lateral Izquierda
+            // Distancia matemática corregida basada en los centros nativos de cada vector SVG
+            const latDer = latData.paths.filter(p => p.id.includes('-DER-')).map(p => ({ ...p, transform: `translate(10, -30)` }));
+            const posDer = posData.paths.filter(p => p.id.includes('-DER-')).map(p => ({ ...p, transform: `translate(51, 30)` }));
+            const posIzq = posData.paths.filter(p => p.id.includes('-IZQ-')).map(p => ({ ...p, transform: `translate(80, 30)` }));
+            const latIzq = latData.paths.filter(p => p.id.includes('-IZQ-')).map(p => ({ ...p, transform: `translate(103, -30)` }));
+
+            mapData = {
+                viewBox: "0 -35 155 220",
+                paths: [ ...latDer, ...posDer, ...posIzq, ...latIzq ]
+            };
+        }
+    } else if (viewKey === 'bilateral-swipe-3') {
+        exactViewKey = 'bilateral-swipe-3';
+        const plaData = MAPAS_MATRIX['multicara-pla-der-izq'];
+        if (plaData) {
+            const plaDer = plaData.paths.filter(p => p.id.includes('-DER-')).map(p => ({ ...p, transform: `translate(30, 0)` }));
+            const plaIzq = plaData.paths.filter(p => p.id.includes('-IZQ-')).map(p => ({ ...p, transform: `translate(60, 0)` }));
+
+            mapData = {
+                viewBox: "10 0 100 130",
+                paths: [ ...plaDer, ...plaIzq ]
+            };
+        }
+    }
 
     // 2. Extender mapData con universalKeys para optimizar y Ordenar por Z-Index
     const pathsData = useMemo(() => {
@@ -254,17 +304,22 @@ export const ModularSvgViewerCore = ({ viewKey, state, actions, THEME, DynamicPo
             const newCenters = {};
             const pt = svgElement.createSVGPoint();
             let missing = false;
+            let diag = { paths: paths.length, ok: 0, noKey: 0, zeroRect: 0, errs: 0 };
 
             paths.forEach(path => {
                 const id = path.getAttribute('id');
                 const universalKey = path.dataset.universalkey;
                 const label = path.dataset.label;
-                if (!id || !universalKey) return;
+                if (!id || !universalKey) {
+                    diag.noKey++;
+                    return;
+                }
                 
                 try {
                     const rect = path.getBoundingClientRect();
                     if (rect.width === 0 && rect.height === 0) {
                         missing = true;
+                        diag.zeroRect++;
                         return;
                     }
                     
@@ -290,11 +345,19 @@ export const ModularSvgViewerCore = ({ viewKey, state, actions, THEME, DynamicPo
                             label: label,
                             masterId: universalKey
                         };
+                        diag.ok++;
+                    } else {
+                        diag.errs++;
                     }
                 } catch (e) {
                     console.error("Error calculando bounding box de", id, e);
+                    diag.errs++;
                 }
             });
+
+            if (exactViewKey === 'bilateral-swipe-1') {
+                if (typeof window !== 'undefined') window.DEBUG_DOTS = diag;
+            }
 
             // Si el DOM aún no se pinta en móviles (width/height 0), reintentar
             if (missing && attempts < 10) {
@@ -1009,6 +1072,9 @@ export const ModularSvgViewerCore = ({ viewKey, state, actions, THEME, DynamicPo
                 })}
                 </g>
                 {/* Puntos Ancla Anatómicos Permanentes */}
+                <text x="0" y="-10" fill="red" fontSize="8" fontWeight="bold">
+                    V:{exactViewKey} S:{pathCentersState.view} | {Object.keys(activeCenters).length} pts | {typeof window !== 'undefined' && window.DEBUG_DOTS ? JSON.stringify(window.DEBUG_DOTS) : 'No diag'}
+                </text>
                 {Object.entries(activeCenters).map(([id, originalCenter]) => {
                     const center = { ...originalCenter };
                     // El formato de p.id es: COA-DER-PIE-ANT-ZONA o BASE-DER-MMII-ANT-ZONA
@@ -1103,7 +1169,8 @@ export const ModularSvgViewerCore = ({ viewKey, state, actions, THEME, DynamicPo
                         }
                     }
 
-                    const pathObj = pathsData.find(p => p.id === id);
+                    const originalId = id.substring(0, id.lastIndexOf('-')) || id;
+                    const pathObj = pathsData.find(p => p.id === originalId || p.id === id);
                     let baseFill = pathObj ? (pathObj.fill || '#202020') : '#202020';
                     const fillLower = baseFill.toLowerCase();
                     

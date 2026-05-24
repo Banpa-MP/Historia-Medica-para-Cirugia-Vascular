@@ -6,6 +6,21 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>PhysioMap Pro</title>
   <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            yellow: {
+              400: '#C69C12', // ERPNext Yellow 400
+              500: '#9C7A0A', // ERPNext Yellow 500
+              600: '#705606', // ERPNext Yellow 600
+            }
+          }
+        }
+      }
+    }
+  </script>
   <script type="module" crossorigin src="/PhysioMap_v1.js"></script>
   <link rel="stylesheet" crossorigin href="/PhysioMap_v1.css">
 </head>

@@ -127,6 +127,20 @@ export default function AtlasOverlayView({ atlasState, onClose, state, actions, 
             onTouchStart={handleTouchStart}
             onTouchEnd={handleTouchEnd}
         >
+            {/* Botón de Cierre */}
+            <div className="absolute top-4 left-4 md:top-8 md:left-8 z-[300]">
+                <button 
+                    onClick={(e) => {
+                         e.stopPropagation();
+                         onClose();
+                    }}
+                    className="p-3 rounded-xl bg-black/50 text-white backdrop-blur flex items-center gap-2 hover:bg-white/20 shadow-lg border border-white/10 active:scale-95 transition-all"
+                >
+                    <ChevronLeft size={24} />
+                    <span className="text-sm font-bold uppercase tracking-widest">Volver</span>
+                </button>
+            </div>
+
             {/* Contenido (2 caras) */}
             <div className="flex-1 flex flex-row items-center justify-center px-4 gap-4 md:gap-12 overflow-hidden relative">
                 

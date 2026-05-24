@@ -1,5 +1,5 @@
 import React, { useState, useEffect, useRef } from 'react';
-import { Activity, MousePointerClick, AlertTriangle, ChevronLeft, ChevronRight, ChevronUp, ChevronDown, Droplet, Sparkles, Copy, X, Plus, Minus, RefreshCw, CornerUpLeft, Settings2, Save, Flame, Snowflake, ActivitySquare, Trash2, Edit2, Camera, Waves, Info, ShieldAlert, CheckCircle2, Circle, ListChecks, Stethoscope, Power, User, History, Check, Bug, ClipboardList, Eye, Zap, TrendingDown, Ban, Minimize2, Radio, Target, GitCommit, CircleDot, Droplets, Layers, SplitSquareHorizontal, Wind, Menu, Hand, Search } from 'lucide-react';
+import { Activity, HeartPulse, Scale, Thermometer, MousePointerClick, AlertTriangle, ChevronLeft, ChevronRight, ChevronUp, ChevronDown, Droplet, Sparkles, Copy, X, Plus, Minus, RefreshCw, CornerUpLeft, Settings2, Save, Flame, Snowflake, ActivitySquare, Trash2, Edit2, Camera, Waves, Info, ShieldAlert, CheckCircle2, Circle, ListChecks, Stethoscope, Power, User, Users, History, Check, Bug, ClipboardList, Eye, Zap, TrendingDown, Ban, Minimize2, Radio, Target, GitCommit, CircleDot, Droplets, Layers, SplitSquareHorizontal, Wind, Menu, Hand, Search } from 'lucide-react';
 
 /* =========================================================================================
    GLOSARIO Y TERMINOLOGÍA OFICIAL (NO CAMBIAR)
@@ -33,6 +33,7 @@ import {
   MASTER_TOOLS, PROTOCOLS_DEF, TOOLS_MAP, ZONAL_TOOLS, SSR_TOOLS, OTROS_TOOLS, DEFAULT_TOOL_GRIDS, PUNTOS_ANATOMICOS, normalizeLabelText, PATHS_PC, PATHS_MOBILE, ULCERA_TOOLS
 } from './constants/PhysioMapConstants';
 import { ModularSvgViewer } from './ModularSvgViewer';
+import { ModularBilateralSvgViewer } from './ModularBilateralSvgViewer';
 import AtlasOverlayView from './AtlasOverlayView';
 import MAPAS_MATRIX from './data/MapasMatrix.json';
 const getArray = (val) => Array.isArray(val) ? val : (val && val !== 'unmapped' ? [val] : []);
@@ -125,13 +126,13 @@ const SidebarLeft = ({ state, actions }) => {
       } else if (state.toolFilter === 'sintoma') {
           return tool.category === 'sintoma' || tool.type === 'sintoma';
       } else if (state.toolFilter === 'venas') {
-          return tool.category === 'venoso' || tool.system === 'venoso';
+          return (tool.category === 'venoso' || tool.system === 'venoso') && tool.type === state.systemToolMode;
       } else if (state.toolFilter === 'arterial') {
-          return tool.category === 'arterial' || tool.system === 'arterial';
+          return (tool.category === 'arterial' || tool.system === 'arterial') && tool.type === state.systemToolMode;
       } else if (state.toolFilter === 'cutaneo') {
-          return tool.category === 'cutaneo' || tool.system === 'cutaneo';
+          return (tool.category === 'cutaneo' || tool.system === 'cutaneo') && tool.type === state.systemToolMode;
       } else if (state.toolFilter === 'linfatico') {
-          return tool.category === 'linfatico' || tool.system === 'linfatico';
+          return (tool.category === 'linfatico' || tool.system === 'linfatico') && tool.type === state.systemToolMode;
       } else {
           return false;
       }
@@ -166,7 +167,14 @@ const SidebarLeft = ({ state, actions }) => {
   if (state.leftPanelMode === 'tools') {
       const totalTools = currentCategoryToolsFiltered.length;
       // Si hay más de 14 iconos, dividimos equitativamente en exactamente 2 páginas.
-      const MAX_VISIBLE = totalTools > 14 ? Math.ceil(totalTools / 2) : totalTools; 
+      let MAX_VISIBLE = totalTools > 14 ? Math.ceil(totalTools / 2) : totalTools; 
+      if (state.toolFilter === 'cutaneo' && totalTools > 8) {
+          // Distribuir equitativamente en columnas de 4 y 4 (8 iconos por página)
+          const pages = Math.ceil(totalTools / 8);
+          MAX_VISIBLE = Math.ceil(totalTools / pages);
+          // Forzar a ser número par para que las columnas queden exactas (ej. 4 y 4)
+          if (MAX_VISIBLE % 2 !== 0) MAX_VISIBLE += 1;
+      }
       const startIndex = localToolPage * MAX_VISIBLE;
       
       let toolsToRender = currentCategoryToolsFiltered.slice(startIndex, startIndex + MAX_VISIBLE);
@@ -475,8 +483,12 @@ const DynamicPointLayer = React.memo(({ pointData, coordinates, isPulseNode, nod
                     
                     return (
                         <g key={i} className="transition-all duration-300 hover:scale-[1.15]">
-                            {/* Círculo de fondo sobre la pierna */}
-                            <circle cx={0} cy={0} r={5} fill={THEME.bgSurface} stroke={f.hex} strokeWidth={1} filter="drop-shadow(0 1px 2px rgba(0,0,0,0.8))" />
+                            {/* Fondo según tipo (Cuadrado para Síntomas, Círculo para Signos) */}
+                            {f.type === 'sintoma' ? (
+                                <rect x={-4.5} y={-4.5} width={9} height={9} rx={2} fill={THEME.bgSurface} stroke={f.hex} strokeWidth={1} filter="drop-shadow(0 1px 2px rgba(0,0,0,0.8))" />
+                            ) : (
+                                <circle cx={0} cy={0} r={5} fill={THEME.bgSurface} stroke={f.hex} strokeWidth={1} filter="drop-shadow(0 1px 2px rgba(0,0,0,0.8))" />
+                            )}
                             {/* Icono sobre la pierna */}
                             <ToolIcon x={-3.5} y={-3.5} width={7} height={7} style={{ color: f.hex }} />
                             
@@ -568,7 +580,12 @@ const DynamicPointLayer = React.memo(({ pointData, coordinates, isPulseNode, nod
                           transform={`translate(${ox}, ${oy}) scale(${dynamicScale})`} 
                           filter="drop-shadow(0 2px 4px rgba(0,0,0,0.8))"
                       >
-                          <circle cx="0" cy="0" r="12" fill={THEME.bgSurface} stroke={tool.hex} strokeWidth="1.5" opacity="0.9" />
+                          {/* Fondo según tipo (Cuadrado para Síntomas, Círculo para Signos) */}
+                          {tool.type === 'sintoma' ? (
+                              <rect x="-11" y="-11" width="22" height="22" rx="4" fill={THEME.bgSurface} stroke={tool.hex} strokeWidth="1.5" opacity="0.9" />
+                          ) : (
+                              <circle cx="0" cy="0" r="12" fill={THEME.bgSurface} stroke={tool.hex} strokeWidth="1.5" opacity="0.9" />
+                          )}
                           <g transform="translate(-12, -12)">
                               <ToolIcon width="24" height="24" color={tool.hex} stroke={tool.hex} fill="none" style={{ color: tool.hex }} />
                           </g>
@@ -632,7 +649,11 @@ const MapCanvas = ({ state, actions }) => {
           <div className="relative w-full h-full flex flex-col items-center justify-center bg-[#0a0a0a]">
               <div className="absolute top-4 left-4 z-50 flex items-center gap-4">
                   <button 
-                      onClick={() => setCurrentDetailedView(null)} 
+                      onClick={() => {
+                          setCurrentDetailedView(null);
+                          actions.openAtlasView(null);
+                          actions.setViewMode('unilateral');
+                      }} 
                       className="bg-black/50 p-2.5 rounded-xl text-white backdrop-blur flex items-center gap-2 hover:bg-white/20 shadow-lg border border-white/10 active:scale-95 transition-all"
                   >
                       <ChevronLeft size={20} /> <span className="text-xs font-bold uppercase tracking-widest">Volver al Menú Principal</span>
@@ -664,16 +685,26 @@ const MapCanvas = ({ state, actions }) => {
                       </button>
                   </div>
               </div>
-              <ModularSvgViewer 
-                  viewKey={currentDetailedView} 
-                  state={state} 
-                  actions={actions} 
-                  THEME={THEME} 
-                  DynamicPointLayer={DynamicPointLayer} 
-                  MASTER_TOOLS={MASTER_TOOLS} 
-                  isMobile={isTouchOrMobile} 
-                  visibleTools={currentCategoryToolsFiltered}
-              />
+              {state.viewMode === 'bilateral' ? (
+                  <ModularBilateralSvgViewer 
+                      state={state} 
+                      actions={actions} 
+                      DynamicPointLayer={DynamicPointLayer} 
+                      visibleTools={currentCategoryToolsFiltered} 
+                      isMobile={isTouchOrMobile} 
+                  />
+              ) : (
+                  <ModularSvgViewer 
+                      viewKey={currentDetailedView} 
+                      state={state} 
+                      actions={actions} 
+                      THEME={THEME} 
+                      DynamicPointLayer={DynamicPointLayer} 
+                      MASTER_TOOLS={MASTER_TOOLS} 
+                      isMobile={isTouchOrMobile} 
+                      visibleTools={currentCategoryToolsFiltered}
+                  />
+              )}
           </div>
       );
   }
@@ -745,17 +776,25 @@ const MapCanvas = ({ state, actions }) => {
                   const legIndex = legViews.indexOf(state.mobileSubView);
                   const footIndex = footViews.indexOf(state.mobileSubView);
                   
-                  if (legIndex !== -1) {
+                  if (state.viewMode === 'bilateral') {
                       if (deltaY > 0) {
-                          actions.setMobileSubView(legViews[(legIndex + 1) % legViews.length]);
+                          actions.setBilateralSwipeState(prev => prev < 3 ? prev + 1 : 1);
                       } else {
-                          actions.setMobileSubView(legViews[(legIndex - 1 + legViews.length) % legViews.length]);
+                          actions.setBilateralSwipeState(prev => prev > 1 ? prev - 1 : 3);
                       }
-                  } else if (footIndex !== -1) {
-                      if (deltaY > 0) {
-                          actions.setMobileSubView(footViews[(footIndex + 1) % footViews.length]);
-                      } else {
-                          actions.setMobileSubView(footViews[(footIndex - 1 + footViews.length) % footViews.length]);
+                  } else {
+                      if (legIndex !== -1) {
+                          if (deltaY > 0) {
+                              actions.setMobileSubView(legViews[(legIndex + 1) % legViews.length]);
+                          } else {
+                              actions.setMobileSubView(legViews[(legIndex - 1 + legViews.length) % legViews.length]);
+                          }
+                      } else if (footIndex !== -1) {
+                          if (deltaY > 0) {
+                              actions.setMobileSubView(footViews[(footIndex + 1) % footViews.length]);
+                          } else {
+                              actions.setMobileSubView(footViews[(footIndex - 1 + footViews.length) % footViews.length]);
+                          }
                       }
                   }
               }
@@ -901,11 +940,22 @@ const MapCanvas = ({ state, actions }) => {
               {state.atlasView ? (
                   <AtlasOverlayView 
                       atlasState={state.atlasView}
-                      onClose={() => actions.openAtlasView(null)}
+                      onClose={() => {
+                          actions.openAtlasView(null);
+                          actions.setViewMode('unilateral');
+                      }}
                       state={state}
                       actions={actions}
                       DynamicPointLayer={DynamicPointLayer}
                       toolsToDisplay={currentCategoryToolsFiltered}
+                  />
+              ) : state.viewMode === 'bilateral' ? (
+                  <ModularBilateralSvgViewer 
+                      state={state} 
+                      actions={actions} 
+                      DynamicPointLayer={DynamicPointLayer} 
+                      visibleTools={currentCategoryToolsFiltered} 
+                      isMobile={isTouchOrMobile} 
                   />
               ) : (
                   <ModularSvgViewer 
@@ -919,7 +969,7 @@ const MapCanvas = ({ state, actions }) => {
                      visibleTools={currentCategoryToolsFiltered}
                   />
               )}
-      </div>
+            </div>
           </>
         );
       })()}
@@ -1799,6 +1849,7 @@ export default function App() {
   const [toolFilter, setToolFilter] = useState(null);
   const [currentDetailedView, setCurrentDetailedView] = useState(null);
   const [isMultiSelectMode, setIsMultiSelectMode] = useState(false);
+  const [systemToolMode, setSystemToolMode] = useState('signo'); // 'signo' o 'sintoma'
   const [isDxMode, setIsDxMode] = useState(false);
   const [atlasView, setAtlasView] = useState(null);
   
@@ -1829,11 +1880,13 @@ export default function App() {
               setCurrentPath(null);
           }
       };
-      window.addEventListener('pointerup', handlePointerUp);
+window.addEventListener('pointerup', handlePointerUp);
       return () => window.removeEventListener('pointerup', handlePointerUp);
   }, [currentPath, leg]);
 
   // NUEVOS ESTADOS DE ARQUITECTURA
+  const [viewMode, setViewMode] = useState('unilateral');
+  const [bilateralSwipeState, setBilateralSwipeState] = useState(1);
   const [workOrder, setWorkOrder] = useState([]);
   const [userRole, setUserRole] = useState('expert'); // Simula Rol ERPNext
   const isExamStarted = true; // Permitir mapeo libre desde el inicio sin forzar protocolo
@@ -2379,8 +2432,8 @@ const HistoricalStudiesModal = ({ isOpen, onClose, onLoadStudy }) => {
   };
 
   const layoutFlexDir = isLeftHanded ? 'flex-row-reverse' : 'flex-row';
-  const state = { leg, isLeftHanded, thumbOffset, examStates, globalExamStates, activeElement, hoveredElement, toolPage, activeTab, isExamStarted, workOrder, userRole, importedData, protocolExclusions, activeToolIds, viewSegment: toolFilter === 'sintoma' ? 'PIERNA' : viewSegment, mobileSubView: toolFilter === 'sintoma' ? 'anterior' : mobileSubView, isRightSidebarOpen, showLegend, isDragging, lastAppliedTool, freehandDrawings: freehandDrawings[leg] || [], activeDrawingTool, currentPath, toolFilter, isMobilePanelOpen, isFilterPanelOpen, leftPanelMode, currentDetailedView, isMultiSelectMode, isDxMode, atlasView };
-  const actions = { setIsLeftHanded, setThumbOffset, handleToolClick, setLeg: setLegAndReset, generateAIReport, isGeneratingReport, setToolPage, setGlobalExamStates, setActiveElement, setHoveredElement, setToastMessage, setActiveTab, setWorkOrder, setProtocolExclusions, setIsHistoryModalOpen, toggleToolVisibility, setViewSegment, setMobileSubView, setIsRightSidebarOpen, setShowLegend, setIsDragging, setActiveDrawingTool, setCurrentPath, setFreehandDrawings, toggleTransfacialZone, setToolFilter, setIsMobilePanelOpen, setIsFilterPanelOpen, setLeftPanelMode, setCurrentDetailedView, setIsMultiSelectMode, setIsDxMode, openAtlasView: setAtlasView };
+  const state = { leg, isLeftHanded, thumbOffset, examStates, globalExamStates, activeElement, hoveredElement, toolPage, activeTab, isExamStarted, workOrder, userRole, importedData, protocolExclusions, activeToolIds, viewSegment: toolFilter === 'sintoma' ? 'PIERNA' : viewSegment, mobileSubView: toolFilter === 'sintoma' ? 'anterior' : mobileSubView, isRightSidebarOpen, showLegend, isDragging, lastAppliedTool, freehandDrawings: freehandDrawings[leg] || [], activeDrawingTool, currentPath, toolFilter, systemToolMode, isMobilePanelOpen, isFilterPanelOpen, leftPanelMode, currentDetailedView, isMultiSelectMode, isDxMode, atlasView, viewMode, bilateralSwipeState };
+  const actions = { setIsLeftHanded, setThumbOffset, handleToolClick, setLeg: setLegAndReset, generateAIReport, isGeneratingReport, setToolPage, setGlobalExamStates, setActiveElement, setHoveredElement, setToastMessage, setActiveTab, setWorkOrder, setProtocolExclusions, setIsHistoryModalOpen, toggleToolVisibility, setViewSegment, setMobileSubView, setIsRightSidebarOpen, setShowLegend, setIsDragging, setActiveDrawingTool, setCurrentPath, setFreehandDrawings, toggleTransfacialZone, setToolFilter, setSystemToolMode, setIsMobilePanelOpen, setIsFilterPanelOpen, setLeftPanelMode, setCurrentDetailedView, setIsMultiSelectMode, setIsDxMode, openAtlasView: setAtlasView, setViewMode, setBilateralSwipeState };
 
   return (
     <div className={`flex h-full w-full font-sans overflow-hidden selection:bg-yellow-500/30 touch-none overscroll-none relative ${layoutFlexDir}`} style={{ backgroundColor: THEME.bgApp, color: THEME.textMain }}>
@@ -2406,41 +2459,66 @@ const HistoricalStudiesModal = ({ isOpen, onClose, onLoadStudy }) => {
       {/* MENÚ INFERIOR EDGE-TO-EDGE (Full Width) */}
       <div className="fixed bottom-0 left-0 w-full flex items-center justify-between px-6 sm:px-10 md:px-20 py-3 md:py-4 pb-safe rounded-t-[24px] backdrop-blur-3xl bg-[#0a0a0a]/85 border-t border-white/10 shadow-[0_-15px_40px_rgba(0,0,0,0.8)] z-[150] pointer-events-auto">
           
-          {/* Botón Síntomas */}
-          <button onClick={() => { actions.setIsMobilePanelOpen(true); if(state.toolFilter === 'sintoma' && state.leftPanelMode === 'tools') actions.setLeftPanelMode('views'); else { actions.setLeftPanelMode('tools'); setToolFilter('sintoma'); } }} className={`flex flex-col items-center justify-center w-12 h-12 md:w-14 md:h-14 rounded-full transition-all duration-300 ${state.toolFilter === 'sintoma' && state.leftPanelMode === 'tools' ? 'bg-white/10 text-blue-400 scale-110 shadow-[inset_0_1px_4px_rgba(255,255,255,0.2),0_4px_12px_rgba(59,130,246,0.2)]' : 'text-gray-400 hover:text-white hover:bg-white/5'}`} title="Todos los Síntomas">
-              <Radio className="w-5 h-5 mb-0.5" style={{ filter: state.toolFilter === 'sintoma' && state.leftPanelMode === 'tools' ? 'drop-shadow(0 0 8px rgba(59,130,246,0.8))' : 'none' }} />
-              <span className="text-[7px] md:text-[8px] font-bold uppercase tracking-wide">Síntomas</span>
-          </button>
-          
-          <div className="w-[1px] h-8 bg-white/10 mx-1"></div>
-
-          {/* Botón Venoso */}
-          <button onClick={() => { actions.setIsMobilePanelOpen(true); if(state.toolFilter === 'venas' && state.leftPanelMode === 'tools') actions.setLeftPanelMode('views'); else { actions.setLeftPanelMode('tools'); setToolFilter('venas'); } }} className={`flex flex-col items-center justify-center w-12 h-12 md:w-14 md:h-14 rounded-full transition-all duration-300 ${state.toolFilter === 'venas' && state.leftPanelMode === 'tools' ? 'bg-white/10 text-blue-400 scale-110 shadow-[inset_0_1px_4px_rgba(255,255,255,0.2),0_4px_12px_rgba(59,130,246,0.2)]' : 'text-gray-400 hover:text-white hover:bg-white/5'}`} title="Signos Venosos">
-              <Droplets className="w-5 h-5 mb-0.5" style={{ filter: state.toolFilter === 'venas' && state.leftPanelMode === 'tools' ? 'drop-shadow(0 0 8px rgba(59,130,246,0.8))' : 'none' }} />
-              <span className="text-[7px] md:text-[8px] font-bold uppercase tracking-wide">Venoso</span>
-          </button>
-          
-          <div className="w-[1px] h-8 bg-white/10 mx-1"></div>
-
-          {/* Botón Cutáneo (Piel + Úlceras/Lesiones) */}
-          <button onClick={() => { actions.setIsMobilePanelOpen(true); if(state.toolFilter === 'cutaneo' && state.leftPanelMode === 'tools') actions.setLeftPanelMode('views'); else { actions.setLeftPanelMode('tools'); setToolFilter('cutaneo'); } }} className={`flex flex-col items-center justify-center w-12 h-12 md:w-14 md:h-14 rounded-full transition-all duration-300 ${state.toolFilter === 'cutaneo' && state.leftPanelMode === 'tools' ? 'bg-white/10 text-green-400 scale-110 shadow-[inset_0_1px_4px_rgba(255,255,255,0.2),0_4px_12px_rgba(34,197,94,0.2)]' : 'text-gray-400 hover:text-white hover:bg-white/5'}`} title="Cambios Cutáneos y Lesiones">
-              <Layers className="w-5 h-5 mb-0.5" style={{ filter: state.toolFilter === 'cutaneo' && state.leftPanelMode === 'tools' ? 'drop-shadow(0 0 8px rgba(34,197,94,0.8))' : 'none' }} />
+          {/* Botón Cutáneo (Piel + Úlceras/Lesiones) movido aquí */}
+          <button onClick={() => { actions.setIsMobilePanelOpen(true); if(state.toolFilter === 'cutaneo' && state.leftPanelMode === 'tools') { setSystemToolMode(prev => prev === 'signo' ? 'sintoma' : 'signo'); } else { actions.setLeftPanelMode('tools'); setToolFilter('cutaneo'); setSystemToolMode('signo'); } }} className={`flex flex-col items-center justify-center w-12 h-12 md:w-14 md:h-14 rounded-full transition-all duration-300 ${state.toolFilter === 'cutaneo' && state.leftPanelMode === 'tools' ? 'bg-white/10 text-orange-400 scale-110 shadow-[inset_0_1px_4px_rgba(255,255,255,0.2),0_4px_12px_rgba(249,115,22,0.2)]' : 'text-gray-400 hover:text-white hover:bg-white/5'}`} title="Cambios Cutáneos y Lesiones">
+              {systemToolMode === 'signo' ? (
+                  <Layers className="w-5 h-5 mb-0.5" style={{ filter: state.toolFilter === 'cutaneo' && state.leftPanelMode === 'tools' ? 'drop-shadow(0 0 8px rgba(249,115,22,0.8))' : 'none' }} />
+              ) : (
+                  <Thermometer className="w-5 h-5 mb-0.5" style={{ filter: state.toolFilter === 'cutaneo' && state.leftPanelMode === 'tools' ? 'drop-shadow(0 0 8px rgba(249,115,22,0.8))' : 'none' }} />
+              )}
               <span className="text-[7px] md:text-[8px] font-bold uppercase tracking-wide">Cutáneo</span>
           </button>
           
           <div className="w-[1px] h-8 bg-white/10 mx-1"></div>
 
-          {/* Botón Arterial */}
-          <button onClick={() => { actions.setIsMobilePanelOpen(true); if(state.toolFilter === 'arterial' && state.leftPanelMode === 'tools') actions.setLeftPanelMode('views'); else { actions.setLeftPanelMode('tools'); setToolFilter('arterial'); } }} className={`flex flex-col items-center justify-center w-12 h-12 md:w-14 md:h-14 rounded-full transition-all duration-300 ${state.toolFilter === 'arterial' && state.leftPanelMode === 'tools' ? 'bg-white/10 text-red-400 scale-110 shadow-[inset_0_1px_4px_rgba(255,255,255,0.2),0_4px_12px_rgba(239,68,68,0.2)]' : 'text-gray-400 hover:text-white hover:bg-white/5'}`} title="Signos Arteriales">
-              <Activity className="w-5 h-5 mb-0.5" style={{ filter: state.toolFilter === 'arterial' && state.leftPanelMode === 'tools' ? 'drop-shadow(0 0 8px rgba(239,68,68,0.8))' : 'none' }} />
+          <button onClick={() => { actions.setIsMobilePanelOpen(true); if(state.toolFilter === 'venas' && state.leftPanelMode === 'tools') { setSystemToolMode(prev => prev === 'signo' ? 'sintoma' : 'signo'); } else { actions.setLeftPanelMode('tools'); setToolFilter('venas'); setSystemToolMode('signo'); } }} className={`flex flex-col items-center justify-center w-12 h-12 md:w-14 md:h-14 rounded-full transition-all duration-300 ${state.toolFilter === 'venas' && state.leftPanelMode === 'tools' ? 'bg-white/10 text-blue-400 scale-110 shadow-[inset_0_1px_4px_rgba(255,255,255,0.2),0_4px_12px_rgba(59,130,246,0.2)]' : 'text-gray-400 hover:text-white hover:bg-white/5'}`} title="Signos Venosos">
+              {systemToolMode === 'signo' ? (
+                  <Droplets className="w-5 h-5 mb-0.5" style={{ filter: state.toolFilter === 'venas' && state.leftPanelMode === 'tools' ? 'drop-shadow(0 0 8px rgba(59,130,246,0.8))' : 'none' }} />
+              ) : (
+                  <Activity className="w-5 h-5 mb-0.5" style={{ filter: state.toolFilter === 'venas' && state.leftPanelMode === 'tools' ? 'drop-shadow(0 0 8px rgba(59,130,246,0.8))' : 'none' }} />
+              )}
+              <span className="text-[7px] md:text-[8px] font-bold uppercase tracking-wide">Venoso</span>
+          </button>
+          
+          <div className="w-[1px] h-8 bg-white/10 mx-1"></div>
+
+          <button onClick={() => { 
+                if (state.viewMode === 'unilateral') {
+                    actions.setViewMode('bilateral');
+                } else {
+                    actions.setViewMode('unilateral');
+                }
+                actions.openAtlasView(null);
+                actions.setCurrentDetailedView(null);
+                actions.setIsMobilePanelOpen(true); 
+          }} className={`flex flex-col items-center justify-center w-12 h-12 md:w-14 md:h-14 rounded-full transition-all duration-300 ${state.viewMode === 'bilateral' ? 'bg-white/10 text-purple-400 scale-110 shadow-[inset_0_1px_4px_rgba(255,255,255,0.2),0_4px_12px_rgba(168,85,247,0.2)]' : 'text-gray-400 hover:text-white hover:bg-white/5'}`} title="Bilateral / Unilateral">
+              {state.viewMode === 'bilateral' ? (
+                  <Users className="w-5 h-5 mb-0.5" style={{ filter: 'drop-shadow(0 0 8px rgba(168,85,247,0.8))' }} />
+              ) : (
+                  <User className="w-5 h-5 mb-0.5" />
+              )}
+              <span className="text-[7px] md:text-[8px] font-bold uppercase tracking-wide">{state.viewMode === 'bilateral' ? 'Bilateral' : 'Unilateral'}</span>
+          </button>
+          
+          <div className="w-[1px] h-8 bg-white/10 mx-1"></div>
+
+          <button onClick={() => { actions.setIsMobilePanelOpen(true); if(state.toolFilter === 'arterial' && state.leftPanelMode === 'tools') { setSystemToolMode(prev => prev === 'signo' ? 'sintoma' : 'signo'); } else { actions.setLeftPanelMode('tools'); setToolFilter('arterial'); setSystemToolMode('signo'); } }} className={`flex flex-col items-center justify-center w-12 h-12 md:w-14 md:h-14 rounded-full transition-all duration-300 ${state.toolFilter === 'arterial' && state.leftPanelMode === 'tools' ? 'bg-white/10 text-red-400 scale-110 shadow-[inset_0_1px_4px_rgba(255,255,255,0.2),0_4px_12px_rgba(239,68,68,0.2)]' : 'text-gray-400 hover:text-white hover:bg-white/5'}`} title="Pulsos Arteriales">
+              {systemToolMode === 'signo' ? (
+                  <HeartPulse className="w-5 h-5 mb-0.5" style={{ filter: state.toolFilter === 'arterial' && state.leftPanelMode === 'tools' ? 'drop-shadow(0 0 8px rgba(239,68,68,0.8))' : 'none' }} />
+              ) : (
+                  <Zap className="w-5 h-5 mb-0.5" style={{ filter: state.toolFilter === 'arterial' && state.leftPanelMode === 'tools' ? 'drop-shadow(0 0 8px rgba(239,68,68,0.8))' : 'none' }} />
+              )}
               <span className="text-[7px] md:text-[8px] font-bold uppercase tracking-wide">Arterial</span>
           </button>
 
           <div className="w-[1px] h-8 bg-white/10 mx-1"></div>
 
-          {/* Botón Linfático */}
-          <button onClick={() => { actions.setIsMobilePanelOpen(true); if(state.toolFilter === 'linfatico' && state.leftPanelMode === 'tools') actions.setLeftPanelMode('views'); else { actions.setLeftPanelMode('tools'); setToolFilter('linfatico'); } }} className={`flex flex-col items-center justify-center w-12 h-12 md:w-14 md:h-14 rounded-full transition-all duration-300 ${state.toolFilter === 'linfatico' && state.leftPanelMode === 'tools' ? 'bg-white/10 text-cyan-400 scale-110 shadow-[inset_0_1px_4px_rgba(255,255,255,0.2),0_4px_12px_rgba(6,182,212,0.2)]' : 'text-gray-400 hover:text-white hover:bg-white/5'}`} title="Signos Linfáticos">
-              <Waves className="w-5 h-5 mb-0.5" style={{ filter: state.toolFilter === 'linfatico' && state.leftPanelMode === 'tools' ? 'drop-shadow(0 0 8px rgba(6,182,212,0.8))' : 'none' }} />
+          <button onClick={() => { actions.setIsMobilePanelOpen(true); if(state.toolFilter === 'linfatico' && state.leftPanelMode === 'tools') { setSystemToolMode(prev => prev === 'signo' ? 'sintoma' : 'signo'); } else { actions.setLeftPanelMode('tools'); setToolFilter('linfatico'); setSystemToolMode('signo'); } }} className={`flex flex-col items-center justify-center w-12 h-12 md:w-14 md:h-14 rounded-full transition-all duration-300 ${state.toolFilter === 'linfatico' && state.leftPanelMode === 'tools' ? 'bg-white/10 text-green-400 scale-110 shadow-[inset_0_1px_4px_rgba(255,255,255,0.2),0_4px_12px_rgba(34,197,94,0.2)]' : 'text-gray-400 hover:text-white hover:bg-white/5'}`} title="Sistema Linfático">
+              {systemToolMode === 'signo' ? (
+                  <Target className="w-5 h-5 mb-0.5" style={{ filter: state.toolFilter === 'linfatico' && state.leftPanelMode === 'tools' ? 'drop-shadow(0 0 8px rgba(34,197,94,0.8))' : 'none' }} />
+              ) : (
+                  <Scale className="w-5 h-5 mb-0.5" style={{ filter: state.toolFilter === 'linfatico' && state.leftPanelMode === 'tools' ? 'drop-shadow(0 0 8px rgba(34,197,94,0.8))' : 'none' }} />
+              )}
               <span className="text-[7px] md:text-[8px] font-bold uppercase tracking-wide">Linfático</span>
           </button>
       </div>
