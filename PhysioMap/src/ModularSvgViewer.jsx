@@ -1547,7 +1547,12 @@ export const ModularSvgViewerCore = ({ viewKey, state, actions, THEME, DynamicPo
 
                         // Esquina superior derecha del Muslo Tercio Proximal
                         const isLeftLeg = baseId.includes('-IZQ-');
-                        const cx = center.x + (isLeftLeg ? -14 : 14); 
+                        const isMedLat = faceKey.includes('MED') || faceKey.includes('LAT');
+                        
+                        // Si es cara Medial o Lateral, se invierte el lado de la cruz
+                        const offsetDirection = isLeftLeg ? -1 : 1;
+                        const finalOffset = isMedLat ? -offsetDirection : offsetDirection;
+                        const cx = center.x + (finalOffset * 14); 
                         const cy = center.y - (center.height ? center.height / 2.5 : 15);
 
                         return (
