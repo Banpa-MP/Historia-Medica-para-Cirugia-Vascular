@@ -1,62 +1,75 @@
-import React, { useState } from 'react';
-import { X, ChevronLeft, ChevronRight, ChevronsUp, ChevronsDown } from 'lucide-react';
+import React, { useState, useEffect } from 'react';
+import { X, ChevronLeft, ChevronRight, ChevronsUp, ChevronsDown, RefreshCw } from 'lucide-react';
 import { ModularSvgViewerCore } from './ModularSvgViewer';
 import { THEME, MASTER_TOOLS, TOOLS_MAP } from './constants/PhysioMapConstants';
 
-export default function AtlasOverlayView({ atlasState, onClose, state, actions, DynamicPointLayer }) {
-    const { face, leg } = atlasState; // face: 'ANTERIOR' | 'POSTERIOR' | 'MEDIAL' | 'LATERAL'
-    
-    // Configuración de caras a mostrar.
-    // Swipe horizontal cambia de pierna.
-    // Swipe vertical o "arrastrar de derecha a izquierda" cambia las caras.
+export default function AtlasOverlayView({ atlasState, onClose, state, actions, DynamicPointLayer, toolsToDisplay, renderToolButton }) {
+    const { face, leg } = atlasState;
     const [currentLeg, setCurrentLeg] = useState(leg);
     const [viewMode, setViewMode] = useState(face === 'ANTERIOR' || face === 'POSTERIOR' ? 'ANT_POS' : 'MED_LAT');
-    const [isCenterExpanded, setIsCenterExpanded] = useState(false);
+    const [currentPage, setCurrentPage] = useState(0);
     
-    // Extraer todos los hallazgos de la pierna actual
-    const { examStates, toolFilter } = state;
-    const activeLegStr = currentLeg === 'DERECHA' ? '-DER-' : '-IZQ-';
-    
-    const allFindings = [];
-    Object.entries(examStates || {}).forEach(([nodeId, stateData]) => {
-        if (!nodeId.includes(activeLegStr)) return;
-        ['sintoma', 'venoso', 'arterial', 'cutaneo', 'linfatico'].forEach(cat => {
-            let tools = stateData[cat];
-            if (tools && tools !== 'unmapped') {
-                if (!Array.isArray(tools)) tools = [tools];
-                tools.forEach(toolId => {
-                    if (toolId !== 'photo' && !toolId.startsWith('pulse_')) {
-                        const tool = MASTER_TOOLS.find(t => t.id === toolId);
-                        if (tool) {
-                            let isToolDisabled = false;
-                            if (toolFilter === 'sintoma') {
-                                isToolDisabled = !(tool.category === 'sintoma' || tool.type === 'sintoma');
-                            } else if (toolFilter === 'venas') {
-                                isToolDisabled = !(tool.category === 'venoso' || tool.system === 'venoso');
-                            } else if (toolFilter === 'arterial') {
-                                isToolDisabled = !(tool.category === 'arterial' || tool.system === 'arterial');
-                            } else if (toolFilter === 'cutaneo') {
-                                isToolDisabled = !(tool.category === 'cutaneo' || tool.system === 'cutaneo');
-                            } else if (toolFilter === 'linfatico') {
-                                isToolDisabled = !(tool.category === 'linfatico' || tool.system === 'linfatico');
-                            } else if (toolFilter !== 'ssr') {
-                                isToolDisabled = tool.type !== 'signo';
-                            }
-                            if (!isToolDisabled) {
-                                if (!allFindings.some(f => f.id === tool.id)) {
-                                    allFindings.push(tool);
-                                }
-                            }
-                        }
+    // Calcular frecuencia de uso de cada herramienta en todo el examen
+    const toolFrequency = React.useMemo(() => {
+        const freqs = {};
+        if (state.examStates) {
+            Object.values(state.examStates).forEach(nodeState => {
+                if (!nodeState) return;
+                Object.values(nodeState).forEach(val => {
+                    if (Array.isArray(val)) {
+                        val.forEach(id => { freqs[id] = (freqs[id] || 0) + 1; });
+                    } else if (val && val !== 'unmapped') {
+                        freqs[val] = (freqs[val] || 0) + 1;
                     }
                 });
-            }
-        });
-    });
+            });
+        }
+        return freqs;
+    }, [state.examStates]);
 
-    const MAX_VISIBLE = 4;
-    const displayedFindings = isCenterExpanded ? allFindings : allFindings.slice(0, MAX_VISIBLE);
-    const hasMore = allFindings.length > MAX_VISIBLE;
+    const activeLegStr = currentLeg === 'DERECHA' ? '-DER-' : '-IZQ-';
+    
+    // Identificar herramientas asignadas actualmente a esta pierna
+    const assignedToolsOnLeg = React.useMemo(() => {
+        const assigned = new Set();
+        if (state.examStates) {
+            Object.entries(state.examStates).forEach(([nodeId, nodeState]) => {
+                if (!nodeId.includes(activeLegStr)) return;
+                if (!nodeState) return;
+                Object.values(nodeState).forEach(val => {
+                    if (Array.isArray(val)) {
+                        val.forEach(id => { if (id && id !== 'unmapped') assigned.add(id); });
+                    } else if (val && val !== 'unmapped') {
+                        assigned.add(val);
+                    }
+                });
+            });
+        }
+        return assigned;
+    }, [state.examStates, activeLegStr]);
+
+    // Resetear página al cambiar categoría
+    useEffect(() => {
+        setCurrentPage(0);
+    }, [toolsToDisplay]);
+
+    const MAX_VISIBLE = 5;
+    const sortedToolsToDisplay = React.useMemo(() => {
+        return [...toolsToDisplay].sort((a, b) => {
+            const aAssigned = assignedToolsOnLeg.has(a) ? 1 : 0;
+            const bAssigned = assignedToolsOnLeg.has(b) ? 1 : 0;
+            if (aAssigned !== bAssigned) {
+                return bAssigned - aAssigned; // Asignados primero
+            }
+            return (toolFrequency[b] || 0) - (toolFrequency[a] || 0); // Luego por frecuencia
+        });
+    }, [toolsToDisplay, toolFrequency, assignedToolsOnLeg]);
+
+    const [legRotationOffset, setLegRotationOffset] = useState(0);
+
+    const totalPages = Math.ceil(sortedToolsToDisplay.length / MAX_VISIBLE);
+    const displayedTools = sortedToolsToDisplay.slice(currentPage * MAX_VISIBLE, (currentPage + 1) * MAX_VISIBLE);
+    const hasMorePages = totalPages > 1;
     
     const face1 = viewMode === 'ANT_POS' ? 'anterior-mmii' : 'medial-mmii';
     const face2 = viewMode === 'ANT_POS' ? 'posterior-mmii' : 'lateral-mmii';
@@ -125,32 +138,59 @@ export default function AtlasOverlayView({ atlasState, onClose, state, actions, 
                     <ChevronRight className="w-8 h-8 md:w-12 md:h-12 text-white animate-pulse" />
                 </div>
 
-                {/* COLUMNA CENTRAL (Cápsula) */}
-                {allFindings.length > 0 && (
-                    <div className="absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 z-[250] flex flex-col items-center max-h-[80%] overflow-y-auto no-scrollbar pointer-events-auto">
-                        <div className="bg-[#171717]/90 backdrop-blur-md border border-white/20 p-2 md:p-3 rounded-full shadow-[0_10px_25px_rgba(0,0,0,0.8)] flex flex-col items-center gap-3 md:gap-4 transition-all duration-300">
-                            {displayedFindings.map((tool, idx) => {
+                {/* COLUMNA CENTRAL (Paleta de Herramientas y Botón de Rotación) */}
+                <div className="absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 mt-12 md:mt-16 z-[250] flex flex-col items-stretch pointer-events-auto pb-4 pt-4">
+                    {toolsToDisplay.length > 0 && (
+                        <div className="bg-[#171717]/80 backdrop-blur-xl border border-white/10 p-2 md:p-3 rounded-[40px] shadow-[0_10px_35px_rgba(0,0,0,0.8)] flex flex-col items-center gap-2 md:gap-3 transition-all duration-300">
+                            {displayedTools.map((toolId) => {
+                                const tool = MASTER_TOOLS.find(t => t.id === toolId);
+                                if (!tool) return null;
                                 const ToolIcon = tool.icon;
+                                // Destacar ligeramente si está asignado
+                                const isAssigned = assignedToolsOnLeg.has(tool.id);
+                                const isActive = isAssigned || (state.activeElement && state.activeToolIds.includes(tool.id)); // Resaltar si está asignado o es la herramienta activa actual.
+                                const isToolDisabled = false;
                                 return (
-                                    <div key={idx} className="w-10 h-10 md:w-12 md:h-12 rounded-full bg-[#202020] border-[1.5px] flex flex-col items-center justify-center relative shadow-md transition-transform hover:scale-110 cursor-help" style={{ borderColor: tool.hex }} title={tool.name}>
-                                        <ToolIcon className="w-5 h-5 md:w-6 md:h-6" style={{ color: tool.hex }} />
+                                    <div key={`atlas-tool-${tool.id}`} className="scale-[0.85] md:scale-100 hover:scale-100 transition-transform origin-center">
+                                        <button 
+                                            onClick={(e) => {
+                                                e.stopPropagation();
+                                                actions.handleToolClick(tool.id);
+                                            }}
+                                            className="flex flex-col items-center justify-center w-14 h-14 md:w-16 md:h-16 rounded-full transition-all touch-none active:scale-90 hover:scale-110 cursor-pointer" 
+                                            style={{ filter: isActive ? `drop-shadow(0px 0px 10px ${tool.hex})` : 'drop-shadow(0px 4px 6px rgba(0,0,0,0.5))' }}
+                                        >
+                                            <ToolIcon className="w-8 h-8 md:w-10 md:h-10 pointer-events-none transition-opacity" style={{ color: isActive ? tool.hex : THEME.textMuted, opacity: (!isActive) ? 0.8 : 1 }} />
+                                            <span className="text-[7px] md:text-[8px] uppercase tracking-widest font-bold mt-1 text-center px-0.5 leading-tight drop-shadow-md" style={{ color: isActive ? THEME.textMain : THEME.textMuted }}>{tool.name}</span>
+                                        </button>
                                     </div>
                                 );
                             })}
                             
-                            {/* Botón conmutador */}
-                            {hasMore && (
+                            {/* Botón conmutador para paginar */}
+                            {hasMorePages && (
                                 <button 
-                                    onClick={(e) => { e.stopPropagation(); setIsCenterExpanded(!isCenterExpanded); }}
-                                    className="w-10 h-10 md:w-12 md:h-12 rounded-full bg-yellow-500/10 border-2 border-yellow-500 flex flex-col items-center justify-center text-yellow-500 font-bold hover:bg-yellow-500/20 hover:scale-110 active:scale-95 transition-all shadow-md"
-                                    title={isCenterExpanded ? "Colapsar" : "Mostrar más"}
+                                    onClick={(e) => { e.stopPropagation(); setCurrentPage((prev) => (prev + 1) % totalPages); }}
+                                    className="w-12 h-12 rounded-full bg-white/5 border border-white/20 flex flex-col items-center justify-center text-gray-400 font-bold hover:bg-white/10 hover:text-white hover:scale-110 active:scale-95 transition-all mt-2"
+                                    title={`Página ${currentPage + 1} de ${totalPages}`}
                                 >
-                                    {isCenterExpanded ? <ChevronsUp size={20} /> : <span className="text-sm md:text-base">{`+${allFindings.length - MAX_VISIBLE}`}</span>}
+                                    <ChevronsDown size={20} />
+                                    <span className="text-[10px] opacity-70 leading-none">{currentPage + 1}/{totalPages}</span>
                                 </button>
                             )}
                         </div>
-                    </div>
-                )}
+                    )}
+
+                    {/* BOTÓN CONMUTADOR DE ROTACIÓN DE ICONOS APILADOS */}
+                    <button 
+                        onClick={(e) => { e.stopPropagation(); setLegRotationOffset(prev => prev + 1); }}
+                        className="mt-6 w-full aspect-square rounded-full bg-indigo-500/20 border-2 border-indigo-500 flex flex-col items-center justify-center text-indigo-400 font-bold hover:bg-indigo-500/30 hover:text-indigo-300 hover:scale-[1.05] active:scale-95 transition-all shadow-[0_0_20px_rgba(99,102,241,0.4)] relative"
+                        title="Rotar orden de iconos apilados en la pierna"
+                    >
+                        <RefreshCw size={20} className="mb-0.5" />
+                        <span className="text-[8px] uppercase tracking-widest">Rotar</span>
+                    </button>
+                </div>
 
                 {/* CARA 1 */}
                 <div className="w-1/2 h-full max-h-full relative flex flex-col bg-black/40 rounded-3xl border border-white/10 shadow-2xl overflow-hidden">
@@ -166,7 +206,7 @@ export default function AtlasOverlayView({ atlasState, onClose, state, actions, 
                     <div className="flex-1 relative flex items-center justify-center p-2">
                     <ModularSvgViewerCore
                         viewKey={face1}
-                        state={{ ...state, leg: currentLeg, isAtlasMode: true, toolFilter: 'ssr' }}
+                        state={{ ...state, leg: currentLeg, isAtlasMode: true, toolFilter: 'ssr', legRotationOffset }}
                         actions={actions}
                         THEME={THEME}
                         DynamicPointLayer={DynamicPointLayer}

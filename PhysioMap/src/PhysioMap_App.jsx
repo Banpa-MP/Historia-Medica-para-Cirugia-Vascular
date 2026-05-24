@@ -193,9 +193,33 @@ const SidebarLeft = ({ state, actions }) => {
           const cat = tool.category;
           if (targetElementIds.length > 0) {
               isActive = targetElementIds.every(tid => {
-                  const sState = examStates[tid] || {};
-                  const currentArr = Array.isArray(sState[cat]) ? sState[cat] : (sState[cat] && sState[cat] !== 'unmapped' ? [sState[cat]] : []);
-                  return currentArr.includes(toolId);
+                  let targetLeg = state.leg;
+                  if (tid.includes('_der') || tid.startsWith('LD') || tid.includes('LD')) targetLeg = 'DERECHA';
+                  if (tid.includes('_izq') || tid.startsWith('LI') || tid.includes('LI')) targetLeg = 'IZQUIERDA';
+                  const targetLegStates = state.globalExamStates ? (state.globalExamStates[targetLeg] || {}) : (state.examStates || {});
+                  
+                  const prefixes = ['', 'COA-', 'COB-', 'COC-', 'COD-', 'DX-', 'SIN-', 'VMP-', 'ORI-'];
+                  let isToolActiveInAnyPrefix = false;
+                  
+                  const cleanTid = tid.replace(/^(COA-|COB-|COC-|COD-|DX-|SIN-|VMP-|ORI-)/, '');
+                  
+                  prefixes.forEach(prefix => {
+                      const checkIdBase = `${prefix}${cleanTid}`;
+                      
+                      const sState = targetLegStates[checkIdBase] || {};
+                      const currentArr = Array.isArray(sState[cat]) ? sState[cat] : (sState[cat] && sState[cat] !== 'unmapped' ? [sState[cat]] : []);
+                      if (currentArr.includes(toolId)) isToolActiveInAnyPrefix = true;
+                      
+                      let count = 2;
+                      while(targetLegStates[`${checkIdBase}_${count}`]) {
+                          const subState = targetLegStates[`${checkIdBase}_${count}`];
+                          const subArr = Array.isArray(subState[cat]) ? subState[cat] : (subState[cat] && subState[cat] !== 'unmapped' ? [subState[cat]] : []);
+                          if (subArr.includes(toolId)) isToolActiveInAnyPrefix = true;
+                          count++;
+                      }
+                  });
+                  
+                  return isToolActiveInAnyPrefix;
               });
           }
       }
@@ -272,7 +296,7 @@ const SidebarLeft = ({ state, actions }) => {
       <input type="file" ref={fileInputRef} hidden onChange={handlePhotoUpload} accept="image/*" id="global-camera-input" />
 
       {/* PANELES LATERALES FLOTANTES DE HERRAMIENTAS (AMBOS LADOS) */}
-      {state.leftPanelMode === 'tools' && state.isMobilePanelOpen && (
+      {state.leftPanelMode === 'tools' && state.isMobilePanelOpen && !state.atlasView && (
           <>
               {/* Lado Izquierdo */}
               <div className="fixed left-2 md:left-6 top-[45%] -translate-y-1/2 flex flex-col gap-2 md:gap-4 z-[140] pointer-events-none">
@@ -318,7 +342,7 @@ const describeArc = (x, y, r, startAngle, endAngle) => {
     return ['M', x, y, 'L', start.x, start.y, 'A', r, r, 0, largeArcFlag, 0, end.x, end.y, 'Z'].join(' ');
 };
 
-const DynamicPointLayer = React.memo(({ pointData, coordinates, isPulseNode, nodeId, isSintomaMode, setHoveredElement, onIconClick, isMiniature, baseColor, toolFilter, visibleTools, isAtlasMode }) => {
+const DynamicPointLayer = React.memo(({ pointData, coordinates, isPulseNode, nodeId, isSintomaMode, setHoveredElement, onIconClick, isMiniature, baseColor, toolFilter, visibleTools, isAtlasMode, legRotationOffset, viewKey }) => {
     const [isExpanded, setIsExpanded] = React.useState(false);
     const pulseToolsToHide = ['pulse_normal', 'pulse_dim', 'pulse_absent'];
     
@@ -389,8 +413,8 @@ const DynamicPointLayer = React.memo(({ pointData, coordinates, isPulseNode, nod
         );
     }
 
-    const isDorsalToe = nodeId.includes('dor_o');
-    const isPlantarToe = nodeId.includes('pla_o');
+    const isDorsalToe = nodeId && typeof nodeId === 'string' && nodeId.includes('dor_o');
+    const isPlantarToe = nodeId && typeof nodeId === 'string' && nodeId.includes('pla_o');
     
     if (!isAtlasMode && displayFindings.length > 1) {
         const angleStep = 360 / displayFindings.length;
@@ -419,7 +443,63 @@ const DynamicPointLayer = React.memo(({ pointData, coordinates, isPulseNode, nod
     }
 
     if (isAtlasMode) {
-        return null; // En la vista Zoom, los pines se renderizan en una columna central global en AtlasOverlayView
+        // En Atlas Mode, solo pintamos UN ÍCONO al mismo tiempo
+        // Paginamos de 1 en 1 usando legRotationOffset
+        const len = displayFindings.length;
+        const totalPages = len;
+        const pageIndex = (legRotationOffset || 0) % (totalPages || 1);
+        
+        // Tomamos solo 1
+        const visibleFindings = displayFindings.slice(pageIndex, pageIndex + 1);
+        
+        // Determinamos la dirección (hacia adentro de la pierna o al otro lado)
+        const isRightLeg = nodeId && typeof nodeId === 'string' && nodeId.toLowerCase().includes('der');
+        let direction = isRightLeg ? 1 : -1;
+        
+        // Invertir si estamos en la vista POSTERIOR (CARA 2), para que apunte hacia "afuera"
+        if (viewKey === 'POS_ANT' || viewKey === 'cara2') {
+            direction = direction * -1;
+        }
+        
+        const textAnchor = direction === -1 ? "end" : "start";
+
+        return (
+            <g className="pointer-events-auto cursor-pointer" transform={`translate(${coordinates.x}, ${coordinates.y})`}
+               onPointerDown={(e) => {
+                   e.stopPropagation();
+                   if (onIconClick) onIconClick();
+               }}
+            >
+                {visibleFindings.map((f, i) => {
+                    const ToolIcon = f.icon;
+                    
+                    return (
+                        <g key={i} className="transition-all duration-300 hover:scale-[1.15]">
+                            {/* Círculo de fondo sobre la pierna */}
+                            <circle cx={0} cy={0} r={5} fill={THEME.bgSurface} stroke={f.hex} strokeWidth={1} filter="drop-shadow(0 1px 2px rgba(0,0,0,0.8))" />
+                            {/* Icono sobre la pierna */}
+                            <ToolIcon x={-3.5} y={-3.5} width={7} height={7} style={{ color: f.hex }} />
+                            
+                            {/* Etiqueta pintada fuera de la pierna en múltiples líneas */}
+                            <g transform={`translate(${8 * direction}, 0)`}>
+                                <text 
+                                    x={0} y={0} textAnchor={textAnchor} alignmentBaseline="middle"
+                                    fill={THEME.textMain} fontSize={1.8} fontWeight="bold"
+                                    filter="drop-shadow(0 1px 1px rgba(0,0,0,0.8))"
+                                    className="pointer-events-none uppercase tracking-widest"
+                                >
+                                    {f.name.split(' ').map((word, wordIndex) => (
+                                        <tspan x={0} dy={wordIndex === 0 ? 0 : "1.2em"} key={wordIndex}>
+                                            {word}
+                                        </tspan>
+                                    ))}
+                                </text>
+                            </g>
+                        </g>
+                    );
+                })}
+            </g>
+        );
     }
 
     return (
@@ -825,6 +905,7 @@ const MapCanvas = ({ state, actions }) => {
                       state={state}
                       actions={actions}
                       DynamicPointLayer={DynamicPointLayer}
+                      toolsToDisplay={currentCategoryToolsFiltered}
                   />
               ) : (
                   <ModularSvgViewer 
@@ -1823,13 +1904,14 @@ export default function App() {
   };
 
   const [globalExamStates, setGlobalExamStates] = useState(() => {
-    try {
-        const draft = localStorage.getItem('physio_draft_state');
-        return draft ? JSON.parse(draft) : { 'DERECHA': {}, 'IZQUIERDA': {} };
-    } catch(e) { return { 'DERECHA': {}, 'IZQUIERDA': {} }; }
+      const saved = sessionStorage.getItem('physio_draft_state');
+      if (saved) {
+          try { return JSON.parse(saved); } catch(e) {}
+      }
+      return { DERECHA: {}, IZQUIERDA: {} };
   });
 
-  useEffect(() => { try { localStorage.setItem('physio_draft_state', JSON.stringify(globalExamStates)); } catch(e) {} }, [globalExamStates]);
+  useEffect(() => { try { sessionStorage.setItem('physio_draft_state', JSON.stringify(globalExamStates)); } catch(e) {} }, [globalExamStates]);
 
   const [customGrids, setCustomGrids] = useState(() => {
     try {
@@ -1852,12 +1934,34 @@ export default function App() {
   useEffect(() => { try { localStorage.setItem('thumbOffset', thumbOffset); } catch(e) {} }, [thumbOffset]);
   useEffect(() => { try { localStorage.setItem('physioToolGrids', JSON.stringify(customGrids)); } catch(e) {} }, [customGrids]);
   
-  const examStates = globalExamStates[leg] || {};
+  const examStates = currentDetailedView === 'todas-las-vistas' || currentDetailedView?.startsWith('multicara') ? { ...(globalExamStates['DERECHA'] || {}), ...(globalExamStates['IZQUIERDA'] || {}) } : (globalExamStates[leg] || {});
   const [activeElement, setActiveElement] = useState(null);
   
   useEffect(() => {
       if (!activeElement && isMultiSelectMode) {
           setIsMultiSelectMode(false);
+      }
+      
+      // Auto-switch system (toolFilter) based on clicked icon or pie pin
+      if (activeElement) {
+          if (activeElement.isPiePin) {
+              setToolFilter('ssr');
+          } else if (activeElement.clickedToolId) {
+              const tool = TOOLS_MAP[activeElement.clickedToolId];
+              if (tool) {
+                  const cat = tool.category || tool.system;
+                  let newFilter = null;
+                  if (cat === 'sintoma' || tool.type === 'sintoma') newFilter = 'sintoma';
+                  else if (cat === 'venoso' || tool.system === 'venoso') newFilter = 'venas';
+                  else if (cat === 'arterial' || tool.system === 'arterial') newFilter = 'arterial';
+                  else if (cat === 'cutaneo' || cat === 'piel' || cat === 'lesion' || tool.system === 'cutaneo') newFilter = 'cutaneo';
+                  else if (cat === 'linfatico' || tool.system === 'linfatico') newFilter = 'linfatico';
+                  
+                  if (newFilter) {
+                      setToolFilter(newFilter);
+                  }
+              }
+          }
       }
   }, [activeElement, isMultiSelectMode]);
   
@@ -1926,7 +2030,10 @@ export default function App() {
     } else {
         const clickedId = activeId;
         const groupIds = activeElement?.targetIds || [clickedId];
-        const currentLegStates = globalExamStates[leg] || {};
+        let targetLeg = leg;
+        if (clickedId.includes('_der') || clickedId.startsWith('LD') || clickedId.includes('-LD')) targetLeg = 'DERECHA';
+        if (clickedId.includes('_izq') || clickedId.startsWith('LI') || clickedId.includes('-LI')) targetLeg = 'IZQUIERDA';
+        const currentLegStates = globalExamStates[targetLeg] || {};
         const getArray = (val) => Array.isArray(val) ? val : (val && val !== 'unmapped' ? [val] : []);
 
         const isToolInNode = (nodeState, tId) => {
@@ -1937,7 +2044,7 @@ export default function App() {
             });
         };
 
-        if (state.isMultiSelectMode && groupIds.length > 1) {
+        if (isMultiSelectMode && groupIds.length > 1) {
             // PINCEL MÁGICO: Aplicar o Quitar a todas las zonas seleccionadas.
             const existsInFirst = isToolInNode(currentLegStates[groupIds[0]], toolId);
             forceToggleState = existsInFirst ? 'remove' : 'add';
@@ -1945,13 +2052,20 @@ export default function App() {
         } else {
             // LÓGICA DE REUBICACIÓN (VIRTUAL IDs y CONTIGÜIDAD)
             let existingId = null;
+            const searchPrefixes = ['', 'COA-', 'COB-', 'COC-', 'COD-', 'DX-', 'SIN-', 'VMP-', 'ORI-'];
+            
             for (const gid of groupIds) {
-                let currentId = gid;
-                if (isToolInNode(currentLegStates[currentId], toolId)) { existingId = currentId; break; }
-                let count = 2;
-                while(currentLegStates[`${gid}_${count}`]) {
-                    if (isToolInNode(currentLegStates[`${gid}_${count}`], toolId)) { existingId = `${gid}_${count}`; break; }
-                    count++;
+                const baseGid = gid.replace(/^(COA-|COB-|COC-|COD-|DX-|SIN-|VMP-|ORI-)/, '');
+                
+                for (const pfx of searchPrefixes) {
+                    const currentId = `${pfx}${baseGid}`;
+                    if (isToolInNode(currentLegStates[currentId], toolId)) { existingId = currentId; break; }
+                    let count = 2;
+                    while(currentLegStates[`${currentId}_${count}`]) {
+                        if (isToolInNode(currentLegStates[`${currentId}_${count}`], toolId)) { existingId = `${currentId}_${count}`; break; }
+                        count++;
+                    }
+                    if (existingId) break;
                 }
                 if (existingId) break;
             }
@@ -2016,27 +2130,41 @@ export default function App() {
     }
 
     setGlobalExamStates(prev => {
-        const legState = { ...prev[leg] };
-        
+        const newState = { DERECHA: { ...prev['DERECHA'] }, IZQUIERDA: { ...prev['IZQUIERDA'] } };
         let finalTargetIds = [...targetElementIds];
 
         if (tool.category === 'pulso') {
              const newTargets = new Set(finalTargetIds);
              targetElementIds.forEach(id => {
-                 const match = id.match(/^(COA-|COB-|COC-|SIN-)(LD|LI)(CA|CP|CL|CM)(MMII)(.*)$/);
+                 const match = id.match(/^(COA-|COB-|COC-|SIN-)?(LD|LI)(CA|CP|CL|CM)(MMII)(.*)$/);
                  if (match) {
-                     const [, prefix, lateralidad, cara, miembro, zona] = match;
+                     const prefix = match[1] || '';
+                     const lateralidad = match[2];
+                     const miembro = match[4];
+                     const zona = match[5];
                      newTargets.add(`${prefix}${lateralidad}CA${miembro}${zona}`);
                      newTargets.add(`${prefix}${lateralidad}CP${miembro}${zona}`);
                      newTargets.add(`${prefix}${lateralidad}CL${miembro}${zona}`);
                      newTargets.add(`${prefix}${lateralidad}CM${miembro}${zona}`);
+                 } else {
+                     // For pulso_pedio_der, etc.
+                     const pulseMatch = id.match(/^(pulso_.*?|arteria_.*?)_(der|izq)$/);
+                     if (pulseMatch) {
+                         const baseName = pulseMatch[1];
+                         const lat = pulseMatch[2];
+                         newTargets.add(`${baseName}_${lat}`);
+                     }
                  }
              });
              finalTargetIds = Array.from(newTargets);
         }
 
         finalTargetIds.forEach(targetElementId => {
-            const sState = legState[targetElementId] || {};
+            let targetLeg = leg;
+            if (targetElementId.includes('_der') || targetElementId.includes('LD')) targetLeg = 'DERECHA';
+            if (targetElementId.includes('_izq') || targetElementId.includes('LI')) targetLeg = 'IZQUIERDA';
+            
+            const sState = newState[targetLeg][targetElementId] || {};
             const propName = tool.category; 
             const getArray = (val) => Array.isArray(val) ? val : (val && val !== 'unmapped' ? [val] : []);
             const currentArr = getArray(sState[propName]);
@@ -2056,9 +2184,9 @@ export default function App() {
                 }
             }
             
-            legState[targetElementId] = { ...sState, [propName]: newArr };
+            newState[targetLeg][targetElementId] = { ...sState, [propName]: newArr };
         });
-        return { ...prev, [leg]: legState };
+        return { ...prev, ...newState };
     });
     
     setActiveTab('node');
@@ -2251,7 +2379,7 @@ const HistoricalStudiesModal = ({ isOpen, onClose, onLoadStudy }) => {
   };
 
   const layoutFlexDir = isLeftHanded ? 'flex-row-reverse' : 'flex-row';
-  const state = { leg, isLeftHanded, thumbOffset, examStates, activeElement, hoveredElement, toolPage, activeTab, isExamStarted, workOrder, userRole, importedData, protocolExclusions, activeToolIds, viewSegment: toolFilter === 'sintoma' ? 'PIERNA' : viewSegment, mobileSubView: toolFilter === 'sintoma' ? 'anterior' : mobileSubView, isRightSidebarOpen, showLegend, isDragging, lastAppliedTool, freehandDrawings: freehandDrawings[leg] || [], activeDrawingTool, currentPath, toolFilter, isMobilePanelOpen, isFilterPanelOpen, leftPanelMode, currentDetailedView, isMultiSelectMode, isDxMode, atlasView };
+  const state = { leg, isLeftHanded, thumbOffset, examStates, globalExamStates, activeElement, hoveredElement, toolPage, activeTab, isExamStarted, workOrder, userRole, importedData, protocolExclusions, activeToolIds, viewSegment: toolFilter === 'sintoma' ? 'PIERNA' : viewSegment, mobileSubView: toolFilter === 'sintoma' ? 'anterior' : mobileSubView, isRightSidebarOpen, showLegend, isDragging, lastAppliedTool, freehandDrawings: freehandDrawings[leg] || [], activeDrawingTool, currentPath, toolFilter, isMobilePanelOpen, isFilterPanelOpen, leftPanelMode, currentDetailedView, isMultiSelectMode, isDxMode, atlasView };
   const actions = { setIsLeftHanded, setThumbOffset, handleToolClick, setLeg: setLegAndReset, generateAIReport, isGeneratingReport, setToolPage, setGlobalExamStates, setActiveElement, setHoveredElement, setToastMessage, setActiveTab, setWorkOrder, setProtocolExclusions, setIsHistoryModalOpen, toggleToolVisibility, setViewSegment, setMobileSubView, setIsRightSidebarOpen, setShowLegend, setIsDragging, setActiveDrawingTool, setCurrentPath, setFreehandDrawings, toggleTransfacialZone, setToolFilter, setIsMobilePanelOpen, setIsFilterPanelOpen, setLeftPanelMode, setCurrentDetailedView, setIsMultiSelectMode, setIsDxMode, openAtlasView: setAtlasView };
 
   return (

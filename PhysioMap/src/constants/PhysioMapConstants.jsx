@@ -507,7 +507,7 @@ export const MASTER_TOOLS = [
   { id: 'anesthesia', name: 'Anestesia', icon: Ban, hex: '#806c28', category: 'sintoma', protocols: ['WIFI'], system: 'arterial', type: 'sintoma' },
   { id: 'throbbing_pain', name: 'Dolor Pulsátil', icon: Radio, hex: '#f3b71c', category: 'sintoma', protocols: ['WIFI'], system: 'arterial', type: 'sintoma' },
   { id: 'shooting_pain', name: 'Dolor Punzante', icon: Target, hex: '#d11241', category: 'sintoma', protocols: ['WIFI'], system: 'arterial', type: 'sintoma' },
-  { id: 'hot', name: 'Calor', icon: Flame, hex: '#e84c36', category: 'sintoma', protocols: ['WIFI'], system: 'venoso', type: 'sintoma' },
+  { id: 'hot', name: 'Calor', icon: Flame, hex: '#e84c36', category: 'sintoma', protocols: ['WIFI'], system: 'sintoma', type: 'sintoma' },
   { id: 'heaviness', name: 'Pesadez / Fatiga', icon: IconHeaviness, hex: '#499f38', category: 'sintoma', protocols: ['CEAP'], system: 'venoso', type: 'sintoma' },
   { id: 'cramps', name: 'Calambres', icon: IconCramps, hex: '#E5243B', category: 'sintoma', protocols: ['CEAP'], system: 'venoso', type: 'sintoma' },
   { id: 'itching', name: 'Prurito', icon: IconItching, hex: '#DDA63A', category: 'sintoma', protocols: ['CEAP'], system: 'venoso', type: 'sintoma' },

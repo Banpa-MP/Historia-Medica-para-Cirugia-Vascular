@@ -1205,6 +1205,28 @@ export const ModularSvgViewerCore = ({ viewKey, state, actions, THEME, DynamicPo
                         }
                         if (!nodeState) return null;
 
+                        let firstConsolidatedTool = null;
+                        const pulseToolsToHide = ['pulse_normal', 'pulse_dim', 'pulse_absent'];
+                        const uniqueToolsSet = new Set();
+
+                        ['sintoma', 'lesion', 'piel', 'pulso', 'intervencion', 'venoso', 'arterial', 'cutaneo', 'linfatico'].forEach(c => {
+                            if (nodeState[c] && nodeState[c] !== 'unmapped') {
+                                const arr = Array.isArray(nodeState[c]) ? nodeState[c] : [nodeState[c]];
+                                arr.forEach(t => {
+                                    if (!pulseToolsToHide.includes(t)) {
+                                        if (!visibleTools || visibleTools.includes(t)) {
+                                            uniqueToolsSet.add(t);
+                                            if (!firstConsolidatedTool) firstConsolidatedTool = t;
+                                        }
+                                    }
+                                });
+                            }
+                        });
+                        
+                        const totalToolsCount = uniqueToolsSet.size;
+
+                        const pieAction = { id: `COA-${baseSuffix}`, targetId: baseSuffix, nombre: center.label, tipo: 'region', view: exactViewKey, clickedToolId: firstConsolidatedTool };
+
                         return (
                             <DynamicPointLayer 
                                 key={`tool-${baseId}`}
@@ -1215,11 +1237,13 @@ export const ModularSvgViewerCore = ({ viewKey, state, actions, THEME, DynamicPo
                                 isSintomaMode={(activeLayer === 'COA' || (activeLayer === null && state.toolFilter === 'sintoma')) && state.activePage !== 0 && state.activePage !== null}
                                 activePage={state.activePage}
                                 setHoveredElement={actions.setHoveredElement}
-                                onIconClick={activeLayer === null ? () => actions.setActiveElement({ id: `COA-${baseSuffix}`, nombre: center.label, tipo: 'region', view: exactViewKey }) : null}
+                                onIconClick={activeLayer === null ? () => actions.setActiveElement(pieAction) : null}
                                 isMulticaraActive={(viewKey === 'todas-las-vistas') || (state.currentDetailedView?.startsWith('multicara'))}
                                 visibleTools={visibleTools}
                                 toolFilter={state?.toolFilter}
                                 isAtlasMode={state?.isAtlasMode}
+                                legRotationOffset={state.legRotationOffset}
+                                viewKey={exactViewKey}
                             />
                         );
                     }
@@ -1272,7 +1296,7 @@ export const ModularSvgViewerCore = ({ viewKey, state, actions, THEME, DynamicPo
                                 activePage={state.activePage}
                                 isDashboard={exactViewKey?.endsWith('-mmii')}
                                 setHoveredElement={actions.setHoveredElement}
-                                onIconClick={() => actions.setActiveElement({ id: cleanBaseId, nombre: center.label, tipo: 'region', view: exactViewKey })}
+                                onIconClick={() => actions.setActiveElement({ id: cleanBaseId, targetId: cleanBaseId.replace(/^(COA-|COB-|COC-|COD-|DX-|SIN-|VMP-|ORI-)/, ''), nombre: center.label, tipo: 'region', view: exactViewKey, clickedToolId: firstTool })}
                                 isMulticaraActive={(viewKey === 'todas-las-vistas') || (state.currentDetailedView?.startsWith('multicara'))}
                                 visibleTools={visibleTools}
                                 toolFilter={state?.toolFilter}
