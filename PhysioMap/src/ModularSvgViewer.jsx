@@ -65,7 +65,7 @@ const getDashboardFaceTransform = (exactViewKey, renderId, pLabel, originalTrans
     return originalTransform ? `${addTransform} ${originalTransform}` : addTransform;
 };
 
-const ModularSvgViewerCore = ({ viewKey, state, actions, THEME, DynamicPointLayer, MASTER_TOOLS, isMobile, onRegionClick, forcedLeg, dashboardLayer, flipX: propFlipX, visibleTools }) => {
+export const ModularSvgViewerCore = ({ viewKey, state, actions, THEME, DynamicPointLayer, MASTER_TOOLS, isMobile, onRegionClick, forcedLeg, dashboardLayer, flipX: propFlipX, visibleTools }) => {
     const svgRef = useRef(null);
     const pressTimerRef = useRef(null);
     const [pathCentersState, setPathCentersState] = useState({ view: null, data: {} });
@@ -1204,6 +1204,7 @@ const ModularSvgViewerCore = ({ viewKey, state, actions, THEME, DynamicPointLaye
                                 isMulticaraActive={(viewKey === 'todas-las-vistas') || (state.currentDetailedView?.startsWith('multicara'))}
                                 visibleTools={visibleTools}
                                 toolFilter={state?.toolFilter}
+                                isAtlasMode={state?.isAtlasMode}
                             />
                         );
                     }
@@ -1260,6 +1261,7 @@ const ModularSvgViewerCore = ({ viewKey, state, actions, THEME, DynamicPointLaye
                                 isMulticaraActive={(viewKey === 'todas-las-vistas') || (state.currentDetailedView?.startsWith('multicara'))}
                                 visibleTools={visibleTools}
                                 toolFilter={state?.toolFilter}
+                                isAtlasMode={state?.isAtlasMode}
                             />
                         );
                     });

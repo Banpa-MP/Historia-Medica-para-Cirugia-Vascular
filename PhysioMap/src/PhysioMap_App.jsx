@@ -33,6 +33,7 @@ import {
   MASTER_TOOLS, PROTOCOLS_DEF, TOOLS_MAP, ZONAL_TOOLS, SSR_TOOLS, OTROS_TOOLS, DEFAULT_TOOL_GRIDS, PUNTOS_ANATOMICOS, normalizeLabelText, PATHS_PC, PATHS_MOBILE, ULCERA_TOOLS
 } from './constants/PhysioMapConstants';
 import { ModularSvgViewer } from './ModularSvgViewer';
+import AtlasOverlayView from './AtlasOverlayView';
 import MAPAS_MATRIX from './data/MapasMatrix.json';
 const getArray = (val) => Array.isArray(val) ? val : (val && val !== 'unmapped' ? [val] : []);
 
@@ -391,7 +392,14 @@ const DynamicPointLayer = React.memo(({ pointData, coordinates, isPulseNode, nod
       <g className="pointer-events-none" transform={`translate(${coordinates.x}, ${coordinates.y})`}>
           {uniqueFindings.map((tool, idx) => {
               let ox = 0, oy = 0;
-              if (isDorsalToe) { ox = -12 - (idx * 14); oy = 0; } 
+              if (isAtlasMode) {
+                  const sign = idx % 2 === 0 ? -1 : 1;
+                  const stepX = Math.floor(idx / 2) * 8;
+                  const stepY = Math.floor(idx / 2) * 20;
+                  ox = sign * (40 + stepX);
+                  oy = stepY * (idx % 2 === 0 ? 1 : -1); 
+              }
+              else if (isDorsalToe) { ox = -12 - (idx * 14); oy = 0; } 
               else if (isPlantarToe) { ox = 12 + (idx * 14); oy = 0; } 
               else if (isPulseNode) { ox = 18 + (idx * 14); oy = 0; } 
               else if (nodeId.includes('trans_')) {
@@ -452,23 +460,33 @@ const DynamicPointLayer = React.memo(({ pointData, coordinates, isPulseNode, nod
               }
 
               return (
-                  <g 
-                      key={tool.id} 
-                      className="pointer-events-auto cursor-pointer"
-                      onMouseEnter={() => setHoveredElement && setHoveredElement(tool)}
-                      onMouseLeave={() => setHoveredElement && setHoveredElement(null)}
-                      onPointerDown={(e) => {
-                          e.stopPropagation();
-                          if (onIconClick) onIconClick();
-                      }}
-                      transform={`translate(${ox}, ${oy}) scale(${dynamicScale})`} 
-                      filter="drop-shadow(0 1px 1px rgba(0,0,0,0.8))"
-                  >
-                      <circle cx="0" cy="0" r="12" fill={THEME.bgSurface} stroke={tool.hex} strokeWidth="1.5" opacity="0.9" />
-                      <g transform="translate(-12, -12)">
-                          <ToolIcon width="24" height="24" color={tool.hex} stroke={tool.hex} fill="none" style={{ color: tool.hex }} />
+                  <React.Fragment key={tool.id}>
+                      {isAtlasMode && (
+                          <line 
+                              x1="0" y1="0" x2={ox} y2={oy} 
+                              stroke="rgba(255, 255, 255, 0.4)" 
+                              strokeWidth="0.8" 
+                              strokeDasharray="2,2" 
+                              className="pointer-events-none"
+                          />
+                      )}
+                      <g 
+                          className="pointer-events-auto cursor-pointer transition-transform duration-300"
+                          onMouseEnter={() => setHoveredElement && setHoveredElement({ element: tool })}
+                          onMouseLeave={() => setHoveredElement && setHoveredElement(null)}
+                          onPointerDown={(e) => {
+                              e.stopPropagation();
+                              if (onIconClick) onIconClick();
+                          }}
+                          transform={`translate(${ox}, ${oy}) scale(${dynamicScale})`} 
+                          filter="drop-shadow(0 2px 4px rgba(0,0,0,0.8))"
+                      >
+                          <circle cx="0" cy="0" r="12" fill={THEME.bgSurface} stroke={tool.hex} strokeWidth="1.5" opacity="0.9" />
+                          <g transform="translate(-12, -12)">
+                              <ToolIcon width="24" height="24" color={tool.hex} stroke={tool.hex} fill="none" style={{ color: tool.hex }} />
+                          </g>
                       </g>
-                  </g>
+                  </React.Fragment>
               );
           })}
       </g>
@@ -1674,6 +1692,7 @@ export default function App() {
   const [currentDetailedView, setCurrentDetailedView] = useState(null);
   const [isMultiSelectMode, setIsMultiSelectMode] = useState(false);
   const [isDxMode, setIsDxMode] = useState(false);
+  const [atlasView, setAtlasView] = useState(null);
   
   // PINCEL MÁGICO Y TRAZADOR LIBRE
   const [isDragging, setIsDragging] = useState(false);
@@ -2190,14 +2209,24 @@ const HistoricalStudiesModal = ({ isOpen, onClose, onLoadStudy }) => {
   };
 
   const layoutFlexDir = isLeftHanded ? 'flex-row-reverse' : 'flex-row';
-  const state = { leg, isLeftHanded, thumbOffset, examStates, activeElement, hoveredElement, toolPage, activeTab, isExamStarted, workOrder, userRole, importedData, protocolExclusions, activeToolIds, viewSegment: toolFilter === 'sintoma' ? 'PIERNA' : viewSegment, mobileSubView: toolFilter === 'sintoma' ? 'anterior' : mobileSubView, isRightSidebarOpen, showLegend, isDragging, lastAppliedTool, freehandDrawings: freehandDrawings[leg] || [], activeDrawingTool, currentPath, toolFilter, isMobilePanelOpen, isFilterPanelOpen, leftPanelMode, currentDetailedView, isMultiSelectMode, isDxMode };
-  const actions = { setIsLeftHanded, setThumbOffset, handleToolClick, setLeg: setLegAndReset, generateAIReport, isGeneratingReport, setToolPage, setGlobalExamStates, setActiveElement, setHoveredElement, setToastMessage, setActiveTab, setWorkOrder, setProtocolExclusions, setIsHistoryModalOpen, toggleToolVisibility, setViewSegment, setMobileSubView, setIsRightSidebarOpen, setShowLegend, setIsDragging, setActiveDrawingTool, setCurrentPath, setFreehandDrawings, toggleTransfacialZone, setToolFilter, setIsMobilePanelOpen, setIsFilterPanelOpen, setLeftPanelMode, setCurrentDetailedView, setIsMultiSelectMode, setIsDxMode };
+  const state = { leg, isLeftHanded, thumbOffset, examStates, activeElement, hoveredElement, toolPage, activeTab, isExamStarted, workOrder, userRole, importedData, protocolExclusions, activeToolIds, viewSegment: toolFilter === 'sintoma' ? 'PIERNA' : viewSegment, mobileSubView: toolFilter === 'sintoma' ? 'anterior' : mobileSubView, isRightSidebarOpen, showLegend, isDragging, lastAppliedTool, freehandDrawings: freehandDrawings[leg] || [], activeDrawingTool, currentPath, toolFilter, isMobilePanelOpen, isFilterPanelOpen, leftPanelMode, currentDetailedView, isMultiSelectMode, isDxMode, atlasView };
+  const actions = { setIsLeftHanded, setThumbOffset, handleToolClick, setLeg: setLegAndReset, generateAIReport, isGeneratingReport, setToolPage, setGlobalExamStates, setActiveElement, setHoveredElement, setToastMessage, setActiveTab, setWorkOrder, setProtocolExclusions, setIsHistoryModalOpen, toggleToolVisibility, setViewSegment, setMobileSubView, setIsRightSidebarOpen, setShowLegend, setIsDragging, setActiveDrawingTool, setCurrentPath, setFreehandDrawings, toggleTransfacialZone, setToolFilter, setIsMobilePanelOpen, setIsFilterPanelOpen, setLeftPanelMode, setCurrentDetailedView, setIsMultiSelectMode, setIsDxMode, openAtlasView: setAtlasView };
 
   return (
     <div className={`flex h-full w-full font-sans overflow-hidden selection:bg-yellow-500/30 touch-none overscroll-none relative ${layoutFlexDir}`} style={{ backgroundColor: THEME.bgApp, color: THEME.textMain }}>
       <Toast message={toastMessage} onClose={() => setToastMessage(null)} />
       
       {/* Overlay removido a petición del usuario para permitir interacción con el mapa */}
+      
+      {atlasView && (
+          <AtlasOverlayView 
+              atlasState={atlasView}
+              onClose={() => actions.openAtlasView(null)}
+              state={state}
+              actions={actions}
+              DynamicPointLayer={DynamicPointLayer}
+          />
+      )}
       
       {/* 1. BOTONERA DE HALLAZGOS (Panel Lateral con Herramientas Clínicas) */}
       <SidebarLeft state={state} actions={actions} />
