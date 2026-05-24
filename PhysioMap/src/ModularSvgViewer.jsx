@@ -993,136 +993,6 @@ const ModularSvgViewerCore = ({ viewKey, state, actions, THEME, DynamicPointLaye
                     );
                 })}
                 </g>
-                {/* Tools Layer (Renderizado dentro del SVG puro) */}
-                {Object.entries(activeCenters).map(([baseId, originalCenter]) => {
-                    const center = { ...originalCenter };
-                    const cleanBaseId = baseId.replace(/-\d+$/, '');
-                    // 2. Consolidación de VMP o COD Central / SSR / DX
-                    const isConsolidated = (activeLayer === null) && (cleanBaseId.startsWith('COA-') || cleanBaseId.startsWith('DX-') || cleanBaseId.startsWith('COD-') || cleanBaseId.startsWith('VMP-'));
-                    if (isConsolidated) {
-                        // REGLA DEL USUARIO: "Solo dibújalos una sola vez"
-                        // Evita pintar el mismo icono múltiple veces cuando COA, DX y BASE existen en el mismo render
-                        if (activeLayer === null && !cleanBaseId.startsWith('COA-')) {
-                            return null;
-                        }
-                        
-                        const prefixMatch = cleanBaseId.match(/^(COA-|COB-|COC-|COD-|DX-|SIN-|ORI-|VMP-)/);
-                        const baseSuffix = prefixMatch ? cleanBaseId.substring(prefixMatch[0].length) : cleanBaseId;
-                        let nodeState = state.examStates[cleanBaseId] ? JSON.parse(JSON.stringify(state.examStates[cleanBaseId])) : null;
-                        
-                        const mergeStateIntoNode = (source) => {
-                            if (!source) return;
-                            if (!nodeState) nodeState = {};
-                            Object.keys(source).forEach(category => {
-                                if (Array.isArray(source[category])) {
-                                    if (!nodeState[category]) nodeState[category] = [];
-                                    nodeState[category] = [...nodeState[category], ...source[category]];
-                                } else if (source[category] && !Array.isArray(source[category])) {
-                                    nodeState[category] = source[category];
-                                }
-                            });
-                        };
-                        
-                        if (activeLayer === 'COD') {
-                            const source = state.examStates[`COA-${baseSuffix}`];
-                            if (source) {
-                                const codSource = {};
-                                if (source.pulso) codSource.pulso = source.pulso;
-                                if (source.piel) codSource.piel = Array.isArray(source.piel) ? source.piel.filter(t => ['varices', 'telangiectasia'].includes(t)) : (['varices', 'telangiectasia'].includes(source.piel) ? source.piel : []);
-                                if (source.lesion) codSource.lesion = Array.isArray(source.lesion) ? source.lesion.filter(t => ['ulcer_venous', 'ulcer_arterial', 'ulcer_neuro', 'necrosis'].includes(t)) : (['ulcer_venous', 'ulcer_arterial', 'ulcer_neuro', 'necrosis'].includes(source.lesion) ? source.lesion : []);
-                                mergeStateIntoNode(codSource);
-                            }
-                        } else if (activeLayer) {
-                            mergeStateIntoNode(state.examStates[`${activeLayer}-${baseSuffix}`]);
-                        } else {
-                            const allKeys = Object.keys(state.examStates || {});
-                            allKeys.forEach(k => {
-                                if (k === `COA-${baseSuffix}` || k.startsWith(`COA-${baseSuffix}_`)) mergeStateIntoNode(state.examStates[k]);
-                                if (k === `COB-${baseSuffix}` || k.startsWith(`COB-${baseSuffix}_`)) mergeStateIntoNode(state.examStates[k]);
-                                if (k === `COC-${baseSuffix}` || k.startsWith(`COC-${baseSuffix}_`)) mergeStateIntoNode(state.examStates[k]);
-                            });
-                        }
-
-                        if (nodeState && Object.keys(nodeState).every(k => Array.isArray(nodeState[k]) ? nodeState[k].length === 0 : !nodeState[k])) {
-                            nodeState = null;
-                        }
-                        if (!nodeState) return null;
-
-                        return (
-                            <DynamicPointLayer 
-                                key={`tool-${baseId}`}
-                                nodeId={center.masterId}
-                                coordinates={center}
-                                pointData={nodeState}
-                                isPulseNode={baseId.includes('pulso') || baseId.includes('arteria')}
-                                isSintomaMode={(activeLayer === 'COA' || (activeLayer === null && state.toolFilter === 'sintoma')) && state.activePage !== 0 && state.activePage !== null}
-                                activePage={state.activePage}
-                                setHoveredElement={actions.setHoveredElement}
-                                onIconClick={activeLayer === null ? () => actions.setActiveElement({ id: `COA-${baseSuffix}`, nombre: center.label, tipo: 'region', view: exactViewKey }) : null}
-                                isMulticaraActive={(viewKey === 'todas-las-vistas') || (state.currentDetailedView?.startsWith('multicara'))}
-                                visibleTools={visibleTools}
-                                toolFilter={state?.toolFilter}
-                            />
-                        );
-                    }
-
-                    // 3. Renderizado normal para COB y COC soportando Virtual IDs (ej. baseId_2)
-                    const virtualKeys = Object.keys(state.examStates || {}).filter(k => k === cleanBaseId || k.startsWith(`${cleanBaseId}_`));
-                    if (virtualKeys.length === 0) return null;
-
-                    return virtualKeys.map((vKey, idx) => {
-                        const nodeState = state.examStates[vKey];
-                        if (!nodeState) return null;
-
-                        // Determinar si es una zona pequeña (cuidado con 'PIE' dentro de 'PIERNA')
-                        const lUpper = center.label ? center.label.toUpperCase() : '';
-                        const isSmallZone = lUpper.includes('RODILLA') || lUpper.includes('TOBILLO') || 
-                                            (lUpper.includes('PIE') && !lUpper.includes('PIERNA')) || 
-                                            lUpper.includes('ORTEJO') || lUpper.includes('DORSO') || lUpper.includes('TALON');
-
-                        // REGLA DEL USUARIO: Zonas pequeñas el primero es icono, los demás son puntos de color
-                        let isMiniature = false;
-                        if (isSmallZone && idx > 0) {
-                            isMiniature = true;
-                        }
-
-                        // Calcular posición para apilamiento
-                        const renderCenter = { ...center };
-                        if (!isMiniature && idx > 0) {
-                            // Apilamiento VERTICAL hacia arriba para los íconos (Muslo, Pierna)
-                            renderCenter.y -= idx * 24; 
-                        } else if (isMiniature && idx > 0) {
-                            // Separación horizontal o alrededor para los micro-puntos en zonas pequeñas
-                            renderCenter.x += (idx) * 8; 
-                        }
-
-                        // Obtener el color del primer hallazgo en este Virtual ID
-                        const allToolsInNode = Object.values(nodeState).flatMap(v => Array.isArray(v) ? v : (v && v !== 'unmapped' ? [v] : []));
-                        const firstTool = allToolsInNode[0];
-                        const resolvedColor = getToolColor(firstTool) || '#06B6D4'; // Fallback a cyan
-
-                        return (
-                            <DynamicPointLayer 
-                                key={`tool-${vKey}`}
-                                nodeId={vKey}
-                                coordinates={renderCenter}
-                                pointData={nodeState}
-                                isMiniature={isMiniature}
-                                baseColor={resolvedColor}
-                                isPulseNode={vKey.includes('pulso') || vKey.includes('arteria')}
-                                isSintomaMode={(state.toolFilter === 'sintoma') && state.activePage !== 0 && state.activePage !== null}
-                                activePage={state.activePage}
-                                isDashboard={exactViewKey?.endsWith('-mmii')}
-                                setHoveredElement={actions.setHoveredElement}
-                                onIconClick={() => actions.setActiveElement({ id: cleanBaseId, nombre: center.label, tipo: 'region', view: exactViewKey })}
-                                isMulticaraActive={(viewKey === 'todas-las-vistas') || (state.currentDetailedView?.startsWith('multicara'))}
-                                visibleTools={visibleTools}
-                                toolFilter={state?.toolFilter}
-                            />
-                        );
-                    });
-                })}
-
                 {/* Puntos Ancla Anatómicos Permanentes */}
                 {Object.entries(activeCenters).map(([id, originalCenter]) => {
                     const center = { ...originalCenter };
@@ -1263,6 +1133,136 @@ const ModularSvgViewerCore = ({ viewKey, state, actions, THEME, DynamicPointLaye
                             className="pointer-events-none transition-colors duration-300"
                         />
                     );
+                })}
+
+                {/* Tools Layer (Renderizado dentro del SVG puro) */}
+                {Object.entries(activeCenters).map(([baseId, originalCenter]) => {
+                    const center = { ...originalCenter };
+                    const cleanBaseId = baseId.replace(/-\d+$/, '');
+                    // 2. Consolidación de VMP o COD Central / SSR / DX
+                    const isConsolidated = (activeLayer === null) && (cleanBaseId.startsWith('COA-') || cleanBaseId.startsWith('DX-') || cleanBaseId.startsWith('COD-') || cleanBaseId.startsWith('VMP-'));
+                    if (isConsolidated) {
+                        // REGLA DEL USUARIO: "Solo dibújalos una sola vez"
+                        // Evita pintar el mismo icono múltiple veces cuando COA, DX y BASE existen en el mismo render
+                        if (activeLayer === null && !cleanBaseId.startsWith('COA-')) {
+                            return null;
+                        }
+                        
+                        const prefixMatch = cleanBaseId.match(/^(COA-|COB-|COC-|COD-|DX-|SIN-|ORI-|VMP-)/);
+                        const baseSuffix = prefixMatch ? cleanBaseId.substring(prefixMatch[0].length) : cleanBaseId;
+                        let nodeState = state.examStates[cleanBaseId] ? JSON.parse(JSON.stringify(state.examStates[cleanBaseId])) : null;
+                        
+                        const mergeStateIntoNode = (source) => {
+                            if (!source) return;
+                            if (!nodeState) nodeState = {};
+                            Object.keys(source).forEach(category => {
+                                if (Array.isArray(source[category])) {
+                                    if (!nodeState[category]) nodeState[category] = [];
+                                    nodeState[category] = [...nodeState[category], ...source[category]];
+                                } else if (source[category] && !Array.isArray(source[category])) {
+                                    nodeState[category] = source[category];
+                                }
+                            });
+                        };
+                        
+                        if (activeLayer === 'COD') {
+                            const source = state.examStates[`COA-${baseSuffix}`];
+                            if (source) {
+                                const codSource = {};
+                                if (source.pulso) codSource.pulso = source.pulso;
+                                if (source.piel) codSource.piel = Array.isArray(source.piel) ? source.piel.filter(t => ['varices', 'telangiectasia'].includes(t)) : (['varices', 'telangiectasia'].includes(source.piel) ? source.piel : []);
+                                if (source.lesion) codSource.lesion = Array.isArray(source.lesion) ? source.lesion.filter(t => ['ulcer_venous', 'ulcer_arterial', 'ulcer_neuro', 'necrosis'].includes(t)) : (['ulcer_venous', 'ulcer_arterial', 'ulcer_neuro', 'necrosis'].includes(source.lesion) ? source.lesion : []);
+                                mergeStateIntoNode(codSource);
+                            }
+                        } else if (activeLayer) {
+                            mergeStateIntoNode(state.examStates[`${activeLayer}-${baseSuffix}`]);
+                        } else {
+                            const allKeys = Object.keys(state.examStates || {});
+                            allKeys.forEach(k => {
+                                if (k === `COA-${baseSuffix}` || k.startsWith(`COA-${baseSuffix}_`)) mergeStateIntoNode(state.examStates[k]);
+                                if (k === `COB-${baseSuffix}` || k.startsWith(`COB-${baseSuffix}_`)) mergeStateIntoNode(state.examStates[k]);
+                                if (k === `COC-${baseSuffix}` || k.startsWith(`COC-${baseSuffix}_`)) mergeStateIntoNode(state.examStates[k]);
+                            });
+                        }
+
+                        if (nodeState && Object.keys(nodeState).every(k => Array.isArray(nodeState[k]) ? nodeState[k].length === 0 : !nodeState[k])) {
+                            nodeState = null;
+                        }
+                        if (!nodeState) return null;
+
+                        return (
+                            <DynamicPointLayer 
+                                key={`tool-${baseId}`}
+                                nodeId={center.masterId}
+                                coordinates={center}
+                                pointData={nodeState}
+                                isPulseNode={baseId.includes('pulso') || baseId.includes('arteria')}
+                                isSintomaMode={(activeLayer === 'COA' || (activeLayer === null && state.toolFilter === 'sintoma')) && state.activePage !== 0 && state.activePage !== null}
+                                activePage={state.activePage}
+                                setHoveredElement={actions.setHoveredElement}
+                                onIconClick={activeLayer === null ? () => actions.setActiveElement({ id: `COA-${baseSuffix}`, nombre: center.label, tipo: 'region', view: exactViewKey }) : null}
+                                isMulticaraActive={(viewKey === 'todas-las-vistas') || (state.currentDetailedView?.startsWith('multicara'))}
+                                visibleTools={visibleTools}
+                                toolFilter={state?.toolFilter}
+                            />
+                        );
+                    }
+
+                    // 3. Renderizado normal para COB y COC soportando Virtual IDs (ej. baseId_2)
+                    const virtualKeys = Object.keys(state.examStates || {}).filter(k => k === cleanBaseId || k.startsWith(`${cleanBaseId}_`));
+                    if (virtualKeys.length === 0) return null;
+
+                    return virtualKeys.map((vKey, idx) => {
+                        const nodeState = state.examStates[vKey];
+                        if (!nodeState) return null;
+
+                        // Determinar si es una zona pequeña (cuidado con 'PIE' dentro de 'PIERNA')
+                        const lUpper = center.label ? center.label.toUpperCase() : '';
+                        const isSmallZone = lUpper.includes('RODILLA') || lUpper.includes('TOBILLO') || 
+                                            (lUpper.includes('PIE') && !lUpper.includes('PIERNA')) || 
+                                            lUpper.includes('ORTEJO') || lUpper.includes('DORSO') || lUpper.includes('TALON');
+
+                        // REGLA DEL USUARIO: Zonas pequeñas el primero es icono, los demás son puntos de color
+                        let isMiniature = false;
+                        if (isSmallZone && idx > 0) {
+                            isMiniature = true;
+                        }
+
+                        // Calcular posición para apilamiento
+                        const renderCenter = { ...center };
+                        if (!isMiniature && idx > 0) {
+                            // Apilamiento VERTICAL hacia arriba para los íconos (Muslo, Pierna)
+                            renderCenter.y -= idx * 24; 
+                        } else if (isMiniature && idx > 0) {
+                            // Separación horizontal o alrededor para los micro-puntos en zonas pequeñas
+                            renderCenter.x += (idx) * 8; 
+                        }
+
+                        // Obtener el color del primer hallazgo en este Virtual ID
+                        const allToolsInNode = Object.values(nodeState).flatMap(v => Array.isArray(v) ? v : (v && v !== 'unmapped' ? [v] : []));
+                        const firstTool = allToolsInNode[0];
+                        const resolvedColor = getToolColor(firstTool) || '#06B6D4'; // Fallback a cyan
+
+                        return (
+                            <DynamicPointLayer 
+                                key={`tool-${vKey}`}
+                                nodeId={vKey}
+                                coordinates={renderCenter}
+                                pointData={nodeState}
+                                isMiniature={isMiniature}
+                                baseColor={resolvedColor}
+                                isPulseNode={vKey.includes('pulso') || vKey.includes('arteria')}
+                                isSintomaMode={(state.toolFilter === 'sintoma') && state.activePage !== 0 && state.activePage !== null}
+                                activePage={state.activePage}
+                                isDashboard={exactViewKey?.endsWith('-mmii')}
+                                setHoveredElement={actions.setHoveredElement}
+                                onIconClick={() => actions.setActiveElement({ id: cleanBaseId, nombre: center.label, tipo: 'region', view: exactViewKey })}
+                                isMulticaraActive={(viewKey === 'todas-las-vistas') || (state.currentDetailedView?.startsWith('multicara'))}
+                                visibleTools={visibleTools}
+                                toolFilter={state?.toolFilter}
+                            />
+                        );
+                    });
                 })}
 
                 {/* Estilos para el aura pulsante */}
