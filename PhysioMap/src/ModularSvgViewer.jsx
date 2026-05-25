@@ -1630,22 +1630,21 @@ export const ModularSvgViewerCore = ({ viewKey, state, actions, THEME, DynamicPo
                                 {/* Área de clic invisible pero grande para no perder usabilidad */}
                                 <rect width="30" height="30" x="-15" y="-15" fill="transparent" />
                                 
-                                {/* Elemento visual (scale ajustado: 0.36, un 20% más que 0.3) */}
-                                <g transform="scale(0.36)">
+                                {/* Elemento visual: Diseño minimalista, elegante y discreto */}
+                                <g transform="scale(1)">
                                     <circle 
-                                        r="12" 
+                                        r="8" 
                                         cx="0" 
                                         cy="0" 
-                                        fill="rgba(255, 255, 255, 0.65)" 
-                                        stroke="#EAB308" 
-                                        strokeWidth="2.5" 
-                                        strokeDasharray="3,3" 
-                                        style={{ filter: 'drop-shadow(0px 2px 4px rgba(0,0,0,0.4))', backdropFilter: 'blur(4px)' }}
+                                        fill="rgba(15, 23, 42, 0.7)" 
+                                        stroke="rgba(234, 179, 8, 0.7)" 
+                                        strokeWidth="0.75" 
+                                        style={{ filter: 'drop-shadow(0px 2px 3px rgba(0,0,0,0.4))', backdropFilter: 'blur(2px)' }}
                                     />
                                     {state.isAtlasMode ? (
-                                        <path d="M 3 -4 L -3 0 L 3 4 M -3 0 L 5 0" fill="none" stroke="#111" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" />
+                                        <path d="M 1.5 -2.5 L -1.5 0 L 1.5 2.5 M -1.5 0 L 3 0" fill="none" stroke="#EAB308" strokeWidth="1.25" strokeLinecap="round" strokeLinejoin="round" />
                                     ) : (
-                                        <path d="M 0 -5 L 0 5 M -5 0 L 5 0" stroke="#111" strokeWidth="2.5" strokeLinecap="round" />
+                                        <path d="M 0 -3 L 0 3 M -3 0 L 3 0" stroke="#EAB308" strokeWidth="1.25" strokeLinecap="round" />
                                     )}
                                 </g>
                             </g>
