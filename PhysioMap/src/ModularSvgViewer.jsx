@@ -1576,6 +1576,7 @@ export const ModularSvgViewerCore = ({ viewKey, state, actions, THEME, DynamicPo
                         
                         let baseDistance = 14;
                         let extraX = 0;
+                        let extraY = 0;
                         
                         if (exactViewKey && exactViewKey.includes('bilateral')) {
                             if (isMedLat) {
@@ -1586,11 +1587,15 @@ export const ModularSvgViewerCore = ({ viewKey, state, actions, THEME, DynamicPo
                                 // Derecha (DER) está a la izquierda, hacia afuera es -1
                                 const outwardsDirection = isLeftLeg ? 1 : -1;
                                 extraX = outwardsDirection * 41;
+                                
+                                if (isLeftLeg) {
+                                    extraY = 10; // Bajar 10 px
+                                }
                             }
                         }
                         
                         const cx = center.x + (finalOffset * baseDistance) + extraX; 
-                        const cy = center.y - (center.height ? center.height / 2.5 : 15);
+                        const cy = center.y - (center.height ? center.height / 2.5 : 15) + extraY;
 
                         return (
                             <g 
