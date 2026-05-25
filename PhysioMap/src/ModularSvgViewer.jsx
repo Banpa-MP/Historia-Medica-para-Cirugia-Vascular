@@ -1537,17 +1537,38 @@ export const ModularSvgViewerCore = ({ viewKey, state, actions, THEME, DynamicPo
                 {(() => {
                     const renderedAtlasButtons = new Set();
                     return Object.entries(activeCenters).map(([baseId, center]) => {
-                        if (!baseId.toUpperCase().includes('PIERNA') || !baseId.toUpperCase().includes('DISTAL')) return null;
+                        const upperBaseId = baseId.toUpperCase();
+                        const isPiernaDistal = upperBaseId.includes('PIERNA') && upperBaseId.includes('DISTAL');
+                        const isMusloProximal = upperBaseId.includes('MUSLO') && upperBaseId.includes('PROXIMAL');
+
+                        if (!isPiernaDistal && !isMusloProximal) return null;
                         
                         // Extraer identificador único de la cara (ej. ANTERIOR, POSTERIOR)
                         const parts = baseId.split('-');
-                        const faceKey = parts.length > 3 ? `${parts[1]}-${parts[3]}` : baseId; // Incluir pierna para evitar duplicados incorrectos entre izquierda y derecha
+                        const faceKey = parts.length > 3 ? `${parts[1]}-${parts[3]}` : baseId; 
+                        
+                        const isBilateral = exactViewKey && exactViewKey.includes('bilateral');
+                        const isMedLat = faceKey.includes('MED') || faceKey.includes('LAT');
+                        
+                        // Determinar el ancla correcta según la vista
+                        let isValidAnchor = false;
+                        if (isBilateral) {
+                            if (isMedLat) {
+                                isValidAnchor = isPiernaDistal;
+                            } else {
+                                isValidAnchor = isMusloProximal;
+                            }
+                        } else {
+                            isValidAnchor = isPiernaDistal; // Unilateral se mantiene en Pierna Distal
+                        }
+
+                        if (!isValidAnchor) return null;
+
                         if (renderedAtlasButtons.has(faceKey)) return null;
                         renderedAtlasButtons.add(faceKey);
 
-                        // Esquina superior derecha del Muslo Tercio Proximal
+                        // Esquina superior derecha del área ancla
                         const isLeftLeg = baseId.includes('-IZQ-');
-                        const isMedLat = faceKey.includes('MED') || faceKey.includes('LAT');
                         
                         // Si es cara Medial o Lateral, se invierte el lado de la cruz
                         const offsetDirection = isLeftLeg ? -1 : 1;
