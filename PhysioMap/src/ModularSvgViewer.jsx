@@ -1593,11 +1593,9 @@ export const ModularSvgViewerCore = ({ viewKey, state, actions, THEME, DynamicPo
                                 }
                             }
                         } else {
-                            // Ajustes específicos para vista Unilateral
-                            if (baseId.includes('-LAT-') || baseId.includes('-POS-') || baseId.includes('-MED-')) {
-                                // Cambiar de lado el botón invirtiendo su offset horizontal
-                                extraX = -(finalOffset * baseDistance * 2);
-                            }
+                            // Ajustes específicos para vista Unilateral: Centrar en Muslo Tercio Proximal
+                            extraX = -(finalOffset * baseDistance);
+                            extraY = (center.height ? center.height / 2.5 : 15);
                         }
                         
                         const cx = center.x + (finalOffset * baseDistance) + extraX; 
