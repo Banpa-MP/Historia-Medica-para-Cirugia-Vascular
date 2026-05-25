@@ -134,7 +134,7 @@ export const ModularSvgViewerCore = ({ viewKey, state, actions, THEME, DynamicPo
             // Orden: Medial Derecha | Anterior Derecha | Anterior Izquierda | Medial Izquierda
             // Distancia matemática corregida para que el espacio visual sea uniforme (distancia corta)
             const medDer = medData.paths.filter(p => p.id.includes('-DER-')).map(p => ({ ...p, transform: `translate(-7, 19)` }));
-            const antDer = antData.paths.filter(p => p.id.includes('-DER-')).map(p => ({ ...p, transform: `translate(28, -25)` }));
+            const antDer = antData.paths.filter(p => p.id.includes('-DER-')).map(p => ({ ...p, transform: `translate(27, -25)` }));
             const antIzq = antData.paths.filter(p => p.id.includes('-IZQ-')).map(p => ({ ...p, transform: `translate(51, -25)` }));
             const medIzq = medData.paths.filter(p => p.id.includes('-IZQ-')).map(p => ({ ...p, transform: `translate(71, 19)` }));
 
