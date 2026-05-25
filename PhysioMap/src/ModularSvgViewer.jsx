@@ -139,7 +139,7 @@ export const ModularSvgViewerCore = ({ viewKey, state, actions, THEME, DynamicPo
             const medIzq = medData.paths.filter(p => p.id.includes('-IZQ-')).map(p => ({ ...p, transform: `translate(75, 19)` }));
 
             mapData = {
-                viewBox: "-5 -35 119 220", 
+                viewBox: "-11 -35 131 220", 
                 paths: [ ...medDer, ...medIzq, ...antDer, ...antIzq ]
             };
         }
@@ -156,7 +156,7 @@ export const ModularSvgViewerCore = ({ viewKey, state, actions, THEME, DynamicPo
             const latIzq = latData.paths.filter(p => p.id.includes('-IZQ-')).map(p => ({ ...p, transform: `translate(75, 19)` }));
 
             mapData = {
-                viewBox: "-5 -35 119 220",
+                viewBox: "-11 -35 131 220",
                 paths: [ ...latDer, ...posDer, ...posIzq, ...latIzq ]
             };
         }
