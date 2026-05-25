@@ -1555,7 +1555,7 @@ export const ModularSvgViewerCore = ({ viewKey, state, actions, THEME, DynamicPo
                         
                         let baseDistance = 14;
                         if (exactViewKey && exactViewKey.includes('bilateral') && isMedLat) {
-                            baseDistance += 5; // Mover 5 px hacia afuera
+                            baseDistance += 8; // Mover 8 px hacia afuera
                         }
                         
                         const cx = center.x + (finalOffset * baseDistance); 
