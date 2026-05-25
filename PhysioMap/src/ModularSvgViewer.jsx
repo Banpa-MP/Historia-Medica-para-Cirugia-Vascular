@@ -1559,7 +1559,7 @@ export const ModularSvgViewerCore = ({ viewKey, state, actions, THEME, DynamicPo
                                 isValidAnchor = isMusloProximal;
                             }
                         } else {
-                            isValidAnchor = isPiernaDistal; // Unilateral se mantiene en Pierna Distal
+                            isValidAnchor = isMusloProximal; // Unilateral se mueve a Muslo Proximal
                         }
 
                         if (!isValidAnchor) return null;
