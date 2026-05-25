@@ -1592,6 +1592,12 @@ export const ModularSvgViewerCore = ({ viewKey, state, actions, THEME, DynamicPo
                                     extraY = 24; // Nivelar todos los botones de las caras anteriores y posteriores (bajados 3px mas)
                                 }
                             }
+                        } else {
+                            // Ajustes específicos para vista Unilateral
+                            if (baseId.includes('-LAT-')) {
+                                extraY = -10; // Mover hacia arriba 10 píxeles
+                                extraX = isLeftLeg ? -10 : 10; // Mover hacia afuera 10 píxeles
+                            }
                         }
                         
                         const cx = center.x + (finalOffset * baseDistance) + extraX; 
