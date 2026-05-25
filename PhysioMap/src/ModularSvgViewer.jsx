@@ -1594,7 +1594,7 @@ export const ModularSvgViewerCore = ({ viewKey, state, actions, THEME, DynamicPo
                             }
                         } else {
                             // Ajustes específicos para vista Unilateral
-                            if (baseId.includes('-LAT-') || baseId.includes('-POS-')) {
+                            if (baseId.includes('-LAT-') || baseId.includes('-POS-') || baseId.includes('-MED-')) {
                                 // Cambiar de lado el botón invirtiendo su offset horizontal
                                 extraX = -(finalOffset * baseDistance * 2);
                             }
