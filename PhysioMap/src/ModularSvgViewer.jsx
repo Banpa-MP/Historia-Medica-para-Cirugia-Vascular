@@ -41,12 +41,12 @@ const getDashboardFaceTransform = (exactViewKey, renderId, pLabel, originalTrans
 
     if (exactViewKey === 'dashboard-der') {
         if (face === 'ANT') { oldCenter = 103.38; newCenter = 70.95; offsetY = 21; }
-        else if (face === 'POS') { oldCenter = 78.95; newCenter = 21.87; flipFace = true; offsetY = -33; }
+        else if (face === 'POS') { oldCenter = 78.95; newCenter = 23.87; flipFace = true; offsetY = -23; } // Centro +2px, Bajada 10px (-33 a -23)
         else if (face === 'MED') { oldCenter = 48.25; newCenter = 43.25; offsetY = -5; } // Bajada 1px más (-6 a -5)
         else if (face === 'LAT') { oldCenter = 22.87; newCenter = 98.38; flipFace = true; offsetY = -19; } // Subida 10px (-9 a -19)
     } else {
         if (face === 'ANT') { oldCenter = 15.64; newCenter = 48.07; offsetY = 21; }
-        else if (face === 'POS') { oldCenter = 40.07; newCenter = 97.16; flipFace = true; offsetY = -33; }
+        else if (face === 'POS') { oldCenter = 40.07; newCenter = 95.16; flipFace = true; offsetY = -23; } // Centro -2px, Bajada 10px (-33 a -23)
         else if (face === 'MED') { oldCenter = 70.77; newCenter = 75.77; offsetY = -5; } // Bajada 1px más (-6 a -5)
         else if (face === 'LAT') { oldCenter = 96.16; newCenter = 20.64; flipFace = true; offsetY = -19; } // Subida 10px (-9 a -19)
     }
@@ -1594,7 +1594,7 @@ export const ModularSvgViewerCore = ({ viewKey, state, actions, THEME, DynamicPo
                             }
                         } else {
                             // Ajustes específicos para vista Unilateral
-                            if (baseId.includes('-LAT-') || baseId.includes('-POS-') || baseId.includes('-MED-')) {
+                            if (baseId.includes('-LAT-') || baseId.includes('-MED-')) {
                                 // Cambiar de lado el botón invirtiendo su offset horizontal
                                 extraX = -(finalOffset * baseDistance * 2);
                             }
