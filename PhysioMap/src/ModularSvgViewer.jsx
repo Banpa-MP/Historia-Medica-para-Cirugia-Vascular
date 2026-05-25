@@ -1588,10 +1588,12 @@ export const ModularSvgViewerCore = ({ viewKey, state, actions, THEME, DynamicPo
                                 const outwardsDirection = isLeftLeg ? 1 : -1;
                                 extraX = outwardsDirection * 41;
                                 
-                                if (isLeftLeg) {
-                                    extraY = 12; // Bajar 12 px
-                                } else if (baseId.includes('-POS-')) {
-                                    extraY = 23; // Bajar 23 px cara posterior derecha
+                                if (baseId.includes('-ANT-') && baseId.includes('-IZQ-')) {
+                                    extraY = 12; // Anterior Izquierda (se mantiene)
+                                } else if (baseId.includes('-POS-') && baseId.includes('-IZQ-')) {
+                                    extraY = 0; // Posterior Izquierda (sube 12px desde 12)
+                                } else if (baseId.includes('-POS-') && baseId.includes('-DER-')) {
+                                    extraY = 11; // Posterior Derecha (sube 12px desde 23)
                                 }
                             }
                         }
