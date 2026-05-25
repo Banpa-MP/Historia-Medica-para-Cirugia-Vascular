@@ -1591,7 +1591,7 @@ export const ModularSvgViewerCore = ({ viewKey, state, actions, THEME, DynamicPo
                                 if (isLeftLeg) {
                                     extraY = 12; // Bajar 12 px
                                 } else if (baseId.includes('-POS-')) {
-                                    extraY = 22; // Bajar 22 px cara posterior derecha
+                                    extraY = 23; // Bajar 23 px cara posterior derecha
                                 }
                             }
                         }
