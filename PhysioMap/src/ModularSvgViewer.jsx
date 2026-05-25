@@ -136,7 +136,7 @@ export const ModularSvgViewerCore = ({ viewKey, state, actions, THEME, DynamicPo
             const medDer = medData.paths.filter(p => p.id.includes('-DER-')).map(p => ({ ...p, transform: `translate(10, -4)` }));
             const antDer = antData.paths.filter(p => p.id.includes('-DER-')).map(p => ({ ...p, transform: `translate(48, -24)` }));
             const antIzq = antData.paths.filter(p => p.id.includes('-IZQ-')).map(p => ({ ...p, transform: `translate(78, 36)` }));
-            const medIzq = medData.paths.filter(p => p.id.includes('-IZQ-')).map(p => ({ ...p, transform: `translate(100, 26)` }));
+            const medIzq = medData.paths.filter(p => p.id.includes('-IZQ-')).map(p => ({ ...p, transform: `translate(100, 21)` }));
 
             mapData = {
                 viewBox: "-2 -35 160 220", 
@@ -153,7 +153,7 @@ export const ModularSvgViewerCore = ({ viewKey, state, actions, THEME, DynamicPo
             const latDer = latData.paths.filter(p => p.id.includes('-DER-')).map(p => ({ ...p, transform: `translate(10, -4)` }));
             const posDer = posData.paths.filter(p => p.id.includes('-DER-')).map(p => ({ ...p, transform: `translate(51, -24)` }));
             const posIzq = posData.paths.filter(p => p.id.includes('-IZQ-')).map(p => ({ ...p, transform: `translate(80, 36)` }));
-            const latIzq = latData.paths.filter(p => p.id.includes('-IZQ-')).map(p => ({ ...p, transform: `translate(103, 26)` }));
+            const latIzq = latData.paths.filter(p => p.id.includes('-IZQ-')).map(p => ({ ...p, transform: `translate(103, 21)` }));
 
             mapData = {
                 viewBox: "0 -35 155 220",
