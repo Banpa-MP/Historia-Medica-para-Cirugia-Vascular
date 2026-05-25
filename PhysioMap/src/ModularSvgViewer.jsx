@@ -133,10 +133,10 @@ export const ModularSvgViewerCore = ({ viewKey, state, actions, THEME, DynamicPo
         if (antData && medData) {
             // Orden: Medial Derecha | Anterior Derecha | Anterior Izquierda | Medial Izquierda
             // Distancia matemática corregida para que el espacio visual sea uniforme (distancia corta)
-            const medDer = medData.paths.filter(p => p.id.includes('-DER-')).map(p => ({ ...p, transform: `translate(10, -4)` }));
-            const antDer = antData.paths.filter(p => p.id.includes('-DER-')).map(p => ({ ...p, transform: `translate(48, -24)` }));
-            const antIzq = antData.paths.filter(p => p.id.includes('-IZQ-')).map(p => ({ ...p, transform: `translate(78, 36)` }));
-            const medIzq = medData.paths.filter(p => p.id.includes('-IZQ-')).map(p => ({ ...p, transform: `translate(100, 21)` }));
+            const medDer = medData.paths.filter(p => p.id.includes('-DER-')).map(p => ({ ...p, transform: `translate(10, -16)` }));
+            const antDer = antData.paths.filter(p => p.id.includes('-DER-')).map(p => ({ ...p, transform: `translate(48, -36)` }));
+            const antIzq = antData.paths.filter(p => p.id.includes('-IZQ-')).map(p => ({ ...p, transform: `translate(78, 24)` }));
+            const medIzq = medData.paths.filter(p => p.id.includes('-IZQ-')).map(p => ({ ...p, transform: `translate(100, 9)` }));
 
             mapData = {
                 viewBox: "-2 -35 160 220", 
@@ -150,10 +150,10 @@ export const ModularSvgViewerCore = ({ viewKey, state, actions, THEME, DynamicPo
         if (latData && posData) {
             // Orden: Lateral Derecha | Posterior Derecha | Posterior Izquierda | Lateral Izquierda
             // Distancia matemática corregida basada en los centros nativos de cada vector SVG
-            const latDer = latData.paths.filter(p => p.id.includes('-DER-')).map(p => ({ ...p, transform: `translate(10, -4)` }));
-            const posDer = posData.paths.filter(p => p.id.includes('-DER-')).map(p => ({ ...p, transform: `translate(51, -24)` }));
-            const posIzq = posData.paths.filter(p => p.id.includes('-IZQ-')).map(p => ({ ...p, transform: `translate(80, 36)` }));
-            const latIzq = latData.paths.filter(p => p.id.includes('-IZQ-')).map(p => ({ ...p, transform: `translate(103, 21)` }));
+            const latDer = latData.paths.filter(p => p.id.includes('-DER-')).map(p => ({ ...p, transform: `translate(10, -16)` }));
+            const posDer = posData.paths.filter(p => p.id.includes('-DER-')).map(p => ({ ...p, transform: `translate(51, -36)` }));
+            const posIzq = posData.paths.filter(p => p.id.includes('-IZQ-')).map(p => ({ ...p, transform: `translate(80, 24)` }));
+            const latIzq = latData.paths.filter(p => p.id.includes('-IZQ-')).map(p => ({ ...p, transform: `translate(103, 9)` }));
 
             mapData = {
                 viewBox: "0 -35 155 220",
