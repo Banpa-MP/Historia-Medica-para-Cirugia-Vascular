@@ -134,8 +134,8 @@ export const ModularSvgViewerCore = ({ viewKey, state, actions, THEME, DynamicPo
             // Orden: Medial Derecha | Anterior Derecha | Anterior Izquierda | Medial Izquierda
             // Distancia matemática corregida para que el espacio visual sea uniforme (distancia corta)
             const medDer = medData.paths.filter(p => p.id.includes('-DER-')).map(p => ({ ...p, transform: `translate(-5, -6)` }));
-            const antDer = antData.paths.filter(p => p.id.includes('-DER-')).map(p => ({ ...p, transform: `translate(20, -36)` }));
-            const antIzq = antData.paths.filter(p => p.id.includes('-IZQ-')).map(p => ({ ...p, transform: `translate(50, -48)` }));
+            const antDer = antData.paths.filter(p => p.id.includes('-DER-')).map(p => ({ ...p, transform: `translate(22, -36)` }));
+            const antIzq = antData.paths.filter(p => p.id.includes('-IZQ-')).map(p => ({ ...p, transform: `translate(48, -48)` }));
             const medIzq = medData.paths.filter(p => p.id.includes('-IZQ-')).map(p => ({ ...p, transform: `translate(71, 19)` }));
 
             mapData = {
@@ -151,8 +151,8 @@ export const ModularSvgViewerCore = ({ viewKey, state, actions, THEME, DynamicPo
             // Orden: Lateral Derecha | Posterior Derecha | Posterior Izquierda | Lateral Izquierda
             // Distancia matemática corregida basada en los centros nativos de cada vector SVG
             const latDer = latData.paths.filter(p => p.id.includes('-DER-')).map(p => ({ ...p, transform: `translate(-5, -6)` }));
-            const posDer = posData.paths.filter(p => p.id.includes('-DER-')).map(p => ({ ...p, transform: `translate(20, -48)` }));
-            const posIzq = posData.paths.filter(p => p.id.includes('-IZQ-')).map(p => ({ ...p, transform: `translate(50, -41)` }));
+            const posDer = posData.paths.filter(p => p.id.includes('-DER-')).map(p => ({ ...p, transform: `translate(22, -48)` }));
+            const posIzq = posData.paths.filter(p => p.id.includes('-IZQ-')).map(p => ({ ...p, transform: `translate(48, -41)` }));
             const latIzq = latData.paths.filter(p => p.id.includes('-IZQ-')).map(p => ({ ...p, transform: `translate(71, 19)` }));
 
             mapData = {
