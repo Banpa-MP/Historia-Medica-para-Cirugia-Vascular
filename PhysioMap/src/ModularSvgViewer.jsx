@@ -1552,7 +1552,13 @@ export const ModularSvgViewerCore = ({ viewKey, state, actions, THEME, DynamicPo
                         // Si es cara Medial o Lateral, se invierte el lado de la cruz
                         const offsetDirection = isLeftLeg ? -1 : 1;
                         const finalOffset = isMedLat ? -offsetDirection : offsetDirection;
-                        const cx = center.x + (finalOffset * 14); 
+                        
+                        let baseDistance = 14;
+                        if (exactViewKey && exactViewKey.includes('bilateral') && isMedLat) {
+                            baseDistance += 5; // Mover 5 px hacia afuera
+                        }
+                        
+                        const cx = center.x + (finalOffset * baseDistance); 
                         const cy = center.y - (center.height ? center.height / 2.5 : 15);
 
                         return (
