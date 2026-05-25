@@ -1591,9 +1591,9 @@ export const ModularSvgViewerCore = ({ viewKey, state, actions, THEME, DynamicPo
                                 if (baseId.includes('-ANT-') && baseId.includes('-IZQ-')) {
                                     extraY = 12; // Anterior Izquierda (se mantiene)
                                 } else if (baseId.includes('-POS-') && baseId.includes('-IZQ-')) {
-                                    extraY = 0; // Posterior Izquierda (sube 12px desde 12)
+                                    extraY = -2; // Posterior Izquierda (sube 2px desde 0)
                                 } else if (baseId.includes('-POS-') && baseId.includes('-DER-')) {
-                                    extraY = 11; // Posterior Derecha (sube 12px desde 23)
+                                    extraY = 9; // Posterior Derecha (sube 2px desde 11)
                                 }
                             }
                         }
