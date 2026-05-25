@@ -1589,7 +1589,7 @@ export const ModularSvgViewerCore = ({ viewKey, state, actions, THEME, DynamicPo
                                 extraX = outwardsDirection * 41;
                                 
                                 if (baseId.includes('-ANT-') || baseId.includes('-POS-')) {
-                                    extraY = 21; // Nivelar todos los botones de las caras anteriores y posteriores (bajados 10px)
+                                    extraY = 24; // Nivelar todos los botones de las caras anteriores y posteriores (bajados 3px mas)
                                 }
                             }
                         }
