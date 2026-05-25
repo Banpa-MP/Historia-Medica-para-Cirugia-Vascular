@@ -1630,8 +1630,8 @@ export const ModularSvgViewerCore = ({ viewKey, state, actions, THEME, DynamicPo
                                 {/* Área de clic invisible pero grande para no perder usabilidad */}
                                 <rect width="30" height="30" x="-15" y="-15" fill="transparent" />
                                 
-                                {/* Elemento visual (scale ajustado a la mitad: 0.3) */}
-                                <g transform="scale(0.3)">
+                                {/* Elemento visual (scale ajustado: 0.36, un 20% más que 0.3) */}
+                                <g transform="scale(0.36)">
                                     <circle 
                                         r="12" 
                                         cx="0" 
