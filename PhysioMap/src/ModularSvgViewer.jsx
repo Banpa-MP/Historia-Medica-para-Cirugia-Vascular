@@ -150,10 +150,10 @@ export const ModularSvgViewerCore = ({ viewKey, state, actions, THEME, DynamicPo
         if (latData && posData) {
             // Orden: Lateral Derecha | Posterior Derecha | Posterior Izquierda | Lateral Izquierda
             // Distancia matemática corregida basada en los centros nativos de cada vector SVG
-            const latDer = latData.paths.filter(p => p.id.includes('-DER-')).map(p => ({ ...p, transform: `translate(-5, -6)` }));
+            const latDer = latData.paths.filter(p => p.id.includes('-DER-')).map(p => ({ ...p, transform: `translate(-5, 14)` }));
             const posDer = posData.paths.filter(p => p.id.includes('-DER-')).map(p => ({ ...p, transform: `translate(22, -25)` }));
             const posIzq = posData.paths.filter(p => p.id.includes('-IZQ-')).map(p => ({ ...p, transform: `translate(48, -18)` }));
-            const latIzq = latData.paths.filter(p => p.id.includes('-IZQ-')).map(p => ({ ...p, transform: `translate(71, 19)` }));
+            const latIzq = latData.paths.filter(p => p.id.includes('-IZQ-')).map(p => ({ ...p, transform: `translate(71, 39)` }));
 
             mapData = {
                 viewBox: "-11 -35 131 220",
