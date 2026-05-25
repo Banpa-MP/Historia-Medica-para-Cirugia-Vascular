@@ -1593,9 +1593,9 @@ export const ModularSvgViewerCore = ({ viewKey, state, actions, THEME, DynamicPo
                                 }
                             }
                         } else {
-                            // Ajustes específicos para vista Unilateral: Centrar en Muslo Tercio Proximal
+                            // Ajustes específicos para vista Unilateral: Centrar en Muslo Tercio Proximal y subir 20px
                             extraX = -(finalOffset * baseDistance);
-                            extraY = (center.height ? center.height / 2.5 : 15);
+                            extraY = (center.height ? center.height / 2.5 : 15) - 20; // -20px para subir
                         }
                         
                         const cx = center.x + (finalOffset * baseDistance) + extraX; 
