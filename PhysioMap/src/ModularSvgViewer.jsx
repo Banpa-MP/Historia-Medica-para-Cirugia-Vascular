@@ -1537,7 +1537,7 @@ export const ModularSvgViewerCore = ({ viewKey, state, actions, THEME, DynamicPo
                 {(() => {
                     const renderedAtlasButtons = new Set();
                     return Object.entries(activeCenters).map(([baseId, center]) => {
-                        if (!baseId.toUpperCase().includes('MUSLO') || !baseId.toUpperCase().includes('PROXIMAL')) return null;
+                        if (!baseId.toUpperCase().includes('PIERNA') || !baseId.toUpperCase().includes('DISTAL')) return null;
                         
                         // Extraer identificador único de la cara (ej. ANTERIOR, POSTERIOR)
                         const parts = baseId.split('-');
