@@ -1575,11 +1575,21 @@ export const ModularSvgViewerCore = ({ viewKey, state, actions, THEME, DynamicPo
                         const finalOffset = isMedLat ? -offsetDirection : offsetDirection;
                         
                         let baseDistance = 14;
-                        if (exactViewKey && exactViewKey.includes('bilateral') && isMedLat) {
-                            baseDistance += 8; // Mover 8 px hacia afuera
+                        let extraX = 0;
+                        
+                        if (exactViewKey && exactViewKey.includes('bilateral')) {
+                            if (isMedLat) {
+                                baseDistance += 8; // Mover 8 px hacia afuera
+                            } else {
+                                // Caras Anteriores y Posteriores en vista bilateral
+                                // isLeftLeg (IZQ) está a la derecha, hacia afuera es +1
+                                // Derecha (DER) está a la izquierda, hacia afuera es -1
+                                const outwardsDirection = isLeftLeg ? 1 : -1;
+                                extraX = outwardsDirection * 15;
+                            }
                         }
                         
-                        const cx = center.x + (finalOffset * baseDistance); 
+                        const cx = center.x + (finalOffset * baseDistance) + extraX; 
                         const cy = center.y - (center.height ? center.height / 2.5 : 15);
 
                         return (
