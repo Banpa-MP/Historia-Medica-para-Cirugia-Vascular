@@ -1585,7 +1585,7 @@ export const ModularSvgViewerCore = ({ viewKey, state, actions, THEME, DynamicPo
                                 // isLeftLeg (IZQ) está a la derecha, hacia afuera es +1
                                 // Derecha (DER) está a la izquierda, hacia afuera es -1
                                 const outwardsDirection = isLeftLeg ? 1 : -1;
-                                extraX = outwardsDirection * 15;
+                                extraX = outwardsDirection * 35;
                             }
                         }
                         
