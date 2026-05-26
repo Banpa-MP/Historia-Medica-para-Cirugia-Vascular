@@ -149,10 +149,10 @@ export default function AtlasOverlayView({ atlasState, onClose, state, actions, 
                 <div className="absolute left-2 md:left-6 top-[65%] -translate-y-1/2 z-[300]">
                     <button 
                         onClick={(e) => { e.stopPropagation(); setLeftFaceIndex(prev => (prev + 1) % 4); }}
-                        className="p-3 md:p-4 rounded-full bg-[#F5A623]/20 border-2 border-[#F5A623] text-[#F5A623] hover:bg-[#F5A623]/30 hover:text-white shadow-[0_0_15px_rgba(245,166,35,0.4)] transition-all active:scale-95"
+                        className="p-2.5 md:p-3 rounded-full bg-[#0f172a]/70 border border-yellow-500/70 text-yellow-500 backdrop-blur-sm shadow-[0_2px_5px_rgba(0,0,0,0.5)] hover:bg-[#0f172a]/90 hover:border-yellow-500 hover:scale-110 transition-all active:scale-95"
                         title="Rotar cara Izquierda"
                     >
-                        <RefreshCw size={24} />
+                        <RefreshCw size={20} />
                     </button>
                 </div>
 
@@ -160,10 +160,10 @@ export default function AtlasOverlayView({ atlasState, onClose, state, actions, 
                 <div className="absolute right-2 md:right-6 top-[65%] -translate-y-1/2 z-[300]">
                     <button 
                         onClick={(e) => { e.stopPropagation(); setRightFaceIndex(prev => (prev + 1) % 4); }}
-                        className="p-3 md:p-4 rounded-full bg-[#F5A623]/20 border-2 border-[#F5A623] text-[#F5A623] hover:bg-[#F5A623]/30 hover:text-white shadow-[0_0_15px_rgba(245,166,35,0.4)] transition-all active:scale-95"
+                        className="p-2.5 md:p-3 rounded-full bg-[#0f172a]/70 border border-yellow-500/70 text-yellow-500 backdrop-blur-sm shadow-[0_2px_5px_rgba(0,0,0,0.5)] hover:bg-[#0f172a]/90 hover:border-yellow-500 hover:scale-110 transition-all active:scale-95"
                         title="Rotar cara Derecha"
                     >
-                        <RefreshCw size={24} />
+                        <RefreshCw size={20} />
                     </button>
                 </div>
 
