@@ -539,11 +539,27 @@ export const MASTER_TOOLS = [
   { id: 'hyperkeratosis', name: 'Hiperqueratosis', icon: Layers, hex: '#0099cc', category: 'cutaneo', protocols: ['CLAVE'], system: 'linfatico', type: 'signo' },
   { id: 'maceration', name: 'Maceración', icon: SplitSquareHorizontal, hex: '#61bd32', category: 'cutaneo', protocols: ['CLAVE'], system: 'linfatico', type: 'signo' },
 
-  // TRAZOS / DIBUJOS
-  { id: 'draw_varice', name: 'Trazo Várices', icon: IconDrawVarice, hex: '#FF3B30', category: 'venoso', protocols: [], system: 'venoso', type: 'dibujo' },
-  { id: 'draw_telangiectasia', name: 'Trazo Arañas', icon: IconDrawTelangiectasia, hex: '#AF52DE', category: 'venoso', protocols: [], system: 'venoso', type: 'dibujo' },
-  { id: 'draw_green', name: 'Trazo Verde', icon: IconDrawGeneric, hex: '#14496b', category: 'linfatico', protocols: [], system: 'linfatico', type: 'dibujo' },
-  { id: 'draw_yellow', name: 'Trazo Amarillo', icon: IconDrawGeneric, hex: '#806c28', category: 'cutaneo', protocols: [], system: 'cutaneo', type: 'dibujo' },
+  // TRAZOS / DIBUJOS (Mano Alzada - Vista Atlas/Trazos)
+  // Cutáneo (Naranja Brillante, Naranja Amarillo, Negro)
+  { id: 'draw_cutaneo_1', name: 'Trazo Naranja', icon: IconDrawGeneric, hex: '#FF6600', category: 'cutaneo', protocols: [], system: 'cutaneo', type: 'dibujo' },
+  { id: 'draw_cutaneo_2', name: 'Trazo Naranja Am.', icon: IconDrawGeneric, hex: '#FFB800', category: 'cutaneo', protocols: [], system: 'cutaneo', type: 'dibujo' },
+  { id: 'draw_cutaneo_3', name: 'Trazo Negro', icon: IconDrawGeneric, hex: '#000000', category: 'cutaneo', protocols: [], system: 'cutaneo', type: 'dibujo' },
+  
+  // Venoso (Rojo Brillante Puro, Azul, Amarillo)
+  { id: 'draw_venoso_1', name: 'Trazo Rojo Venoso', icon: IconDrawGeneric, hex: '#FF0000', category: 'venoso', protocols: [], system: 'venoso', type: 'dibujo' },
+  { id: 'draw_venoso_2', name: 'Trazo Azul', icon: IconDrawGeneric, hex: '#0000FF', category: 'venoso', protocols: [], system: 'venoso', type: 'dibujo' },
+  { id: 'draw_venoso_3', name: 'Trazo Amarillo', icon: IconDrawGeneric, hex: '#FFFF00', category: 'venoso', protocols: [], system: 'venoso', type: 'dibujo' },
+  
+  // Linfático (Verde Linfedema, Verde Turquesa, Beige)
+  { id: 'draw_linfatico_1', name: 'Trazo Verde Linf.', icon: IconDrawGeneric, hex: '#3F7E44', category: 'linfatico', protocols: [], system: 'linfatico', type: 'dibujo' },
+  { id: 'draw_linfatico_2', name: 'Trazo Turquesa', icon: IconDrawGeneric, hex: '#40E0D0', category: 'linfatico', protocols: [], system: 'linfatico', type: 'dibujo' },
+  { id: 'draw_linfatico_3', name: 'Trazo Beige', icon: IconDrawGeneric, hex: '#F5F5DC', category: 'linfatico', protocols: [], system: 'linfatico', type: 'dibujo' },
+
+  // Arterial (Rojo Arterial, Rosado, Blanco)
+  { id: 'draw_arterial_1', name: 'Trazo Rojo Art.', icon: IconDrawGeneric, hex: '#CC0000', category: 'arterial', protocols: [], system: 'arterial', type: 'dibujo' },
+  { id: 'draw_arterial_2', name: 'Trazo Rosado', icon: IconDrawGeneric, hex: '#FFC0CB', category: 'arterial', protocols: [], system: 'arterial', type: 'dibujo' },
+  { id: 'draw_arterial_3', name: 'Trazo Blanco', icon: IconDrawGeneric, hex: '#FFFFFF', category: 'arterial', protocols: [], system: 'arterial', type: 'dibujo' },
+
   { id: 'hematoma', name: 'Hematoma', icon: Circle, hex: '#f3b71c', category: 'cutaneo', protocols: [], system: 'cutaneo', type: 'signo' },
   
   // HERRAMIENTAS QUIRÚRGICAS (Nuevas)
