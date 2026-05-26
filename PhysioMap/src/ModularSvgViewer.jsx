@@ -119,7 +119,7 @@ export const ModularSvgViewerCore = ({ viewKey, state, actions, THEME, DynamicPo
         exactViewKey = 'dashboard-dx'; // Usar la vista unificada directamente
     }
 
-    const flipX = propFlipX || exactViewKey.includes('-pos-') || exactViewKey.includes('posterior');
+    const flipX = propFlipX !== undefined ? propFlipX : (exactViewKey.includes('-pos-') || exactViewKey.includes('posterior'));
 
     // Se elimina la restricción de vista estricta para resolver el problema de renderizado en vistas dinámicas.
     const activeCenters = pathCentersState.data || {};
