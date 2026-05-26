@@ -146,7 +146,7 @@ export default function AtlasOverlayView({ atlasState, onClose, state, actions, 
             <div className="flex-1 flex flex-row items-center justify-center px-4 gap-4 md:gap-12 overflow-hidden relative">
                 
                 {/* BOTÓN ROTAR IZQUIERDA */}
-                <div className="absolute left-[18px] md:left-[34px] top-[65%] mt-5 -translate-y-1/2 z-[300]">
+                <div className="absolute left-[18px] md:left-[34px] top-[65%] mt-[50px] -translate-y-1/2 z-[300]">
                     <button 
                         onClick={(e) => { e.stopPropagation(); setLeftFaceIndex(prev => (prev + 1) % 4); }}
                         className="p-2.5 md:p-3 rounded-full bg-[#0f172a]/70 border border-yellow-500/70 text-yellow-500 backdrop-blur-sm shadow-[0_2px_5px_rgba(0,0,0,0.5)] hover:bg-[#0f172a]/90 hover:border-yellow-500 hover:scale-110 transition-all active:scale-95"
@@ -157,7 +157,7 @@ export default function AtlasOverlayView({ atlasState, onClose, state, actions, 
                 </div>
 
                 {/* BOTÓN ROTAR DERECHA */}
-                <div className="absolute right-[18px] md:right-[34px] top-[65%] mt-5 -translate-y-1/2 z-[300]">
+                <div className="absolute right-[18px] md:right-[34px] top-[65%] mt-[50px] -translate-y-1/2 z-[300]">
                     <button 
                         onClick={(e) => { e.stopPropagation(); setRightFaceIndex(prev => (prev + 1) % 4); }}
                         className="p-2.5 md:p-3 rounded-full bg-[#0f172a]/70 border border-yellow-500/70 text-yellow-500 backdrop-blur-sm shadow-[0_2px_5px_rgba(0,0,0,0.5)] hover:bg-[#0f172a]/90 hover:border-yellow-500 hover:scale-110 transition-all active:scale-95"
@@ -179,7 +179,7 @@ export default function AtlasOverlayView({ atlasState, onClose, state, actions, 
                         {[0, 1, 2].map((idx) => {
                             const toolId = activeToolSet[idx];
                             const tool = toolId ? MASTER_TOOLS.find(t => t.id === toolId) : null;
-                            const isActive = tool && state.activeElement && state.activeToolIds.includes(tool.id);
+                            const isActive = tool && state.activeDrawingTool === tool.id;
                             
                             return (
                                 <div key={`atlas-tool-${idx}`} className="scale-[0.85] md:scale-100 hover:scale-100 transition-transform origin-center">
@@ -223,8 +223,9 @@ export default function AtlasOverlayView({ atlasState, onClose, state, actions, 
                         DynamicPointLayer={DynamicPointLayer}
                         MASTER_TOOLS={MASTER_TOOLS}
                         isMobile={true} // Forzar renderizado táctil/simplificado
-                        forcedLeg={'IZQUIERDA'}
+                        forcedLeg={'DERECHA'}
                         dashboardLayer={null}
+                        propFlipX={face1 === 'anterior-mmii'}
                     />
                     </div>
                 </div>
@@ -249,9 +250,9 @@ export default function AtlasOverlayView({ atlasState, onClose, state, actions, 
                             DynamicPointLayer={DynamicPointLayer}
                             MASTER_TOOLS={MASTER_TOOLS}
                             isMobile={true}
-                            forcedLeg={'DERECHA'}
+                            forcedLeg={'IZQUIERDA'}
                             dashboardLayer={null}
-                            flipX={face2 === 'posterior-mmii' || face2 === 'lateral-mmii'} // Espejar caras traseras
+                            propFlipX={face2 === 'anterior-mmii'}
                         />
                     </div>
                 </div>
