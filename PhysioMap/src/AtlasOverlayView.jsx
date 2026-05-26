@@ -141,16 +141,6 @@ export default function AtlasOverlayView({ atlasState, onClose, state, actions, 
 
                 {/* COLUMNA CENTRAL (Paleta de Herramientas y Botón de Rotación) */}
                 <div className="absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 mt-12 md:mt-16 z-[250] flex flex-col items-stretch pointer-events-auto pb-4 pt-4">
-                    
-                    {/* BOTÓN VOLVER (NUEVA UBICACIÓN) */}
-                    <button 
-                        onClick={(e) => { e.stopPropagation(); onClose(); }}
-                        className="mb-6 w-full aspect-square rounded-full bg-yellow-500/20 border-2 border-yellow-500 flex flex-col items-center justify-center text-yellow-500 font-bold hover:bg-yellow-500/30 hover:text-yellow-400 hover:scale-[1.05] active:scale-95 transition-all shadow-[0_0_20px_rgba(234,179,8,0.4)] relative"
-                        title="Volver a la vista principal"
-                    >
-                        <ChevronLeft size={24} className="mb-0.5 -ml-1" />
-                        <span className="text-[8px] uppercase tracking-widest">Volver</span>
-                    </button>
                     {toolsToDisplay.length > 0 && (
                         <div className="bg-[#171717]/80 backdrop-blur-xl border border-white/10 p-2 md:p-3 rounded-[40px] shadow-[0_10px_35px_rgba(0,0,0,0.8)] flex flex-col items-center gap-2 md:gap-3 transition-all duration-300">
                             {displayedTools.map((toolId) => {
