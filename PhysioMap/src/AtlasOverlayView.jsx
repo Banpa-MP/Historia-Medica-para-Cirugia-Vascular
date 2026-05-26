@@ -51,13 +51,13 @@ export default function AtlasOverlayView({ atlasState, onClose, state, actions, 
             }}
         >
             {/* Contenido (2 cajas: Izquierda y Derecha) */}
-            <div className="flex-1 flex flex-row items-center justify-center px-4 md:px-16 gap-12 md:gap-24 overflow-hidden relative" onClick={(e) => { if(e.target === e.currentTarget) onClose(); }}>
+            <div className="flex-1 flex flex-row items-center justify-center px-4 gap-4 md:gap-12 overflow-hidden relative" onClick={(e) => { if(e.target === e.currentTarget) onClose(); }}>
                 
                 {/* BOTÓN ROTAR IZQUIERDA */}
                 <div className="absolute left-2 md:left-6 top-[65%] -translate-y-1/2 z-[300]">
                     <button 
                         onClick={(e) => { e.stopPropagation(); setLeftFaceIndex(prev => (prev + 1) % 4); }}
-                        className="p-3 md:p-4 rounded-full bg-indigo-500/20 border-2 border-indigo-500 text-indigo-400 hover:bg-indigo-500/30 hover:text-indigo-300 shadow-[0_0_15px_rgba(99,102,241,0.4)] transition-all active:scale-95"
+                        className="p-3 md:p-4 rounded-full bg-yellow-500/20 border-2 border-yellow-500 text-yellow-500 hover:bg-yellow-500/30 hover:text-yellow-400 shadow-[0_0_15px_rgba(234,179,8,0.4)] transition-all active:scale-95"
                         title="Rotar cara Izquierda"
                     >
                         <RefreshCw size={24} />
@@ -68,7 +68,7 @@ export default function AtlasOverlayView({ atlasState, onClose, state, actions, 
                 <div className="absolute right-2 md:right-6 top-[65%] -translate-y-1/2 z-[300]">
                     <button 
                         onClick={(e) => { e.stopPropagation(); setRightFaceIndex(prev => (prev + 1) % 4); }}
-                        className="p-3 md:p-4 rounded-full bg-indigo-500/20 border-2 border-indigo-500 text-indigo-400 hover:bg-indigo-500/30 hover:text-indigo-300 shadow-[0_0_15px_rgba(99,102,241,0.4)] transition-all active:scale-95"
+                        className="p-3 md:p-4 rounded-full bg-yellow-500/20 border-2 border-yellow-500 text-yellow-500 hover:bg-yellow-500/30 hover:text-yellow-400 shadow-[0_0_15px_rgba(234,179,8,0.4)] transition-all active:scale-95"
                         title="Rotar cara Derecha"
                     >
                         <RefreshCw size={24} />
@@ -94,8 +94,8 @@ export default function AtlasOverlayView({ atlasState, onClose, state, actions, 
                                             e.stopPropagation();
                                             if (toolId) actions.handleToolClick(toolId);
                                         }}
-                                        className={`flex flex-col items-center justify-center w-14 h-14 md:w-16 md:h-16 rounded-full transition-all touch-none ${toolId ? 'cursor-pointer active:scale-90 hover:scale-110' : 'cursor-not-allowed opacity-50'}`} 
-                                        style={{ filter: isActive ? `drop-shadow(0px 0px 10px ${color})` : (toolId ? `drop-shadow(0px 4px 6px rgba(0,0,0,0.5))` : 'none') }}
+                                        className={`flex flex-col items-center justify-center w-14 h-14 md:w-16 md:h-16 rounded-full bg-white/10 border border-white/20 transition-all touch-none ${toolId ? 'cursor-pointer active:scale-90 hover:scale-110' : 'cursor-not-allowed opacity-50'}`} 
+                                        style={{ filter: isActive ? `drop-shadow(0px 0px 10px ${color})` : (toolId ? `drop-shadow(0px 4px 6px rgba(0,0,0,0.5))` : 'none'), borderColor: isActive ? color : undefined }}
                                         title={toolId ? tool.name : 'Selecciona un sistema abajo para activar los trazos'}
                                     >
                                         <IconComp className="w-8 h-8 md:w-10 md:h-10 pointer-events-none transition-opacity" style={{ color: isActive ? color : (toolId ? color : '#525252'), opacity: (!isActive && toolId) ? 0.8 : 1 }} />
