@@ -556,8 +556,8 @@ export const MASTER_TOOLS = [
   { id: 'draw_linfatico_3', name: 'Trazo', icon: IconDrawGeneric, hex: '#F5F5DC', category: 'linfatico', protocols: [], system: 'linfatico', type: 'dibujo' },
 
   // Arterial (Rojo Arterial, Rosado, Blanco)
-  { id: 'draw_arterial_1', name: 'Trazo', icon: IconDrawGeneric, hex: '#CC0000', category: 'arterial', protocols: [], system: 'arterial', type: 'dibujo' },
-  { id: 'draw_arterial_2', name: 'Trazo', icon: IconDrawGeneric, hex: '#FFC0CB', category: 'arterial', protocols: [], system: 'arterial', type: 'dibujo' },
+  { id: 'draw_arterial_1', name: 'Trazo', icon: IconDrawGeneric, hex: '#990000', category: 'arterial', protocols: [], system: 'arterial', type: 'dibujo' },
+  { id: 'draw_arterial_2', name: 'Trazo', icon: IconDrawGeneric, hex: '#FF1493', category: 'arterial', protocols: [], system: 'arterial', type: 'dibujo' },
   { id: 'draw_arterial_3', name: 'Trazo', icon: IconDrawGeneric, hex: '#FFFFFF', category: 'arterial', protocols: [], system: 'arterial', type: 'dibujo' },
 
   { id: 'hematoma', name: 'Hematoma', icon: Circle, hex: '#f3b71c', category: 'cutaneo', protocols: [], system: 'cutaneo', type: 'signo' },

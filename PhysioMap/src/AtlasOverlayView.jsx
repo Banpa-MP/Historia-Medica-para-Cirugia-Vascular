@@ -222,9 +222,9 @@ export default function AtlasOverlayView({ atlasState, onClose, state, actions, 
                         THEME={THEME}
                         DynamicPointLayer={DynamicPointLayer}
                         MASTER_TOOLS={MASTER_TOOLS}
-                        isMobile={true} // Forzar renderizado táctil/simplificado
+                        isMobile={true}
                         forcedLeg={'DERECHA'}
-                        flipX={face1 !== 'posterior-mmii'}
+                        flipX={face1 !== 'anterior-mmii'}
                     />
                     </div>
                 </div>
@@ -250,7 +250,7 @@ export default function AtlasOverlayView({ atlasState, onClose, state, actions, 
                             MASTER_TOOLS={MASTER_TOOLS}
                             isMobile={true}
                             forcedLeg={'IZQUIERDA'}
-                            flipX={face2 !== 'posterior-mmii'}
+                            flipX={face2 !== 'anterior-mmii'}
                         />
                     </div>
                 </div>
