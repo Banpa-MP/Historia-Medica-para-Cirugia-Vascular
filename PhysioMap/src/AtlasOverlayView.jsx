@@ -214,10 +214,10 @@ export default function AtlasOverlayView({ atlasState, onClose, state, actions, 
                             IZQUIERDA
                         </span>
                     </div>
-                    <div className="flex-1 relative flex items-center justify-center p-8 md:p-12">
+                    <div className="flex-1 w-full h-full relative flex items-center justify-center p-4 min-h-0 overflow-hidden">
                     <ModularSvgViewerCore
                         viewKey={face1}
-                        state={{ ...state, leg: 'IZQUIERDA', isAtlasMode: true, toolFilter: 'ssr', legRotationOffset, zoom: 0.85 }}
+                        state={{ ...state, leg: 'IZQUIERDA', isAtlasMode: true, toolFilter: 'ssr', legRotationOffset }}
                         actions={actions}
                         THEME={THEME}
                         DynamicPointLayer={DynamicPointLayer}
@@ -240,10 +240,10 @@ export default function AtlasOverlayView({ atlasState, onClose, state, actions, 
                             DERECHA
                         </span>
                     </div>
-                    <div className="flex-1 relative flex items-center justify-center p-8 md:p-12">
+                    <div className="flex-1 w-full h-full relative flex items-center justify-center p-4 min-h-0 overflow-hidden">
                         <ModularSvgViewerCore
                             viewKey={face2}
-                            state={{ ...state, leg: 'DERECHA', isAtlasMode: true, toolFilter: 'ssr', zoom: 0.85 }}
+                            state={{ ...state, leg: 'DERECHA', isAtlasMode: true, toolFilter: 'ssr' }}
                             actions={actions}
                             THEME={THEME}
                             DynamicPointLayer={DynamicPointLayer}
