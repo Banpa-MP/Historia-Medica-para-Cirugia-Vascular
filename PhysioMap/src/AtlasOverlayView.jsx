@@ -192,7 +192,7 @@ export default function AtlasOverlayView({ atlasState, onClose, state, actions, 
                                         style={{ filter: isActive && tool ? `drop-shadow(0px 0px 10px ${tool.hex})` : 'drop-shadow(0px 4px 6px rgba(0,0,0,0.5))', borderColor: (isActive && tool) ? tool.hex : undefined }}
                                     >
                                         {tool ? (
-                                            <div className="w-6 h-6 md:w-8 md:h-8 rounded-full pointer-events-none transition-all shadow-inner" style={{ backgroundColor: isActive ? tool.hex : THEME.textMuted, opacity: (!isActive) ? 0.5 : 1, filter: isActive ? `drop-shadow(0 0 8px ${tool.hex})` : 'none' }} />
+                                            <div className="w-6 h-6 md:w-8 md:h-8 rounded-full pointer-events-none transition-all shadow-inner" style={{ backgroundColor: tool.hex, opacity: 1, filter: isActive ? `drop-shadow(0 0 10px ${tool.hex})` : 'none' }} />
                                         ) : (
                                             <div className="w-8 h-8 md:w-10 md:h-10 pointer-events-none opacity-50 bg-gray-500 rounded-full" />
                                         )}
@@ -225,7 +225,7 @@ export default function AtlasOverlayView({ atlasState, onClose, state, actions, 
                         isMobile={true} // Forzar renderizado táctil/simplificado
                         forcedLeg={'DERECHA'}
                         dashboardLayer={null}
-                        propFlipX={face1 === 'anterior-mmii'}
+                        propFlipX={face1 === 'anterior-mmii' || face1 === 'lateral-mmii'}
                     />
                     </div>
                 </div>
@@ -252,7 +252,7 @@ export default function AtlasOverlayView({ atlasState, onClose, state, actions, 
                             isMobile={true}
                             forcedLeg={'IZQUIERDA'}
                             dashboardLayer={null}
-                            propFlipX={face2 === 'anterior-mmii'}
+                            propFlipX={face2 === 'anterior-mmii' || face2 === 'lateral-mmii'}
                         />
                     </div>
                 </div>
