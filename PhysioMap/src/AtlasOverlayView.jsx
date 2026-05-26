@@ -86,7 +86,7 @@ export default function AtlasOverlayView({ atlasState, onClose, state, actions, 
         linfatico: ['draw_linfatico_1', 'draw_linfatico_2', 'draw_linfatico_3'],
         arterial: ['draw_arterial_1', 'draw_arterial_2', 'draw_arterial_3'],
     };
-    const activeToolSet = DRAW_TOOLS_MAP[state.toolFilter] || [null, null, null];
+    const activeToolSet = DRAW_TOOLS_MAP[state.toolFilter] || DRAW_TOOLS_MAP['venoso'];
 
     const getFaceLabel = (f) => {
         if (f === 'anterior-mmii') return 'Cara Anterior';
@@ -146,7 +146,7 @@ export default function AtlasOverlayView({ atlasState, onClose, state, actions, 
             <div className="flex-1 flex flex-row items-center justify-center px-4 gap-4 md:gap-12 overflow-hidden relative">
                 
                 {/* BOTÓN ROTAR IZQUIERDA */}
-                <div className="absolute left-2 md:left-6 top-[65%] -translate-y-1/2 z-[300]">
+                <div className="absolute left-[18px] md:left-[34px] top-[65%] mt-5 -translate-y-1/2 z-[300]">
                     <button 
                         onClick={(e) => { e.stopPropagation(); setLeftFaceIndex(prev => (prev + 1) % 4); }}
                         className="p-2.5 md:p-3 rounded-full bg-[#0f172a]/70 border border-yellow-500/70 text-yellow-500 backdrop-blur-sm shadow-[0_2px_5px_rgba(0,0,0,0.5)] hover:bg-[#0f172a]/90 hover:border-yellow-500 hover:scale-110 transition-all active:scale-95"
@@ -157,7 +157,7 @@ export default function AtlasOverlayView({ atlasState, onClose, state, actions, 
                 </div>
 
                 {/* BOTÓN ROTAR DERECHA */}
-                <div className="absolute right-2 md:right-6 top-[65%] -translate-y-1/2 z-[300]">
+                <div className="absolute right-[18px] md:right-[34px] top-[65%] mt-5 -translate-y-1/2 z-[300]">
                     <button 
                         onClick={(e) => { e.stopPropagation(); setRightFaceIndex(prev => (prev + 1) % 4); }}
                         className="p-2.5 md:p-3 rounded-full bg-[#0f172a]/70 border border-yellow-500/70 text-yellow-500 backdrop-blur-sm shadow-[0_2px_5px_rgba(0,0,0,0.5)] hover:bg-[#0f172a]/90 hover:border-yellow-500 hover:scale-110 transition-all active:scale-95"
@@ -192,7 +192,7 @@ export default function AtlasOverlayView({ atlasState, onClose, state, actions, 
                                         style={{ filter: isActive && tool ? `drop-shadow(0px 0px 10px ${tool.hex})` : 'drop-shadow(0px 4px 6px rgba(0,0,0,0.5))', borderColor: (isActive && tool) ? tool.hex : undefined }}
                                     >
                                         {tool ? (
-                                            <tool.icon className="w-8 h-8 md:w-10 md:h-10 pointer-events-none transition-opacity" style={{ color: isActive ? tool.hex : THEME.textMuted, opacity: (!isActive) ? 0.8 : 1 }} />
+                                            <div className="w-6 h-6 md:w-8 md:h-8 rounded-full pointer-events-none transition-all shadow-inner" style={{ backgroundColor: isActive ? tool.hex : THEME.textMuted, opacity: (!isActive) ? 0.5 : 1, filter: isActive ? `drop-shadow(0 0 8px ${tool.hex})` : 'none' }} />
                                         ) : (
                                             <div className="w-8 h-8 md:w-10 md:h-10 pointer-events-none opacity-50 bg-gray-500 rounded-full" />
                                         )}
@@ -211,13 +211,13 @@ export default function AtlasOverlayView({ atlasState, onClose, state, actions, 
                             {getFaceLabel(face1)}
                         </span>
                         <span className="text-yellow-500/80 font-bold text-xs md:text-sm tracking-wider uppercase">
-                            IZQUIERDA
+                            DERECHA
                         </span>
                     </div>
                     <div className="flex-1 w-full h-full relative flex items-center justify-center p-4 min-h-0 overflow-hidden">
                     <ModularSvgViewerCore
                         viewKey={face1}
-                        state={{ ...state, leg: 'IZQUIERDA', isAtlasMode: true, toolFilter: 'ssr', legRotationOffset }}
+                        state={{ ...state, leg: 'DERECHA', isAtlasMode: true, toolFilter: 'ssr', legRotationOffset }}
                         actions={actions}
                         THEME={THEME}
                         DynamicPointLayer={DynamicPointLayer}
@@ -237,13 +237,13 @@ export default function AtlasOverlayView({ atlasState, onClose, state, actions, 
                             {getFaceLabel(face2)}
                         </span>
                         <span className="text-yellow-500/80 font-bold text-xs md:text-sm tracking-wider uppercase">
-                            DERECHA
+                            IZQUIERDA
                         </span>
                     </div>
                     <div className="flex-1 w-full h-full relative flex items-center justify-center p-4 min-h-0 overflow-hidden">
                         <ModularSvgViewerCore
                             viewKey={face2}
-                            state={{ ...state, leg: 'DERECHA', isAtlasMode: true, toolFilter: 'ssr' }}
+                            state={{ ...state, leg: 'IZQUIERDA', isAtlasMode: true, toolFilter: 'ssr' }}
                             actions={actions}
                             THEME={THEME}
                             DynamicPointLayer={DynamicPointLayer}
