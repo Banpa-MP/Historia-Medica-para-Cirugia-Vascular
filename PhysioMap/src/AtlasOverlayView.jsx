@@ -214,7 +214,7 @@ export default function AtlasOverlayView({ atlasState, onClose, state, actions, 
                             IZQUIERDA
                         </span>
                     </div>
-                    <div className="flex-1 relative flex items-center justify-center p-2">
+                    <div className="flex-1 relative flex items-center justify-center p-8 md:p-12">
                     <ModularSvgViewerCore
                         viewKey={face1}
                         state={{ ...state, leg: 'IZQUIERDA', isAtlasMode: true, toolFilter: 'ssr', legRotationOffset, zoom: 0.85 }}
@@ -240,7 +240,7 @@ export default function AtlasOverlayView({ atlasState, onClose, state, actions, 
                             DERECHA
                         </span>
                     </div>
-                    <div className="flex-1 relative flex items-center justify-center p-2">
+                    <div className="flex-1 relative flex items-center justify-center p-8 md:p-12">
                         <ModularSvgViewerCore
                             viewKey={face2}
                             state={{ ...state, leg: 'DERECHA', isAtlasMode: true, toolFilter: 'ssr', zoom: 0.85 }}
