@@ -202,8 +202,7 @@ export default function AtlasOverlayView({ atlasState, onClose, state, actions, 
                             );
                         })}
                     </div>
-                </div>      </div>
-
+                </div>
                 {/* CARA 1 */}
                 <div className="w-1/2 h-full max-h-full relative flex flex-col bg-black/40 rounded-3xl border border-white/10 shadow-2xl overflow-hidden">
                     {/* Barra de Título */}
