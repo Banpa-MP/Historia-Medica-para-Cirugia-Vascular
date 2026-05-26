@@ -7,8 +7,8 @@ export default function AtlasOverlayView({ atlasState, onClose, state, actions, 
     const { face, leg } = atlasState;
     const [currentLeg, setCurrentLeg] = useState(leg);
     
-    const FACES_MAP = ['anterior-mmii', 'posterior-mmii', 'medial-mmii', 'lateral-mmii'];
-    const faceToIndex = { 'ANTERIOR': 0, 'POSTERIOR': 1, 'MEDIAL': 2, 'LATERAL': 3 };
+    const FACES_MAP = ['anterior-mmii', 'medial-mmii', 'posterior-mmii', 'lateral-mmii'];
+    const faceToIndex = { 'ANTERIOR': 0, 'MEDIAL': 1, 'POSTERIOR': 2, 'LATERAL': 3 };
     const initialIndex = faceToIndex[face] !== undefined ? faceToIndex[face] : 0;
     
     const [leftFaceIndex, setLeftFaceIndex] = useState(initialIndex);
