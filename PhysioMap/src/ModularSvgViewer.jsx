@@ -1534,7 +1534,7 @@ export const ModularSvgViewerCore = ({ viewKey, state, actions, THEME, DynamicPo
                     });
                 })()}
                 {/* BOTONES AMARILLOS DE CRUCES (VISTA ATLAS) */}
-                {(() => {
+                {!state.isAtlasMode && (() => {
                     const renderedAtlasButtons = new Set();
                     return Object.entries(activeCenters).map(([baseId, center]) => {
                         const upperBaseId = baseId.toUpperCase();

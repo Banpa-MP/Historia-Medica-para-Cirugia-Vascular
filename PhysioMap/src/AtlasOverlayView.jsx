@@ -225,7 +225,7 @@ export default function AtlasOverlayView({ atlasState, onClose, state, actions, 
                         isMobile={true} // Forzar renderizado táctil/simplificado
                         forcedLeg={'DERECHA'}
                         dashboardLayer={null}
-                        propFlipX={face1 === 'anterior-mmii' || face1 === 'lateral-mmii'}
+                        propFlipX={face1 === 'anterior-mmii'}
                     />
                     </div>
                 </div>
@@ -252,7 +252,7 @@ export default function AtlasOverlayView({ atlasState, onClose, state, actions, 
                             isMobile={true}
                             forcedLeg={'IZQUIERDA'}
                             dashboardLayer={null}
-                            propFlipX={face2 === 'anterior-mmii' || face2 === 'lateral-mmii'}
+                            propFlipX={face2 === 'anterior-mmii'}
                         />
                     </div>
                 </div>
