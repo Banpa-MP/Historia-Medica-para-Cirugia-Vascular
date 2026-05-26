@@ -146,7 +146,7 @@ export default function AtlasOverlayView({ atlasState, onClose, state, actions, 
             <div className="flex-1 flex flex-row items-center justify-center px-4 gap-4 md:gap-12 overflow-hidden relative">
                 
                 {/* BOTÓN ROTAR IZQUIERDA */}
-                <div className="absolute left-[18px] md:left-[34px] top-[65%] mt-[50px] -translate-y-1/2 z-[300]">
+                <div className="absolute left-[28px] md:left-[44px] top-[65%] mt-[80px] -translate-y-1/2 z-[300]">
                     <button 
                         onClick={(e) => { e.stopPropagation(); setLeftFaceIndex(prev => (prev + 1) % 4); }}
                         className="p-2.5 md:p-3 rounded-full bg-[#0f172a]/70 border border-yellow-500/70 text-yellow-500 backdrop-blur-sm shadow-[0_2px_5px_rgba(0,0,0,0.5)] hover:bg-[#0f172a]/90 hover:border-yellow-500 hover:scale-110 transition-all active:scale-95"
@@ -157,7 +157,7 @@ export default function AtlasOverlayView({ atlasState, onClose, state, actions, 
                 </div>
 
                 {/* BOTÓN ROTAR DERECHA */}
-                <div className="absolute right-[18px] md:right-[34px] top-[65%] mt-[50px] -translate-y-1/2 z-[300]">
+                <div className="absolute right-[28px] md:right-[44px] top-[65%] mt-[80px] -translate-y-1/2 z-[300]">
                     <button 
                         onClick={(e) => { e.stopPropagation(); setRightFaceIndex(prev => (prev + 1) % 4); }}
                         className="p-2.5 md:p-3 rounded-full bg-[#0f172a]/70 border border-yellow-500/70 text-yellow-500 backdrop-blur-sm shadow-[0_2px_5px_rgba(0,0,0,0.5)] hover:bg-[#0f172a]/90 hover:border-yellow-500 hover:scale-110 transition-all active:scale-95"
