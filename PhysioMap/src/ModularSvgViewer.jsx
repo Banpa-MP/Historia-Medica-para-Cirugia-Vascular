@@ -979,6 +979,8 @@ export const ModularSvgViewerCore = ({ viewKey, state, actions, THEME, DynamicPo
                         );
                     })}
                 </defs>
+                {/* Invisible background to capture pointer events when drawing, especially on iOS/Safari where transparent SVGs drop events */}
+                <rect x="-2000" y="-2000" width="5000" height="5000" fill="transparent" className={state.activeDrawingTool ? 'pointer-events-auto' : 'pointer-events-none'} />
                 <g transform={pathsTransform}>
                 {pathsData.map((p, index) => {
                     const isTargeted = activeTargetIds.includes(p.id);
