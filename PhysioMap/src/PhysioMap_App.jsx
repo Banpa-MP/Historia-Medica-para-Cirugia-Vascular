@@ -2445,13 +2445,9 @@ const HistoricalStudiesModal = ({ isOpen, onClose, onLoadStudy }) => {
               <Droplets className="w-5 h-5 mb-0.5" style={{ filter: state.toolFilter === 'venas' && state.leftPanelMode === 'tools' ? 'drop-shadow(0 0 8px rgba(59,130,246,0.8))' : 'none' }} />
               <span className="text-[7px] md:text-[8px] font-bold uppercase tracking-wide">Venoso</span>
           </button>
-          
           <div className="w-[1px] h-8 bg-white/10 mx-1"></div>
 
           {/* Botón Cámara removido y reubicado en AtlasOverlayView */}
-          
-          <div className="w-[1px] h-8 bg-white/10 mx-1"></div>
-
           <button onClick={() => { actions.setIsMobilePanelOpen(true); actions.setLeftPanelMode('tools'); setToolFilter('arterial'); }} className={`flex flex-col items-center justify-center transition-all duration-300 w-12 h-12 md:w-14 md:h-14 rounded-full ${state.toolFilter === 'arterial' && state.leftPanelMode === 'tools' ? 'bg-white/10 text-red-400 scale-110 shadow-[inset_0_1px_4px_rgba(255,255,255,0.2),0_4px_12px_rgba(239,68,68,0.2)]' : 'text-gray-400 hover:text-white hover:bg-white/5'}`} title="Pulsos Arteriales">
               <HeartPulse className="w-5 h-5 mb-0.5" style={{ filter: state.toolFilter === 'arterial' && state.leftPanelMode === 'tools' ? 'drop-shadow(0 0 8px rgba(239,68,68,0.8))' : 'none' }} />
               <span className="text-[7px] md:text-[8px] font-bold uppercase tracking-wide">Arterial</span>
