@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import { X, ChevronLeft, ChevronRight, ChevronsUp, ChevronsDown, RefreshCw } from 'lucide-react';
+import { X, ChevronLeft, ChevronRight, ChevronsUp, ChevronsDown, RefreshCw, Camera } from 'lucide-react';
 import { ModularSvgViewerCore } from './ModularSvgViewer';
 import { THEME, MASTER_TOOLS, TOOLS_MAP, OTROS_HALLAZGOS_IDS } from './constants/PhysioMapConstants';
 
@@ -201,27 +201,27 @@ export default function AtlasOverlayView({ atlasState, onClose, state, actions, 
                         {/* Separador sutil */}
                         <div className="w-8 h-[1px] bg-white/20 my-1 rounded-full"></div>
                         
-                        {/* Botón OH */}
+                        {/* Botón CÁMARA */}
                         <div className="scale-[0.85] md:scale-100 hover:scale-100 transition-transform origin-center">
-                            <button 
-                                onClick={(e) => { 
-                                    e.stopPropagation(); 
-                                    if (state.toolFilter === 'oh') {
-                                        actions.setIsMobilePanelOpen(false);
-                                        actions.setToolFilter(null);
-                                    } else {
-                                        actions.setIsMobilePanelOpen(true);
-                                        actions.setLeftPanelMode('tools');
-                                        actions.setToolFilter('oh');
-                                    }
-                                }}
-                                className={`flex flex-col items-center justify-center w-14 h-14 md:w-16 md:h-16 rounded-full transition-all touch-none shadow-[0_5px_15px_rgba(0,0,0,0.5)] border ${state.toolFilter === 'oh' ? 'border-yellow-500 bg-yellow-500/20 text-yellow-400 scale-110 drop-shadow-[0_0_10px_rgba(234,179,8,0.5)]' : 'border-white/20 bg-white/10 hover:scale-110 hover:border-yellow-500/50 text-white/80'}`}
-                                title="Otros Hallazgos"
+                            <label 
+                                className="flex flex-col items-center justify-center w-14 h-14 md:w-16 md:h-16 rounded-full transition-all touch-none shadow-[0_5px_15px_rgba(0,0,0,0.5)] border border-white/20 bg-white/10 hover:scale-110 hover:border-cyan-400/50 text-white/80 cursor-pointer"
+                                title="Cámara / Imagen"
                             >
-                                <span className="text-[14px] md:text-[16px] font-black tracking-widest uppercase text-center leading-tight">
-                                    OH
+                                <input 
+                                    type="file" 
+                                    accept="image/*" 
+                                    style={{ display: 'none' }} 
+                                    onChange={(e) => {
+                                        if (e.target.files && e.target.files[0]) {
+                                            actions.setToastMessage("Foto/Imagen capturada con éxito.");
+                                        }
+                                    }} 
+                                />
+                                <Camera className="w-5 h-5 md:w-6 md:h-6 mb-1" />
+                                <span className="text-[7px] md:text-[8px] font-black tracking-widest uppercase text-center leading-tight">
+                                    FOTO
                                 </span>
-                            </button>
+                            </label>
                         </div>
                     </div>
                 </div>

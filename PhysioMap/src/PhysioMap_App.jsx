@@ -2448,22 +2448,7 @@ const HistoricalStudiesModal = ({ isOpen, onClose, onLoadStudy }) => {
           
           <div className="w-[1px] h-8 bg-white/10 mx-1"></div>
 
-          <label className="flex flex-col items-center justify-center w-12 h-12 md:w-14 md:h-14 rounded-full transition-all duration-300 text-gray-400 hover:text-white hover:bg-white/5 cursor-pointer" title="Cámara / Imagen">
-              <input 
-                  type="file" 
-                  accept="image/*" 
-                  style={{ display: 'none' }} 
-                  onChange={(e) => {
-                      if (e.target.files && e.target.files[0]) {
-                          actions.setToastMessage("Foto/Imagen capturada con éxito.");
-                      }
-                  }} 
-              />
-              <Camera className="w-5 h-5 mb-0.5" />
-              <span className="text-[7px] md:text-[8px] font-bold uppercase tracking-wide">
-                  Cámara
-              </span>
-          </label>
+          {/* Botón Cámara removido y reubicado en AtlasOverlayView */}
           
           <div className="w-[1px] h-8 bg-white/10 mx-1"></div>
 
@@ -2477,6 +2462,13 @@ const HistoricalStudiesModal = ({ isOpen, onClose, onLoadStudy }) => {
           <button onClick={() => { actions.setIsMobilePanelOpen(true); actions.setLeftPanelMode('tools'); setToolFilter('linfatico'); }} className={`flex flex-col items-center justify-center transition-all duration-300 w-12 h-12 md:w-14 md:h-14 rounded-full ${state.toolFilter === 'linfatico' && state.leftPanelMode === 'tools' ? 'bg-white/10 text-green-400 scale-110 shadow-[inset_0_1px_4px_rgba(255,255,255,0.2),0_4px_12px_rgba(34,197,94,0.2)]' : 'text-gray-400 hover:text-white hover:bg-white/5'}`} title="Sistema Linfático">
               <Target className="w-5 h-5 mb-0.5" style={{ filter: state.toolFilter === 'linfatico' && state.leftPanelMode === 'tools' ? 'drop-shadow(0 0 8px rgba(34,197,94,0.8))' : 'none' }} />
               <span className="text-[7px] md:text-[8px] font-bold uppercase tracking-wide">Linfático</span>
+          </button>
+
+          <div className="w-[1px] h-8 bg-white/10 mx-1"></div>
+
+          <button onClick={() => { actions.setIsMobilePanelOpen(true); actions.setLeftPanelMode('tools'); setToolFilter('oh'); }} className={`flex flex-col items-center justify-center transition-all duration-300 w-12 h-12 md:w-14 md:h-14 rounded-full ${state.toolFilter === 'oh' && state.leftPanelMode === 'tools' ? 'bg-white/10 text-yellow-400 scale-110 shadow-[inset_0_1px_4px_rgba(255,255,255,0.2),0_4px_12px_rgba(234,179,8,0.2)]' : 'text-gray-400 hover:text-white hover:bg-white/5'}`} title="Otros Hallazgos">
+              <ClipboardList className="w-5 h-5 mb-0.5" style={{ filter: state.toolFilter === 'oh' && state.leftPanelMode === 'tools' ? 'drop-shadow(0 0 8px rgba(234,179,8,0.8))' : 'none' }} />
+              <span className="text-[7px] md:text-[8px] font-bold uppercase tracking-wide">OH</span>
           </button>
       </div>
 
