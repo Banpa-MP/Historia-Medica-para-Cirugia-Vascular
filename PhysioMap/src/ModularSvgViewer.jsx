@@ -733,10 +733,42 @@ export const ModularSvgViewerCore = ({ viewKey, state, actions, THEME, DynamicPo
         }
     };
 
-    // Lógica de Pincel Mágico (Mobile Touch)
+    const getPointerCoords = (e, svgElement) => {
+        if (!svgElement) return null;
+        const pt = svgElement.createSVGPoint();
+        pt.x = e.clientX || (e.touches && e.touches[0]?.clientX);
+        pt.y = e.clientY || (e.touches && e.touches[0]?.clientY);
+        if (pt.x === undefined || pt.y === undefined) return null;
+        const screenCTM = svgElement.getScreenCTM();
+        return screenCTM ? pt.matrixTransform(screenCTM.inverse()) : null;
+    };
+
+    const handleDrawingPointerDown = (e) => {
+        if (!state.activeDrawingTool) return;
+        e.preventDefault();
+        e.stopPropagation();
+        const coords = getPointerCoords(e, svgRef.current);
+        if (coords) {
+            actions.setCurrentPath({ type: state.activeDrawingTool, points: [{ x: coords.x, y: coords.y }] });
+        }
+    };
+
+    const handleDrawingPointerMove = (e) => {
+        if (!state.activeDrawingTool || !state.currentPath) return;
+        e.preventDefault();
+        e.stopPropagation();
+        const coords = getPointerCoords(e, svgRef.current);
+        if (coords) {
+            actions.setCurrentPath(prev => ({ ...prev, points: [...prev.points, { x: coords.x, y: coords.y }] }));
+        }
+    };
+
     const handleTouchMove = (e) => {
-        if (state.activeDrawingTool) return;
-        
+        if (state.activeDrawingTool) {
+            handleDrawingPointerMove(e);
+            return;
+        }
+
         const touch = e.touches[0];
         const elem = document.elementFromPoint(touch.clientX, touch.clientY);
         if (elem && elem.tagName === 'path' && elem.classList.contains('anatomical-path')) {
@@ -911,9 +943,11 @@ export const ModularSvgViewerCore = ({ viewKey, state, actions, THEME, DynamicPo
             <svg 
                 ref={svgRef}
                 viewBox={finalViewBox} 
-                className="w-full h-full drop-shadow-2xl z-0"
+                className={`w-full h-full drop-shadow-2xl z-0 ${state.activeDrawingTool ? 'cursor-crosshair pointer-events-auto touch-none' : ''}`}
                 preserveAspectRatio="xMidYMid meet"
                 onTouchMove={handleTouchMove}
+                onPointerDown={handleDrawingPointerDown}
+                onPointerMove={handleDrawingPointerMove}
                 style={{ filter: 'drop-shadow(0px 15px 25px rgba(0,0,0,0.5))', overflow: 'visible' }}
             >
                 {/* Calcula el ancho dinámico del viewBox actual para el espejado SVG */}
@@ -1498,6 +1532,37 @@ export const ModularSvgViewerCore = ({ viewKey, state, actions, THEME, DynamicPo
                         );
                     });
                 })()}
+                {/* DRAWINGS LAYER */}
+                <g id="freehand-drawings" className="pointer-events-none">
+                    {(state.freehandDrawings || []).map((draw, idx) => {
+                        if (!draw.points || draw.points.length === 0) return null;
+                        const d = `M ${draw.points.map(p => `${p.x},${p.y}`).join(' L ')}`;
+                        return (
+                            <path 
+                                key={idx} 
+                                d={d} 
+                                fill="none" 
+                                stroke={draw.type === 'draw_varice' ? THEME.blue : THEME.purple} 
+                                strokeWidth={draw.type === 'draw_varice' ? "4" : "1.5"} 
+                                strokeLinecap="round" 
+                                strokeLinejoin="round" 
+                                filter="drop-shadow(0 2px 2px rgba(0,0,0,0.5))"
+                            />
+                        );
+                    })}
+                    {state.currentPath && state.currentPath.points && (
+                        <path 
+                            d={`M ${state.currentPath.points.map(p => `${p.x},${p.y}`).join(' L ')}`} 
+                            fill="none" 
+                            stroke={state.currentPath.type === 'draw_varice' ? THEME.blue : THEME.purple} 
+                            strokeWidth={state.currentPath.type === 'draw_varice' ? "4" : "1.5"} 
+                            strokeLinecap="round" 
+                            strokeLinejoin="round" 
+                            filter="drop-shadow(0 2px 2px rgba(0,0,0,0.5))"
+                        />
+                    )}
+                </g>
+
                 {/* BOTONES AMARILLOS DE CRUCES (VISTA ATLAS) - ELIMINADOS SEGÚN SOLICITUD */}
             </svg>
 
