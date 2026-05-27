@@ -1060,7 +1060,7 @@ export const ModularSvgViewerCore = ({ viewKey, state, actions, THEME, DynamicPo
                                     handlePointerEnter(e, p);
                                 }
                             }}
-                            onMouseEnter={() => {
+                            onMouseEnter={(e) => {
                                 if (e.buttons !== 1) {
                                     actions.setHoveredElement && actions.setHoveredElement({ element: p });
                                 }

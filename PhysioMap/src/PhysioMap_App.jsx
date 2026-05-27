@@ -193,13 +193,13 @@ const SidebarLeft = ({ state, actions }) => {
       if(!tool) return null;
 
       let isActive = false;
-      const isDrawingTool = tool.type === 'dibujo' || toolId.startsWith('draw_');
+      const isDrawingTool = tool.type === 'dibujo';
       
       if (isDrawingTool) {
           isActive = state.activeDrawingTool === toolId;
       } else if (activeElement) {
           const targetElementIds = activeElement.targetIds || (activeElement.targetId ? [activeElement.targetId] : [activeElement.id]);
-          const cat = tool.category;
+          const cat = tool.type === 'sintoma' ? 'sintoma' : tool.category;
           if (targetElementIds.length > 0) {
               isActive = targetElementIds.every(tid => {
                   let targetLeg = state.leg;
@@ -2195,7 +2195,7 @@ window.addEventListener('pointerup', handlePointerUp);
             if (targetElementId.includes('_izq') || targetElementId.includes('LI')) targetLeg = 'IZQUIERDA';
             
             const sState = newState[targetLeg][targetElementId] || {};
-            const propName = tool.category; 
+            const propName = tool.type === 'sintoma' ? 'sintoma' : tool.category; 
             const getArray = (val) => Array.isArray(val) ? val : (val && val !== 'unmapped' ? [val] : []);
             const currentArr = getArray(sState[propName]);
             
