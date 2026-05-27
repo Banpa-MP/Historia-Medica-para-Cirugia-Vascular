@@ -1813,14 +1813,14 @@ const AIReportModal = ({ isOpen, onClose, reportContent, setReportContent, onExp
 
 export default function App() {
   const [leg, setLeg] = useState('DERECHA'); 
-  const [isMobilePanelOpen, setIsMobilePanelOpen] = useState(false); 
+  const [isMobilePanelOpen, setIsMobilePanelOpen] = useState(true); 
   const [isOhMenuOpen, setIsOhMenuOpen] = useState(false);
   const [isFilterPanelOpen, setIsFilterPanelOpen] = useState(false);
   const [showLegend, setShowLegend] = useState(false); 
   const [toolPage, setToolPage] = useState(0); 
   const [activeTab, setActiveTab] = useState('global');
   const [hoveredElement, setHoveredElement] = useState(null);
-  const [toolFilter, setToolFilter] = useState(null);
+  const [toolFilter, setToolFilter] = useState('venas');
   const [currentDetailedView, setCurrentDetailedView] = useState(null);
   const [isMultiSelectMode, setIsMultiSelectMode] = useState(false);
   const [systemToolMode, setSystemToolMode] = useState('signo'); // 'signo' o 'sintoma'
@@ -1859,13 +1859,13 @@ window.addEventListener('pointerup', handlePointerUp);
   }, [currentPath, leg]);
 
   // NUEVOS ESTADOS DE ARQUITECTURA
-  const [viewMode, setViewMode] = useState('unilateral');
+  const [viewMode, setViewMode] = useState('bilateral');
   const [bilateralSwipeState, setBilateralSwipeState] = useState(1);
   const [workOrder, setWorkOrder] = useState([]);
   const [userRole, setUserRole] = useState('expert'); // Simula Rol ERPNext
   const isExamStarted = true; // Permitir mapeo libre desde el inicio sin forzar protocolo
   const [viewSegment, setViewSegment] = useState('PIERNA');
-  const [mobileSubView, setMobileSubView] = useState('medial');
+  const [mobileSubView, setMobileSubView] = useState('anterior');
   
   // --- INYECCIÓN DE SYMPTOMAP ---
   const importedData = {
