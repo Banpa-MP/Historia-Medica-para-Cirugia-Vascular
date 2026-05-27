@@ -1542,8 +1542,8 @@ export const ModularSvgViewerCore = ({ viewKey, state, actions, THEME, DynamicPo
                                 key={idx} 
                                 d={d} 
                                 fill="none" 
-                                stroke={draw.type === 'draw_varice' ? THEME.blue : THEME.purple} 
-                                strokeWidth={draw.type === 'draw_varice' ? "4" : "1.5"} 
+                                stroke={getToolColor(draw.type) || THEME.blue} 
+                                strokeWidth="3" 
                                 strokeLinecap="round" 
                                 strokeLinejoin="round" 
                                 filter="drop-shadow(0 2px 2px rgba(0,0,0,0.5))"
@@ -1554,8 +1554,8 @@ export const ModularSvgViewerCore = ({ viewKey, state, actions, THEME, DynamicPo
                         <path 
                             d={`M ${state.currentPath.points.map(p => `${p.x},${p.y}`).join(' L ')}`} 
                             fill="none" 
-                            stroke={state.currentPath.type === 'draw_varice' ? THEME.blue : THEME.purple} 
-                            strokeWidth={state.currentPath.type === 'draw_varice' ? "4" : "1.5"} 
+                            stroke={getToolColor(state.currentPath.type) || THEME.blue} 
+                            strokeWidth="3" 
                             strokeLinecap="round" 
                             strokeLinejoin="round" 
                             filter="drop-shadow(0 2px 2px rgba(0,0,0,0.5))"

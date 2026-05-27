@@ -193,7 +193,7 @@ const SidebarLeft = ({ state, actions }) => {
       if(!tool) return null;
 
       let isActive = false;
-      const isDrawingTool = ['draw_varice', 'draw_telangiectasia', 'draw_green', 'draw_yellow'].includes(toolId);
+      const isDrawingTool = tool.type === 'dibujo' || toolId.startsWith('draw_');
       
       if (isDrawingTool) {
           isActive = state.activeDrawingTool === toolId;
