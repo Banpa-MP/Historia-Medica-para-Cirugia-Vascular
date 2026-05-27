@@ -235,22 +235,23 @@ const SidebarLeft = ({ state, actions }) => {
 
       const colorRender = tool.hex;
       
-      let isToolDisabled = !activeElement || !isExamStarted;
-      if (!isToolDisabled) {
+      // Herramientas de trazo y foto siempre están disponibles si el examen está iniciado
+      let isToolDisabled = (!activeElement && !isDrawingTool && toolId !== 'photo') || !isExamStarted;
+      if (!isToolDisabled && activeElement) {
           if (state.toolFilter === 'sintoma') {
-              isToolDisabled = !(tool.category === 'sintoma' || tool.type === 'sintoma') && toolId !== 'photo';
+              isToolDisabled = !(tool.category === 'sintoma' || tool.type === 'sintoma') && toolId !== 'photo' && !isDrawingTool;
           } else if (state.toolFilter === 'venas') {
-              isToolDisabled = !(tool.category === 'venoso' || tool.system === 'venoso') && toolId !== 'photo';
+              isToolDisabled = !(tool.category === 'venoso' || tool.system === 'venoso') && toolId !== 'photo' && !isDrawingTool;
           } else if (state.toolFilter === 'arterial') {
-              isToolDisabled = !(tool.category === 'arterial' || tool.system === 'arterial') && toolId !== 'photo';
+              isToolDisabled = !(tool.category === 'arterial' || tool.system === 'arterial') && toolId !== 'photo' && !isDrawingTool;
           } else if (state.toolFilter === 'cutaneo') {
-              isToolDisabled = !(tool.category === 'cutaneo' || tool.system === 'cutaneo') && toolId !== 'photo';
+              isToolDisabled = !(tool.category === 'cutaneo' || tool.system === 'cutaneo') && toolId !== 'photo' && !isDrawingTool;
           } else if (state.toolFilter === 'linfatico') {
-              isToolDisabled = !(tool.category === 'linfatico' || tool.system === 'linfatico') && toolId !== 'photo';
+              isToolDisabled = !(tool.category === 'linfatico' || tool.system === 'linfatico') && toolId !== 'photo' && !isDrawingTool;
           } else if (state.toolFilter === 'ssr') {
               isToolDisabled = false;
           } else {
-              isToolDisabled = tool.type !== 'signo' && toolId !== 'photo';
+              isToolDisabled = tool.type !== 'signo' && toolId !== 'photo' && !isDrawingTool;
           }
       }
       
@@ -260,10 +261,12 @@ const SidebarLeft = ({ state, actions }) => {
           <button 
               key={`tool-${toolId}`} onClick={(e) => {
                   e.stopPropagation();
-                  if (activeElement && isExamStarted) {
+                  if (isExamStarted) {
                       if (isDrawingTool) actions.setActiveDrawingTool(state.activeDrawingTool === toolId ? null : toolId);
-                      else if (toolId === 'photo') fileInputRef.current.click();
-                      else actions.handleToolClick(toolId);
+                      else if (toolId === 'photo') {
+                          if (fileInputRef.current) fileInputRef.current.click();
+                      }
+                      else if (activeElement) actions.handleToolClick(toolId);
                   }
               }} 
               onPointerDown={() => setPressedTool(toolId)} onPointerUp={() => setPressedTool(null)} onPointerLeave={() => setPressedTool(null)}
