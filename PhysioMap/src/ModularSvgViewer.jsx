@@ -23,46 +23,8 @@ function getBaseViewFromId(id, exactViewKey) {
 }
 
 const getDashboardFaceTransform = (exactViewKey, renderId, pLabel, originalTransform) => {
-    if (exactViewKey !== 'dashboard-der' && exactViewKey !== 'dashboard-izq') return originalTransform;
-    
-    let face = null;
-    if (renderId.includes('-ANT-') || (pLabel || '').includes('ANTERIOR')) face = 'ANT';
-    else if (renderId.includes('-CP-') || (pLabel || '').includes('POSTERIOR')) face = 'POS';
-    else if (renderId.includes('-MED-') || (pLabel || '').includes('MEDIAL')) face = 'MED';
-    else if (renderId.includes('-LAT-') || (pLabel || '').includes('LATERAL')) face = 'LAT';
-    
-    if (!face) return originalTransform;
-
-    let offsetX = 0;
-    let offsetY = 0;
-    let flipFace = false;
-    let oldCenter = 0;
-    let newCenter = 0;
-
-    if (exactViewKey === 'dashboard-der') {
-        if (face === 'ANT') { oldCenter = 103.38; newCenter = 70.95; offsetY = 21; }
-        else if (face === 'POS') { oldCenter = 78.95; newCenter = 21.87; flipFace = true; offsetY = -13; } // Bajada 10px adicionales (-23 a -13)
-        else if (face === 'MED') { oldCenter = 48.25; newCenter = 43.25; offsetY = -5; } // Bajada 1px más (-6 a -5)
-        else if (face === 'LAT') { oldCenter = 22.87; newCenter = 98.38; flipFace = true; offsetY = -16; } // Subida 1px adicional (-15 a -16)
-    } else {
-        if (face === 'ANT') { oldCenter = 15.64; newCenter = 48.07; offsetY = 21; }
-        else if (face === 'POS') { oldCenter = 40.07; newCenter = 97.16; flipFace = true; offsetY = -13; } // Bajada 10px adicionales (-23 a -13)
-        else if (face === 'MED') { oldCenter = 70.77; newCenter = 75.77; offsetY = -5; } // Bajada 1px más (-6 a -5)
-        else if (face === 'LAT') { oldCenter = 96.16; newCenter = 20.64; flipFace = true; offsetY = -16; } // Subida 1px adicional (-15 a -16)
-    }
-
-    let addTransform = '';
-    if (flipFace) {
-        addTransform = `translate(${newCenter + oldCenter}, ${offsetY}) scale(-1, 1)`;
-    } else {
-        offsetX = newCenter - oldCenter;
-        if (Math.abs(offsetX) > 0.01 || Math.abs(offsetY) > 0.01) {
-            addTransform = `translate(${offsetX}, ${offsetY})`;
-        }
-    }
-
-    if (!addTransform) return originalTransform;
-    return originalTransform ? `${addTransform} ${originalTransform}` : addTransform;
+    // Retornamos el transform original tal como viene de la matriz matemática para respetar la anatomía original
+    return originalTransform;
 };
 
 export const ModularSvgViewerCore = ({ viewKey, state, actions, THEME, DynamicPointLayer, MASTER_TOOLS, isMobile, onRegionClick, forcedLeg, dashboardLayer, flipX: propFlipX, visibleTools }) => {
@@ -119,7 +81,7 @@ export const ModularSvgViewerCore = ({ viewKey, state, actions, THEME, DynamicPo
         exactViewKey = 'dashboard-dx'; // Usar la vista unificada directamente
     }
 
-    const flipX = propFlipX !== undefined ? propFlipX : (exactViewKey.includes('-pos-') || exactViewKey.includes('posterior'));
+    const flipX = false; // Propiedad flipX apagada globalmente por diseño del generador de la matriz
 
     // Se elimina la restricción de vista estricta para resolver el problema de renderizado en vistas dinámicas.
     const activeCenters = pathCentersState.data || {};
@@ -128,15 +90,16 @@ export const ModularSvgViewerCore = ({ viewKey, state, actions, THEME, DynamicPo
     // --- CONSTRUCTOR DE VISTAS BILATERALES DINÁMICAS ---
     if (viewKey === 'bilateral-swipe-1') {
         exactViewKey = 'bilateral-swipe-1'; // Override para evitar errores en otras funciones
-        const antData = MAPAS_MATRIX['multicara-ant-der-izq'];
-        const medData = MAPAS_MATRIX['multicara-med-der-izq'];
-        if (antData && medData) {
+        const antDerData = MAPAS_MATRIX['vista-ant-mmii-der'];
+        const medDerData = MAPAS_MATRIX['vista-med-mmii-der'];
+        const antIzqData = MAPAS_MATRIX['vista-ant-mmii-izq'];
+        const medIzqData = MAPAS_MATRIX['vista-med-mmii-izq'];
+        if (antDerData && medDerData && antIzqData && medIzqData) {
             // Orden: Medial Derecha | Anterior Derecha | Anterior Izquierda | Medial Izquierda
-            // Distancia matemática corregida para que el espacio visual sea uniforme (distancia corta)
-            const medDer = medData.paths.filter(p => p.id.includes('-DER-')).map(p => ({ ...p, transform: `translate(-7, 19)` }));
-            const antDer = antData.paths.filter(p => p.id.includes('-DER-')).map(p => ({ ...p, transform: `translate(27, -25)` }));
-            const antIzq = antData.paths.filter(p => p.id.includes('-IZQ-')).map(p => ({ ...p, transform: `translate(51, -25)` }));
-            const medIzq = medData.paths.filter(p => p.id.includes('-IZQ-')).map(p => ({ ...p, transform: `translate(71, 19)` }));
+            const medDer = medDerData.paths.map(p => ({ ...p, transform: `translate(-7, 19)` }));
+            const antDer = antDerData.paths.map(p => ({ ...p, transform: `translate(27, -25)` }));
+            const antIzq = antIzqData.paths.map(p => ({ ...p, transform: `translate(51, -25)` }));
+            const medIzq = medIzqData.paths.map(p => ({ ...p, transform: `translate(71, 19)` }));
 
             mapData = {
                 viewBox: "-11 -35 131 220", 
@@ -145,19 +108,21 @@ export const ModularSvgViewerCore = ({ viewKey, state, actions, THEME, DynamicPo
         }
     } else if (viewKey === 'bilateral-swipe-2') {
         exactViewKey = 'bilateral-swipe-2';
-        const latData = MAPAS_MATRIX['multicara-lat-der-izq'];
-        const posData = MAPAS_MATRIX['multicara-pos-der-izq'];
-        if (latData && posData) {
-            // Orden: Lateral Derecha | Posterior Derecha | Posterior Izquierda | Lateral Izquierda
-            // Distancia matemática corregida basada en los centros nativos de cada vector SVG
-            const latDer = latData.paths.filter(p => p.id.includes('-DER-')).map(p => ({ ...p, transform: `translate(-7, 19)` }));
-            const posDer = posData.paths.filter(p => p.id.includes('-DER-')).map(p => ({ ...p, transform: `translate(25, -25)` }));
-            const posIzq = posData.paths.filter(p => p.id.includes('-IZQ-')).map(p => ({ ...p, transform: `translate(51, -25)` }));
-            const latIzq = latData.paths.filter(p => p.id.includes('-IZQ-')).map(p => ({ ...p, transform: `translate(71, 19)` }));
+        const latDerData = MAPAS_MATRIX['vista-lat-mmii-der'];
+        const posDerData = MAPAS_MATRIX['vista-pos-mmii-der'];
+        const latIzqData = MAPAS_MATRIX['vista-lat-mmii-izq'];
+        const posIzqData = MAPAS_MATRIX['vista-pos-mmii-izq'];
+        if (latDerData && posDerData && latIzqData && posIzqData) {
+            // Orden Anatómico Posterior: Lateral Izquierda | Posterior Izquierda | Posterior Derecha | Lateral Derecha
+            // Cuando el paciente está de espaldas, su pierna izquierda está a nuestra izquierda.
+            const latIzq = latIzqData.paths.map(p => ({ ...p, transform: `translate(-7, 19)` }));
+            const posIzq = posIzqData.paths.map(p => ({ ...p, transform: `translate(25, -25)` }));
+            const posDer = posDerData.paths.map(p => ({ ...p, transform: `translate(51, -25)` }));
+            const latDer = latDerData.paths.map(p => ({ ...p, transform: `translate(71, 19)` }));
 
             mapData = {
                 viewBox: "-11 -35 131 220",
-                paths: [ ...latDer, ...posDer, ...posIzq, ...latIzq ]
+                paths: [ ...latIzq, ...posIzq, ...posDer, ...latDer ]
             };
         }
     } else if (viewKey === 'bilateral-swipe-3') {
@@ -1533,128 +1498,7 @@ export const ModularSvgViewerCore = ({ viewKey, state, actions, THEME, DynamicPo
                         );
                     });
                 })()}
-                {/* BOTONES AMARILLOS DE CRUCES (VISTA ATLAS) */}
-                {!state.isAtlasMode && (() => {
-                    const renderedAtlasButtons = new Set();
-                    return Object.entries(activeCenters).map(([baseId, center]) => {
-                        const upperBaseId = baseId.toUpperCase();
-                        const isPiernaDistal = upperBaseId.includes('PIERNA') && upperBaseId.includes('DISTAL');
-                        const isMusloProximal = upperBaseId.includes('MUSLO') && upperBaseId.includes('PROXIMAL');
-
-                        if (!isPiernaDistal && !isMusloProximal) return null;
-                        
-                        // Extraer identificador único de la cara (ej. ANTERIOR, POSTERIOR)
-                        const parts = baseId.split('-');
-                        const faceKey = parts.length > 3 ? `${parts[1]}-${parts[3]}` : baseId; 
-                        
-                        const isBilateral = exactViewKey && exactViewKey.includes('bilateral');
-                        const isMedLat = faceKey.includes('MED') || faceKey.includes('LAT');
-                        
-                        // Determinar el ancla correcta según la vista
-                        let isValidAnchor = false;
-                        if (isBilateral) {
-                            if (isMedLat) {
-                                isValidAnchor = isPiernaDistal;
-                            } else {
-                                isValidAnchor = isMusloProximal;
-                            }
-                        } else {
-                            isValidAnchor = isMusloProximal; // Unilateral se mueve a Muslo Proximal
-                        }
-
-                        if (!isValidAnchor) return null;
-
-                        if (renderedAtlasButtons.has(faceKey)) return null;
-                        renderedAtlasButtons.add(faceKey);
-
-                        // Esquina superior derecha del área ancla
-                        const isLeftLeg = baseId.includes('-IZQ-');
-                        
-                        // Si es cara Medial o Lateral, se invierte el lado de la cruz
-                        const offsetDirection = isLeftLeg ? -1 : 1;
-                        const finalOffset = isMedLat ? -offsetDirection : offsetDirection;
-                        
-                        let baseDistance = 14;
-                        let extraX = 0;
-                        let extraY = 0;
-                        
-                        if (exactViewKey && exactViewKey.includes('bilateral')) {
-                            if (isMedLat) {
-                                baseDistance += 8; // Mover 8 px hacia afuera
-                            } else {
-                                // Caras Anteriores y Posteriores en vista bilateral
-                                // isLeftLeg (IZQ) está a la derecha, hacia afuera es +1
-                                // Derecha (DER) está a la izquierda, hacia afuera es -1
-                                const outwardsDirection = isLeftLeg ? 1 : -1;
-                                extraX = outwardsDirection * 41;
-                                
-                                if (baseId.includes('-ANT-') || baseId.includes('-POS-')) {
-                                    extraY = 24; // Nivelar todos los botones de las caras anteriores y posteriores (bajados 3px mas)
-                                }
-                            }
-                        } else {
-                            // Ajustes específicos para vista Unilateral: Centrar en Muslo Tercio Proximal y subir 20px
-                            extraX = -(finalOffset * baseDistance);
-                            extraY = (center.height ? center.height / 2.5 : 15) - 20; // -20px para subir
-                        }
-                        
-                        const cx = center.x + (finalOffset * baseDistance) + extraX; 
-                        const cy = center.y - (center.height ? center.height / 2.5 : 15) + extraY;
-
-                        return (
-                            <g 
-                                key={`btn-cross-${faceKey}`}
-                                className="cursor-pointer pointer-events-auto transition-transform duration-200"
-                                transform={`translate(${cx}, ${cy})`}
-                                onPointerDown={(e) => {
-                                    e.stopPropagation();
-                                }}
-                                onClick={(e) => {
-                                    e.stopPropagation();
-                                    if (state.isAtlasMode) {
-                                        if (actions.openAtlasView) {
-                                            actions.openAtlasView(null);
-                                        }
-                                    } else {
-                                        if (actions.openAtlasView) {
-                                            // Pasar la cara base para que AtlasOverlayView sepa qué abrir
-                                            const exactFace = getBaseViewFromId(baseId, exactViewKey);
-                                            const legToOpen = baseId.includes('-DER-') ? 'DERECHA' : 'IZQUIERDA';
-                                            actions.openAtlasView({ face: exactFace, leg: legToOpen, anchorId: baseId });
-                                        }
-                                    }
-                                }}
-                                onMouseEnter={(e) => {
-                                    e.currentTarget.style.transform = `translate(${cx}px, ${cy}px) scale(1.15)`;
-                                }}
-                                onMouseLeave={(e) => {
-                                    e.currentTarget.style.transform = `translate(${cx}px, ${cy}px) scale(1)`;
-                                }}
-                            >
-                                {/* Área de clic invisible pero grande para no perder usabilidad */}
-                                <rect width="30" height="30" x="-15" y="-15" fill="transparent" />
-                                
-                                {/* Elemento visual: Diseño minimalista, elegante y discreto (reducido 20%) */}
-                                <g transform="scale(0.8)">
-                                    <circle 
-                                        r="8" 
-                                        cx="0" 
-                                        cy="0" 
-                                        fill="rgba(15, 23, 42, 0.7)" 
-                                        stroke="rgba(234, 179, 8, 0.7)" 
-                                        strokeWidth="0.75" 
-                                        style={{ filter: 'drop-shadow(0px 2px 3px rgba(0,0,0,0.4))', backdropFilter: 'blur(2px)' }}
-                                    />
-                                    {state.isAtlasMode ? (
-                                        <path d="M 1.5 -2.5 L -1.5 0 L 1.5 2.5 M -1.5 0 L 3 0" fill="none" stroke="#EAB308" strokeWidth="1.25" strokeLinecap="round" strokeLinejoin="round" />
-                                    ) : (
-                                        <path d="M 0 -3 L 0 3 M -3 0 L 3 0" stroke="#EAB308" strokeWidth="1.25" strokeLinecap="round" />
-                                    )}
-                                </g>
-                            </g>
-                        );
-                    });
-                })()}
+                {/* BOTONES AMARILLOS DE CRUCES (VISTA ATLAS) - ELIMINADOS SEGÚN SOLICITUD */}
             </svg>
 
 

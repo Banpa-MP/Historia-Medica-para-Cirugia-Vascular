@@ -95,9 +95,9 @@ for (const [caraKey, fileName] of Object.entries(files)) {
 }
 
 // 2. Construir la Matrix
-// Orden visual para el dashboard (espejo para que las caras anteriores queden al centro)
-const ordenDashboardIzq = ['ANT', 'POS', 'MED', 'LAT'];
-const ordenDashboardDer = ['LAT', 'MED', 'POS', 'ANT'];
+// Orden visual para el dashboard
+const ordenDashboardDer = ['LAT', 'POS', 'MED', 'ANT']; // Solicitado por el usuario
+const ordenDashboardIzq = ['ANT', 'MED', 'POS', 'LAT']; // Asumimos espejo simétrico
 
 // Función helper para agregar un path a una vista
 function addPathToView(viewKey, capa, lat, region, cara, zona, d, label, offsetX = 0, baseWidth = 45, baseHeight = 150) {
@@ -138,20 +138,28 @@ function processCara(caraKey, paths) {
                 addPathToView(viewPie, capa, latKey, region, caraKey, p.zona, finalD, p.label, 0, p.width, 150);
             }
 
+            // --- Lógica de Posicionamiento Visual Exacto (Slots) ---
+            // Para mantener el tamaño (escala) idéntico al original, no podemos forzar viewBox a 150 o 180.
+            // La escala original perfecta se daba con un viewBox natural de 108.432465 de ancho.
+            // Reducimos la separación a 24px y usamos startX = 3 para centrar el bloque y no alterar el tamaño.
+            const startX = 3;
+            const dist = 24;
+            const targetSlots = [startX, startX + dist, startX + dist * 2, startX + dist * 3]; // [3, 27, 51, 75]
+
             // 3. Dashboards Principales (Dashboard DER)
-            const dashIndex = ordenDashboardDer.indexOf(caraKey);
-            if (dashIndex !== -1) {
-                const viewDash = `dashboard-${latKey.toLowerCase()}`;
-                let offsetX = dashIndex * dashboardOffset;
+            const dashIndexDer = ordenDashboardDer.indexOf(caraKey);
+            if (dashIndexDer !== -1) {
+                const viewDash = 'dashboard-der';
                 
-                // Desplazar POS y ANT 10 píxeles hacia el centro (hacia el eje central del paciente, es decir, sumar a offsetX en la pierna derecha)
-                if (caraKey === 'POS' || caraKey === 'ANT') {
-                    offsetX += 10;
-                }
+                let offsetX = 0;
+                const targetX = targetSlots[dashIndexDer];
+                if (caraKey === 'ANT') offsetX = targetX - 0.6;
+                else if (caraKey === 'MED') offsetX = targetX - 13.5;
+                else if (caraKey === 'POS') offsetX = targetX - 1.25;
+                else if (caraKey === 'LAT') offsetX = targetX - 0;
                 
                 if (capa === 'DX') {
                     if (caraKey === 'ANT') {
-                        // Ponemos la pierna derecha en offsetX=0
                         addPathToView('dashboard-dx', capa, latKey, region, caraKey, p.zona, finalD, p.label, 0, p.width, 150);
                     }
                 } else {
@@ -167,8 +175,14 @@ for (const [caraKey, paths] of Object.entries(svgCache)) {
     processCara(caraKey, paths);
 }
 
+// Bloquear el viewBox a su tamaño máximo natural original para que la escala no se dispare al juntar las caras
+if (matrix['dashboard-der']) {
+    matrix['dashboard-der'].viewBox = '0 0 108.432465 150';
+}
+
 // 2. Generar el Lado Izquierdo como un espejo exacto del Derecho
-// Esto garantiza que el tamaño, el viewBox y los espacios sean matemáticamente idénticos.
+// Al usar espejo matemático global, el dashboard-izq tendrá el orden simétrico (ANT, MED, POS, LAT) automáticamente
+// y preservará los solapamientos del 25% y el centrado a la perfección.
 const vistasDerechas = Object.keys(matrix).filter(k => k.endsWith('-der') || k === 'dashboard-dx');
 
 vistasDerechas.forEach(derKey => {

@@ -472,32 +472,13 @@ export const IconSensation = (props) => <svg viewBox="0 0 24 24" fill="none" str
 
 // --- MATRIZ DE HERRAMIENTAS VINCULADA A PROTOCOLOS (SOLO SIGNOS FÍSICOS) ---
 export const MASTER_TOOLS = [
-  // PULSOS (Arterial)
+  // ==================== ARTERIAL ====================
+  // PULSOS
   { id: 'pulse_normal', name: 'Pulso Presente', icon: IconPulseNormal, hex: '#E5243B', category: 'arterial', protocols: ['RECTA', 'WIFI'], system: 'arterial', type: 'signo' },
   { id: 'pulse_dim', name: 'Pulso Disminuido', icon: IconPulseDim, hex: '#DDA63A', category: 'arterial', protocols: ['RECTA', 'WIFI'], system: 'arterial', type: 'signo' },
   { id: 'pulse_absent', name: 'Pulso Ausente', icon: IconPulseAbsent, hex: '#4C9F38', category: 'arterial', protocols: ['RECTA', 'WIFI'], system: 'arterial', type: 'signo' },
   { id: 'bruit', name: 'Soplo / Frémito', icon: IconBruit, hex: '#C5192D', category: 'arterial', protocols: ['RECTA'], system: 'arterial', type: 'signo' },
   { id: 'pulsatile_mass', name: 'Masa Pulsátil', icon: CircleDot, hex: '#FF3A21', category: 'arterial', protocols: ['RECTA'], system: 'arterial', type: 'signo' },
-
-  // ARTERIAL (Lesión / Signo)
-  { id: 'cyanosis', name: 'Isquemia', icon: IconCyanosis, hex: '#26BDE2', category: 'arterial', protocols: ['CEAP', 'WIFI'], system: 'arterial', type: 'signo' },
-  { id: 'pallor', name: 'Palidez', icon: IconPallor, hex: '#FCC30B', category: 'arterial', protocols: ['CEAP', 'WIFI'], system: 'arterial', type: 'signo' },
-  { id: 'cold', name: 'Frialdad', icon: Snowflake, hex: '#A21942', category: 'arterial', protocols: ['WIFI'], system: 'arterial', type: 'signo' },
-  { id: 'hair_loss', name: 'Pérdida de Vello', icon: IconHairLoss, hex: '#FD6925', category: 'arterial', protocols: ['RECTA'], system: 'arterial', type: 'signo' },
-  { id: 'thick_nails', name: 'Uñas Engrosadas', icon: IconThickNails, hex: '#DD1367', category: 'arterial', protocols: ['RECTA'], system: 'arterial', type: 'signo' },
-  { id: 'ulcer_arterial', name: 'Úlcera isquémica', icon: IconUlcerArterial, hex: '#FF9500', category: 'arterial', protocols: ['WIFI', 'RECTA'], system: 'arterial', type: 'signo' },
-  { id: 'ulcer_neuro', name: 'Úlc. Neuropática', icon: IconUlcerNeuro, hex: '#FF9500', category: 'cutaneo', protocols: ['WIFI', 'RECTA'], system: 'cutaneo', type: 'signo' },
-  { id: 'necrosis', name: 'Gangrena', icon: IconNecrosis, hex: '#FD9D24', category: 'cutaneo', protocols: ['WIFI', 'RECTA'], system: 'cutaneo', type: 'signo' },
-  { id: 'infection', name: 'Infección / Pus', icon: Bug, hex: '#BF8B2E', category: 'cutaneo', protocols: ['WIFI', 'RECTA', 'CEAP'], system: 'cutaneo', type: 'signo' },
-  { id: 'amputation', name: 'Amputado', icon: IconAmputation, hex: '#3F7E44', category: 'arterial', protocols: ['WIFI', 'RECTA'], system: 'arterial', type: 'signo' },
-  { id: 'capillary_refill', name: 'Llenado Lento', icon: IconCapillaryRefill, hex: '#0A97D9', category: 'arterial', protocols: ['WIFI', 'RECTA'], system: 'arterial', type: 'signo' },
-  { id: 'dependent_rubor', name: 'Rubor Decúbito', icon: IconBuerger, hex: '#56C02B', category: 'arterial', protocols: ['WIFI', 'RECTA'], system: 'arterial', type: 'signo' },
-  { id: 'deformity', name: 'Pie Charcot', icon: IconBone, hex: '#00689D', category: 'cutaneo', protocols: ['WIFI'], system: 'cutaneo', type: 'signo' },
-  { id: 'callus', name: 'Callo Plantar', icon: Circle, hex: '#19486A', category: 'cutaneo', protocols: ['WIFI'], system: 'cutaneo', type: 'signo' },
-  { id: 'fissure', name: 'Fisura / Grieta', icon: SplitSquareHorizontal, hex: '#e03e52', category: 'cutaneo', protocols: ['WIFI'], system: 'cutaneo', type: 'signo' },
-  { id: 'foul_smell', name: 'Mal Olor', icon: Wind, hex: '#f36d25', category: 'cutaneo', protocols: ['WIFI'], system: 'cutaneo', type: 'signo' },
-  { id: 'bone_exposure', name: 'Exp. Ósea', icon: IconBone, hex: '#f99d26', category: 'cutaneo', protocols: ['WIFI'], system: 'cutaneo', type: 'signo' },
-  { id: 'crepitus', name: 'Crepitación', icon: IconCrepitus, hex: '#8c1543', category: 'cutaneo', protocols: ['WIFI'], system: 'cutaneo', type: 'signo' },
 
   // SÍNTOMAS
   { id: 'claudication', name: 'Claudicación', icon: IconClaudication, hex: '#00679e', category: 'arterial', protocols: ['RECTA'], system: 'arterial', type: 'sintoma' },
@@ -507,6 +488,22 @@ export const MASTER_TOOLS = [
   { id: 'anesthesia', name: 'Anestesia', icon: Ban, hex: '#806c28', category: 'arterial', protocols: ['WIFI'], system: 'arterial', type: 'sintoma' },
   { id: 'throbbing_pain', name: 'Dolor Pulsátil', icon: Radio, hex: '#f3b71c', category: 'arterial', protocols: ['WIFI'], system: 'arterial', type: 'sintoma' },
   { id: 'shooting_pain', name: 'Dolor Punzante', icon: Target, hex: '#d11241', category: 'arterial', protocols: ['WIFI'], system: 'arterial', type: 'sintoma' },
+
+  // SIGNOS
+  { id: 'cyanosis', name: 'Isquemia', icon: IconCyanosis, hex: '#26BDE2', category: 'arterial', protocols: ['CEAP', 'WIFI'], system: 'arterial', type: 'signo' },
+  { id: 'pallor', name: 'Palidez', icon: IconPallor, hex: '#FCC30B', category: 'arterial', protocols: ['CEAP', 'WIFI'], system: 'arterial', type: 'signo' },
+  { id: 'cold', name: 'Frialdad', icon: Snowflake, hex: '#A21942', category: 'arterial', protocols: ['WIFI'], system: 'arterial', type: 'signo' },
+  { id: 'hair_loss', name: 'Pérdida de Vello', icon: IconHairLoss, hex: '#FD6925', category: 'arterial', protocols: ['RECTA'], system: 'arterial', type: 'signo' },
+  { id: 'thick_nails', name: 'Uñas Engrosadas', icon: IconThickNails, hex: '#DD1367', category: 'arterial', protocols: ['RECTA'], system: 'arterial', type: 'signo' },
+  { id: 'amputation', name: 'Amputado', icon: IconAmputation, hex: '#3F7E44', category: 'arterial', protocols: ['WIFI', 'RECTA'], system: 'arterial', type: 'signo' },
+  { id: 'capillary_refill', name: 'Llenado Lento', icon: IconCapillaryRefill, hex: '#0A97D9', category: 'arterial', protocols: ['WIFI', 'RECTA'], system: 'arterial', type: 'signo' },
+  { id: 'dependent_rubor', name: 'Rubor Decúbito', icon: IconBuerger, hex: '#56C02B', category: 'arterial', protocols: ['WIFI', 'RECTA'], system: 'arterial', type: 'signo' },
+
+  // INTERVENCIÓN
+  { id: 'angioplastia', name: 'Angioplastia', icon: Target, hex: '#E5243B', category: 'arterial', protocols: [], system: 'arterial', type: 'intervencion' },
+
+  // ==================== VENOSO ====================
+  // SÍNTOMAS
   { id: 'hot', name: 'Calor', icon: Flame, hex: '#e84c36', category: 'venoso', protocols: ['WIFI'], system: 'venoso', type: 'sintoma' },
   { id: 'heaviness', name: 'Pesadez / Fatiga', icon: IconHeaviness, hex: '#499f38', category: 'venoso', protocols: ['CEAP'], system: 'venoso', type: 'sintoma' },
   { id: 'cramps', name: 'Calambres', icon: IconCramps, hex: '#E5243B', category: 'venoso', protocols: ['CEAP'], system: 'venoso', type: 'sintoma' },
@@ -514,56 +511,64 @@ export const MASTER_TOOLS = [
   { id: 'burning', name: 'Ardor', icon: IconBurning, hex: '#4C9F38', category: 'venoso', protocols: ['CEAP'], system: 'venoso', type: 'sintoma' },
   { id: 'tightness', name: 'Tensión', icon: Minimize2, hex: '#C5192D', category: 'venoso', protocols: ['CEAP'], system: 'venoso', type: 'sintoma' },
 
-  // VENOSO (Piel / Signo)
+  // SIGNOS
   { id: 'edema', name: 'Edema', icon: IconEdema, hex: '#FF3A21', category: 'venoso', protocols: ['CEAP', 'CLAVE'], system: 'venoso', type: 'signo' },
   { id: 'rubor', name: 'Eritema', icon: IconRubor, hex: '#26BDE2', category: 'venoso', protocols: ['CEAP', 'WIFI'], system: 'venoso', type: 'signo' },
-  { id: 'telangiectasia', name: 'Telangiectasias', icon: IconSpiderVeins, hex: '#AF52DE', category: 'venoso', protocols: ['CEAP'], system: 'venoso', type: 'signo' },
+  { id: 'telangiectasia', name: 'Telang. R', icon: IconSpiderVeins, hex: '#AF52DE', category: 'venoso', protocols: ['CEAP'], system: 'venoso', type: 'signo' },
   { id: 'varices', name: 'Várices', icon: IconVarices, hex: '#FF3B30', category: 'venoso', protocols: ['CEAP'], system: 'venoso', type: 'signo' }, 
-  { id: 'ulcer_venous', name: 'Úlcera Venosa', icon: IconUlcerVenous, hex: '#FF9500', category: 'venoso', protocols: ['CEAP', 'WIFI'], system: 'venoso', type: 'signo' },
-  { id: 'pigmentation', name: 'Pigmentación / Ocre', icon: IconOchre, hex: '#FCC30B', category: 'venoso', protocols: ['CEAP'], system: 'venoso', type: 'signo' },
+  { id: 'pigmentation', name: 'Manchas', icon: IconOchre, hex: '#FCC30B', category: 'venoso', protocols: ['CEAP'], system: 'venoso', type: 'signo' },
   { id: 'eczema', name: 'Eczema Venoso', icon: IconEczema, hex: '#A21942', category: 'venoso', protocols: ['CEAP'], system: 'venoso', type: 'signo' },
   { id: 'lipodermatosclerosis', name: 'Lipo / Atrofia Blanca', icon: IconLipodermato, hex: '#FD6925', category: 'venoso', protocols: ['CEAP'], system: 'venoso', type: 'signo' },
-  { id: 'healed_ulcer', name: 'Úlcera Cicatrizada', icon: IconHealedUlcer, hex: '#FFCC99', category: 'venoso', protocols: ['CEAP'], system: 'venoso', type: 'signo' },
   { id: 'corona_phlebectatica', name: 'Corona Flebectática', icon: IconCorona, hex: '#DD1367', category: 'venoso', protocols: ['CEAP'], system: 'venoso', type: 'signo' },
   { id: 'palpable_cord', name: 'Cordón Palpable', icon: GitCommit, hex: '#FD9D24', category: 'venoso', protocols: ['CEAP'], system: 'venoso', type: 'signo' },
   { id: 'active_bleeding', name: 'Sangrado Activo', icon: Droplets, hex: '#BF8B2E', category: 'venoso', protocols: ['CEAP', 'WIFI'], system: 'venoso', type: 'signo' },
 
-  // LINFÁTICO (Piel / Signo)
+  // ==================== LINFÁTICO ====================
+  // SIGNOS
   { id: 'lymphedema', name: 'Linfedema', icon: Waves, hex: '#3F7E44', category: 'linfatico', protocols: ['CLAVE', 'CEAP'], system: 'linfatico', type: 'signo' },
   { id: 'stemmer', name: 'Signo Stemmer', icon: IconStemmer, hex: '#0A97D9', category: 'linfatico', protocols: ['CLAVE'], system: 'linfatico', type: 'signo' },
-  { id: 'papillomatosis', name: 'Papilomatosis', icon: IconPapilloma, hex: '#56C02B', category: 'linfatico', protocols: ['CLAVE'], system: 'linfatico', type: 'signo' },
+  { id: 'papillomatosis', name: 'Papilomat.', icon: IconPapilloma, hex: '#56C02B', category: 'linfatico', protocols: ['CLAVE'], system: 'linfatico', type: 'signo' },
   { id: 'peau_d_orange', name: 'Piel Naranja', icon: IconOrangeSkin, hex: '#00689D', category: 'linfatico', protocols: ['CLAVE'], system: 'linfatico', type: 'signo' },
   { id: 'lymphorrhea', name: 'Linforrea', icon: IconLymphorrhea, hex: '#19486A', category: 'linfatico', protocols: ['CLAVE'], system: 'linfatico', type: 'signo' },
   { id: 'lymph_vesicles', name: 'Vesículas Linfáticas', icon: IconVesicles, hex: '#e03e52', category: 'linfatico', protocols: ['CLAVE'], system: 'linfatico', type: 'signo' },
-  { id: 'cellulitis', name: 'Celulitis', icon: Flame, hex: '#00679e', category: 'cutaneo', protocols: ['WIFI', 'CLAVE'], system: 'linfatico', type: 'signo' },
-  { id: 'hyperkeratosis', name: 'Hiperqueratosis', icon: Layers, hex: '#0099cc', category: 'cutaneo', protocols: ['CLAVE'], system: 'linfatico', type: 'signo' },
-  { id: 'maceration', name: 'Maceración', icon: SplitSquareHorizontal, hex: '#61bd32', category: 'cutaneo', protocols: ['CLAVE'], system: 'linfatico', type: 'signo' },
 
-  // TRAZOS / DIBUJOS (Mano Alzada - Vista Atlas/Trazos)
-  // Cutáneo (Naranja Brillante, Naranja Amarillo, Negro)
+  // ==================== CUTÁNEO ====================
+  // ÚLCERAS
+  { id: 'ulcer_venous', name: 'Úlcera Venosa', icon: IconUlcerVenous, hex: '#FF9500', category: 'cutaneo', protocols: ['CEAP', 'WIFI'], system: 'cutaneo', type: 'signo' },
+  { id: 'ulcer_neuro', name: 'Úlcera Neuropática', icon: IconUlcerNeuro, hex: '#FF9500', category: 'cutaneo', protocols: ['WIFI', 'RECTA'], system: 'cutaneo', type: 'signo' },
+  { id: 'ulcer_arterial', name: 'Úlcera isquémica', icon: IconUlcerArterial, hex: '#FF9500', category: 'cutaneo', protocols: ['WIFI', 'RECTA'], system: 'cutaneo', type: 'signo' },
+  { id: 'healed_ulcer', name: 'Úlcera Cicatrizada', icon: IconHealedUlcer, hex: '#FFCC99', category: 'cutaneo', protocols: ['CEAP'], system: 'cutaneo', type: 'signo' },
+
+  // INFECCIONES Y COMPLICACIONES GRAVES
+  { id: 'infection', name: 'Infección', icon: Bug, hex: '#BF8B2E', category: 'cutaneo', protocols: ['WIFI', 'RECTA', 'CEAP'], system: 'cutaneo', type: 'signo' },
+  { id: 'pus', name: 'Pus', icon: Droplet, hex: '#D4AC0D', category: 'cutaneo', protocols: ['WIFI', 'RECTA', 'CEAP'], system: 'cutaneo', type: 'signo' },
+  { id: 'cellulitis', name: 'Celulitis', icon: Flame, hex: '#00679e', category: 'cutaneo', protocols: ['WIFI', 'CLAVE'], system: 'linfatico', type: 'signo' },
+  { id: 'foul_smell', name: 'Mal Olor', icon: Wind, hex: '#f36d25', category: 'cutaneo', protocols: ['WIFI'], system: 'cutaneo', type: 'signo' },
+  { id: 'necrosis', name: 'Gangrena', icon: IconNecrosis, hex: '#FD9D24', category: 'cutaneo', protocols: ['WIFI', 'RECTA'], system: 'cutaneo', type: 'signo' },
+  { id: 'crepitus', name: 'Crepitación', icon: IconCrepitus, hex: '#8c1543', category: 'cutaneo', protocols: ['WIFI'], system: 'cutaneo', type: 'signo' },
+
+  // OTRAS LESIONES CUTÁNEAS
+  { id: 'bone_exposure', name: 'Exp. Ósea', icon: IconBone, hex: '#f99d26', category: 'cutaneo', protocols: ['WIFI'], system: 'cutaneo', type: 'signo' },
+  { id: 'fissure', name: 'Fisura / Grieta', icon: SplitSquareHorizontal, hex: '#e03e52', category: 'cutaneo', protocols: ['WIFI'], system: 'cutaneo', type: 'signo' },
+  { id: 'callus', name: 'Callo Plantar', icon: Circle, hex: '#19486A', category: 'cutaneo', protocols: ['WIFI'], system: 'cutaneo', type: 'signo' },
+  { id: 'deformity', name: 'Pie Charcot', icon: IconBone, hex: '#00689D', category: 'cutaneo', protocols: ['WIFI'], system: 'cutaneo', type: 'signo' },
+  { id: 'hyperkeratosis', name: 'Hiperquerat.', icon: Layers, hex: '#0099cc', category: 'cutaneo', protocols: ['CLAVE'], system: 'linfatico', type: 'signo' },
+  { id: 'maceration', name: 'Maceración', icon: SplitSquareHorizontal, hex: '#61bd32', category: 'cutaneo', protocols: ['CLAVE'], system: 'linfatico', type: 'signo' },
+  { id: 'hematoma', name: 'Hematoma', icon: Circle, hex: '#f3b71c', category: 'cutaneo', protocols: [], system: 'cutaneo', type: 'signo' },
+
+  // TRAZOS / DIBUJOS (Mano Alzada)
   { id: 'draw_cutaneo_1', name: 'Trazo', icon: IconDrawGeneric, hex: '#FF6600', category: 'cutaneo', protocols: [], system: 'cutaneo', type: 'dibujo' },
   { id: 'draw_cutaneo_2', name: 'Trazo', icon: IconDrawGeneric, hex: '#FFB800', category: 'cutaneo', protocols: [], system: 'cutaneo', type: 'dibujo' },
   { id: 'draw_cutaneo_3', name: 'Trazo', icon: IconDrawGeneric, hex: '#000000', category: 'cutaneo', protocols: [], system: 'cutaneo', type: 'dibujo' },
-  
-  // Venoso (Rojo Brillante Puro, Azul, Amarillo)
   { id: 'draw_venoso_1', name: 'Trazo', icon: IconDrawGeneric, hex: '#FF0000', category: 'venoso', protocols: [], system: 'venoso', type: 'dibujo' },
   { id: 'draw_venoso_2', name: 'Trazo', icon: IconDrawGeneric, hex: '#0000FF', category: 'venoso', protocols: [], system: 'venoso', type: 'dibujo' },
   { id: 'draw_venoso_3', name: 'Trazo', icon: IconDrawGeneric, hex: '#FFFF00', category: 'venoso', protocols: [], system: 'venoso', type: 'dibujo' },
-  
-  // Linfático (Verde Linfedema, Verde Turquesa, Beige)
   { id: 'draw_linfatico_1', name: 'Trazo', icon: IconDrawGeneric, hex: '#3F7E44', category: 'linfatico', protocols: [], system: 'linfatico', type: 'dibujo' },
   { id: 'draw_linfatico_2', name: 'Trazo', icon: IconDrawGeneric, hex: '#40E0D0', category: 'linfatico', protocols: [], system: 'linfatico', type: 'dibujo' },
   { id: 'draw_linfatico_3', name: 'Trazo', icon: IconDrawGeneric, hex: '#F5F5DC', category: 'linfatico', protocols: [], system: 'linfatico', type: 'dibujo' },
-
-  // Arterial (Rojo Arterial, Rosado, Blanco)
   { id: 'draw_arterial_1', name: 'Trazo', icon: IconDrawGeneric, hex: '#990000', category: 'arterial', protocols: [], system: 'arterial', type: 'dibujo' },
   { id: 'draw_arterial_2', name: 'Trazo', icon: IconDrawGeneric, hex: '#FF1493', category: 'arterial', protocols: [], system: 'arterial', type: 'dibujo' },
   { id: 'draw_arterial_3', name: 'Trazo', icon: IconDrawGeneric, hex: '#FFFFFF', category: 'arterial', protocols: [], system: 'arterial', type: 'dibujo' },
-
-  { id: 'hematoma', name: 'Hematoma', icon: Circle, hex: '#f3b71c', category: 'cutaneo', protocols: [], system: 'cutaneo', type: 'signo' },
-  
-  // HERRAMIENTAS QUIRÚRGICAS (Nuevas)
-  { id: 'angioplastia', name: 'Angioplastia', icon: Target, hex: '#E5243B', category: 'arterial', protocols: [], system: 'arterial', type: 'intervencion' },
 ];
 
 export const PROTOCOLS_DEF = [
@@ -575,6 +580,19 @@ export const PROTOCOLS_DEF = [
 
 export const TOOLS_MAP = MASTER_TOOLS.reduce((acc, t) => ({ ...acc, [t.id]: t }), {});
 export const ZONAL_TOOLS = ['edema', 'cyanosis', 'rubor', 'pallor', 'cold', 'hot', 'lymphedema', 'heaviness', 'cramps', 'itching', 'burning'];
+export const OTROS_HALLAZGOS_IDS = [
+  'fissure',
+  'callus',
+  'hematoma',
+  'phlebitis',
+  'induration',
+  'bruit',
+  'pulsatile_mass',
+  'tightness',
+  'palpable_cord',
+  'throbbing_pain',
+  'shooting_pain'
+];
 export const SSR_TOOLS = [
   'rest_pain',
   'heaviness',
@@ -587,7 +605,7 @@ export const SSR_TOOLS = [
   'cyanosis',
   'ulcer_venous',
   'amputation',
-  'infection'
+  'infection', 'pus'
 ];
 
 export const OTROS_TOOLS = [
@@ -611,12 +629,12 @@ export const OTROS_TOOLS = [
 
 export const ULCERA_TOOLS = [
   'ulcer_venous', 'ulcer_arterial', 'ulcer_neuro', 'healed_ulcer', 'necrosis',
-  'infection', 'cellulitis', 'maceration', 'fissure', 'foul_smell', 'bone_exposure', 'crepitus',
+  'infection', 'pus', 'cellulitis', 'maceration', 'fissure', 'foul_smell', 'bone_exposure', 'crepitus',
   'deformity', 'callus'
 ];
 
 export const DEFAULT_TOOL_GRIDS = {
-  DEFAULT: [ 'pulse_normal', 'pulse_dim', 'pulse_absent', 'bruit', 'edema', 'cyanosis', 'rubor', 'cold', 'hot', 'telangiectasia', 'varices', 'lymphedema', 'hair_loss', 'thick_nails', 'ulcer_venous', 'ulcer_arterial', 'ulcer_neuro', 'necrosis', 'infection', 'cellulitis', 'maceration', 'fissure', 'foul_smell', 'bone_exposure', 'crepitus', 'amputation', 'healed_ulcer', 'paresthesia', 'weakness', 'active_bleeding' ]
+  DEFAULT: [ 'pulse_normal', 'pulse_dim', 'pulse_absent', 'bruit', 'edema', 'cyanosis', 'rubor', 'cold', 'hot', 'telangiectasia', 'varices', 'lymphedema', 'hair_loss', 'thick_nails', 'ulcer_venous', 'ulcer_arterial', 'ulcer_neuro', 'necrosis', 'infection', 'pus', 'cellulitis', 'maceration', 'fissure', 'foul_smell', 'bone_exposure', 'crepitus', 'amputation', 'healed_ulcer', 'paresthesia', 'weakness', 'active_bleeding' ]
 };
 
 // ==========================================
